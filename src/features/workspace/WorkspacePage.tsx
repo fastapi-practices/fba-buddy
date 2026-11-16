@@ -92,8 +92,8 @@ function WorkspaceRecordsPage() {
   }
 
   return (
-    <div className="absolute inset-0 flex flex-col overflow-y-auto">
-      <div className="mx-auto flex min-h-full w-full max-w-3xl flex-1 flex-col gap-6 px-10 pt-8 pb-10">
+    <div className="absolute inset-0 overflow-y-auto">
+      <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col gap-6 px-10 py-8">
         <h1 className="text-2xl font-medium tracking-tight">{t(meta.label)}</h1>
 
         {recordsQuery.isLoading ? (

@@ -194,6 +194,7 @@ export const EN = {
   "common.engineeringNoConflicts": "No Git merge conflicts",
   "common.engineeringWhitespacePassed": "Whitespace check passed",
   "common.engineeringWhitespaceFailed": "Whitespace errors need attention",
+  "common.resources": "Resources",
   "common.restoreTurnSnapshot": "Undo this run’s file changes",
   "common.restoreTurnSnapshotHint":
     "Restore captured files to their contents before the run and remove files created in the run. Git history stays unchanged. Later file edits prevent restoration. Omitted files listed in the snapshot are not restored",
@@ -449,6 +450,7 @@ export const EN = {
     "A thinking policy is only valid for chat models with the thinking capability",
   "models.invalidThinkingDefaultLevel":
     "The default thinking level must be one of the supported levels",
+  "common.addNewProvider": "Add new provider",
   "common.addOpening": "Add opening",
   "common.addProvider": "Add provider",
   "common.addSkill": "Add skill",
@@ -719,10 +721,14 @@ export const EN = {
   "common.createInChat": "Create in chat",
   "common.createMcp": "Create plugin",
   "common.createProject": "Create project",
-  "resourceCreate.cronPrompt": "Create a scheduled task for me.\nSchedule:\nTask:",
-  "resourceCreate.assistantPrompt": "Create an assistant for me.\nIt should handle:\nExpected output:",
-  "resourceCreate.expertPrompt": "Create an expert for me.\nArea of expertise:\nTools or knowledge to use:",
-  "resourceCreate.skillPrompt": "Create a skill for me.\nWhen to use it:\nSteps:\nExpected output:",
+  "resourceCreate.cronPrompt":
+    "Create a scheduled task for me.\nSchedule:\nTask:",
+  "resourceCreate.assistantPrompt":
+    "Create an assistant for me.\nIt should handle:\nExpected output:",
+  "resourceCreate.expertPrompt":
+    "Create an expert for me.\nArea of expertise:\nTools or knowledge to use:",
+  "resourceCreate.skillPrompt":
+    "Create a skill for me.\nWhen to use it:\nSteps:\nExpected output:",
   "common.createOneOrPasteMcpserversJson":
     "Create one, or paste mcpServers JSON",
   "common.cron": "Cron",
@@ -1036,12 +1042,14 @@ export const EN = {
   "common.medium": "Medium",
   "thinking.medium": "Medium",
   "common.memory": "Memory",
+  "common.memoryTruncated":
+    "The content is too long, the server returned a truncated body",
   "common.memoryEnabled": "Enable memory",
   "common.wroteMemory": "Remembered",
   "common.updatedMemory": "Updated memory",
   "common.deletedMemory": "Deleted memory",
   "hints.memoryFeatureDescription":
-    "Allow the assistant to read and save memories during chats. Changes apply to future turns. Existing memories can still be viewed and deleted when disabled.",
+    "Allow the assistant to read and save memories during chats.",
   "hints.deleteMemoryConfirmation":
     "Delete the memory “{path}”? This cannot be undone.",
   "common.messageInput": "Message input",
@@ -1403,12 +1411,8 @@ export const EN = {
   "common.send": "Send",
   "common.sendMessage": "Send message",
   "common.separateWithSpaces": "Separate with spaces",
-  "common.serverDefault": "Server default",
   "common.serverSandbox": "Server sandbox",
   "common.serverSentEvents": "Server-sent events",
-  "common.sandboxProvider": "Sandbox provider",
-  "common.sandboxProviderDefaultHint":
-    "Leave empty to use the server's configured default",
   "common.sessionExpiredPleaseSignInAgain":
     "Session expired, please sign in again",
   "common.setTheInboundUrlOnTheMatchingPlatform":
@@ -1432,6 +1436,7 @@ export const EN = {
     "Sign in with your existing fba account",
   "common.signOut": "Sign out",
   "common.sketchPoster": "Sketch poster",
+  "common.sourceFile": "Source file",
   "common.directiveColor": "Mention color",
   "common.skills": "Skills",
   "common.skip": "Skip",
@@ -1662,7 +1667,8 @@ export const EN = {
     "Built-in items are maintained in admin; you can also upload your own",
   "hints.builtInKnowledgeIsReadOnlyYouCanAlsoCreateYourOwnKnowledgeBases":
     "Built-in knowledge is read-only; you can also create your own knowledge bases",
-  "hints.builtinResourceSkillNotReady": "The built-in creation skill is not ready yet. Try again shortly.",
+  "hints.builtinResourceSkillNotReady":
+    "The built-in creation skill is not ready yet. Try again shortly.",
   "hints.builtInSkillsAreReadOnlyYouCanAlsoUploadYourOwnSkillPacks":
     "Built-in skills are read-only; you can also upload your own skill packs",
   "hints.canDifferFromTheMainModelTurnItOffToDisableTheAdvisor":

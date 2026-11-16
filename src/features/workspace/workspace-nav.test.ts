@@ -59,12 +59,14 @@ describe("workspace-nav", () => {
     expect(CUSTOM_WORKSPACE_KINDS).toEqual(["phrase", "skill", "mcp"])
     expect(isCustomWorkspaceKind("knowledge")).toBe(false)
     expect(isCustomWorkspaceKind("skill")).toBe(true)
+    expect(isCustomWorkspaceKind("mcp")).toBe(true)
+    expect(isCustomWorkspaceKind("phrase")).toBe(true)
     expect(isCustomWorkspaceKind("artifact")).toBe(false)
     expect(isCustomWorkspaceKind("acp")).toBe(false)
     expect(isCustomWorkspaceKind("cron")).toBe(false)
   })
 
-  it("shows quick phrases first in the custom menu", () => {
+  it("shows quick phrases first in the resource menu", () => {
     expect(CUSTOM_NAV_ENTRIES.map((entry) => entry.id)).toEqual([
       "phrase",
       "assistant",

@@ -53,10 +53,10 @@ export function KnowledgeLibrary() {
   const base = useSelectedKnowledgeBase(basesQuery.data ?? [])
 
   return (
-    <div className="absolute inset-0 flex flex-col overflow-y-auto">
+    <div className="absolute inset-0 overflow-y-auto">
       <div
         className={cn(
-          "flex min-h-full w-full flex-1 flex-col gap-6 pt-6 pb-8",
+          "flex min-h-full w-full flex-col gap-6 py-6",
           SIDEBAR_EDGE_INSET_X_CLASS
         )}
       >
@@ -108,7 +108,7 @@ function KnowledgeFiles({ base }: { base: KnowledgeBaseItem }) {
   const [selected, setSelected] = useState<WorkspaceKnowledgeItem | null>(null)
   const documentsQuery = useQuery({
     queryKey: [...queryKeys.knowledgeDocuments(base.id), source],
-    queryFn: () => listKnowledgeDocuments(base.id),
+    queryFn: () => listKnowledgeDocuments(base.id, { includeContent: false }),
   })
   const documents = documentsQuery.data ?? []
   const filtered = documents.filter((item) => matchesLibraryQuery(item, query))

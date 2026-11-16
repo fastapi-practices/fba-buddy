@@ -11,8 +11,8 @@ import {
 import { queryKeys } from "@/api/query-keys"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
+import { ResourceSection } from "@/components/resource-view"
 import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
 import {
   isMcpOauthEligible,
@@ -197,16 +197,17 @@ function McpOauthConnection({ mcp }: { mcp: McpItem }) {
   if (!data?.configured) return null
 
   return (
-    <section className="flex flex-col gap-3" aria-label="OAuth">
-      <Separator />
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-medium">OAuth</h3>
-        {data && !status.isError ? (
+    <ResourceSection
+      icon={KeyRoundIcon}
+      label="OAuth"
+      badge={
+        data && !status.isError ? (
           <Badge variant={data.connected ? "secondary" : "outline"}>
             {t(data.connected ? "oauth.connected" : "oauth.notConnected")}
           </Badge>
-        ) : null}
-      </div>
+        ) : null
+      }
+    >
       <p className="text-sm text-muted-foreground">{t("oauth.description")}</p>
       {status.isLoading ? <Spinner aria-label={t("common.loading")} /> : null}
       {error || status.isError ? (
@@ -293,6 +294,6 @@ function McpOauthConnection({ mcp }: { mcp: McpItem }) {
           </p>
         </div>
       ) : null}
-    </section>
+    </ResourceSection>
   )
 }

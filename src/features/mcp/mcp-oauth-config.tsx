@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { CopyIcon } from "lucide-react"
+import { CopyIcon, KeyRoundIcon } from "lucide-react"
 import type { FormEvent } from "react"
 import { useId, useState } from "react"
 
@@ -11,6 +11,7 @@ import {
 } from "@/api/mcp-oauth"
 import { apiErrorMessage } from "@/api/http"
 import { queryKeys } from "@/api/query-keys"
+import { ResourceSection } from "@/components/resource-view"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -22,7 +23,6 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import { toast } from "@/components/ui/toast"
@@ -144,17 +144,10 @@ export function McpOauthConfig({ mcp }: { mcp: McpItem }) {
   }
 
   return (
-    <section
-      className="flex flex-col gap-3"
-      aria-label={t("oauth.configuration")}
-    >
-      <Separator />
-      <div className="flex flex-col gap-1">
-        <h3 className="text-sm font-medium">{t("oauth.configuration")}</h3>
-        <p className="text-sm text-muted-foreground">
-          {t("oauth.configurationDescription")}
-        </p>
-      </div>
+    <ResourceSection icon={KeyRoundIcon} label={t("oauth.configuration")}>
+      <p className="text-sm text-muted-foreground">
+        {t("oauth.configurationDescription")}
+      </p>
       {configQuery.isLoading ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Spinner />
@@ -311,6 +304,6 @@ export function McpOauthConfig({ mcp }: { mcp: McpItem }) {
           </Button>
         </form>
       ) : null}
-    </section>
+    </ResourceSection>
   )
 }

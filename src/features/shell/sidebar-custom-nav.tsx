@@ -10,7 +10,7 @@ import {
 import { useT } from "@/hooks/use-t"
 import { CUSTOM_NAV_ENTRIES } from "@/features/shell/custom-nav"
 
-/** 自定义分区：助手、专家与各类自建内容的统一入口 */
+/** 资源分区：快捷指令、助手、专家、技能与 MCP 的统一切换入口 */
 export function CustomNavSection() {
   const t = useT()
   const location = useAppLocation()

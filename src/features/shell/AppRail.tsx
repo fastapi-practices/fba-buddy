@@ -103,9 +103,9 @@ export function AppRail({
           </RailButton>
         </>
 
-        {/* 自定义收编助手与各类自建内容，列表在动态侧边栏展示 */}
+        {/* 资源是同一个家族：一个固定栏入口，成员在动态侧边栏里互相切换 */}
         <RailButton
-          label={t("common.custom")}
+          label={t("common.resources")}
           active={customActive}
           onClick={() => {
             if (customActive) {

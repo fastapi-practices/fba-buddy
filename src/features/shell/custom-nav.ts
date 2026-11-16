@@ -8,12 +8,13 @@ import {
 } from "lucide-react"
 
 import { appPaths } from "@/app/location"
-import type { AssistantsSection } from "@/features/assistants/assistant-nav"
 import type { TranslationKey } from "@/lib/i18n"
-import type { WorkspaceKind } from "@/lib/types"
+
+/* 资源入口下的成员：快捷指令、助手、专家、技能与 MCP，内置与自建都在这里 */
+export type CustomNavId = "phrase" | "assistant" | "expert" | "skill" | "mcp"
 
 export const CUSTOM_NAV_ENTRIES: ReadonlyArray<{
-  id: WorkspaceKind | AssistantsSection
+  id: CustomNavId
   label: TranslationKey
   icon: LucideIcon
   path: string

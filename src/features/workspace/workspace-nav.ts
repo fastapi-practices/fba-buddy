@@ -73,7 +73,7 @@ export const WORKSPACE_NAV_ITEMS: readonly WorkspaceNavItem[] = [
   WORKSPACE_KIND_ITEMS.artifact,
 ]
 
-/* 「自定义」固定栏收编的可自建类别，动态侧边栏按这个顺序展示 */
+/* 资源入口覆盖的可自建类别，动态侧边栏按这个集合展示 */
 export const CUSTOM_WORKSPACE_KINDS = ["phrase", "skill", "mcp"] as const
 
 export type CustomWorkspaceKind = (typeof CUSTOM_WORKSPACE_KINDS)[number]

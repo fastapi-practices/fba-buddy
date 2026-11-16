@@ -32,7 +32,7 @@ export function ShortcutSettings() {
   )
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-8">
+    <div className="flex flex-1 flex-col gap-8">
       <SettingsPageHeader
         title={t("common.shortcuts")}
         action={<ShortcutSettingsAction />}

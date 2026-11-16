@@ -1,4 +1,4 @@
-import { LayersIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react"
+import { LayersIcon, PencilIcon, Trash2Icon } from "lucide-react"
 import type { FormEvent } from "react"
 import { useId, useState } from "react"
 
@@ -109,7 +109,6 @@ export function ProviderPane({
   providers,
   activeProviderId,
   loading,
-  onAddProvider,
   onEditProvider,
   onManageModels,
   onChanged,
@@ -117,7 +116,6 @@ export function ProviderPane({
   providers: ProviderItem[]
   activeProviderId?: number
   loading: boolean
-  onAddProvider: () => void
   onEditProvider: (provider: ProviderItem) => void
   onManageModels: (id: number) => void
   onChanged: () => Promise<void>
@@ -141,28 +139,33 @@ export function ProviderPane({
     }
   }
 
+  /* 空状态直接铺满页面中间，不再套卡片背景板，添加入口只保留页头按钮 */
+  if (loading && providers.length === 0) {
+    return (
+      <div className="flex flex-1 items-center justify-center gap-2 text-sm text-muted-foreground">
+        <Spinner />
+        {t("common.loading")}
+      </div>
+    )
+  }
+
+  if (providers.length === 0) {
+    return (
+      <Empty className="flex-1">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <LayersIcon />
+          </EmptyMedia>
+          <EmptyTitle>{t("common.addNewProvider")}</EmptyTitle>
+        </EmptyHeader>
+      </Empty>
+    )
+  }
+
   return (
-    <Card size="sm" className="gap-0 py-0">
-      <CardContent className="p-0">
-        {loading && providers.length === 0 ? (
-          <div className="flex min-h-40 items-center justify-center gap-2 text-sm text-muted-foreground">
-            <Spinner />
-            {t("common.loading")}
-          </div>
-        ) : providers.length === 0 ? (
-          <Empty className="min-h-64 rounded-none border-0">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <LayersIcon />
-              </EmptyMedia>
-              <EmptyTitle>{t("common.noProvidersYet")}</EmptyTitle>
-            </EmptyHeader>
-            <Button type="button" size="sm" onClick={onAddProvider}>
-              <PlusIcon data-icon="inline-start" />
-              {t("common.addProvider")}
-            </Button>
-          </Empty>
-        ) : (
+    <div className="flex flex-1 flex-col">
+      <Card size="sm" className="gap-0 py-0">
+        <CardContent className="p-0">
           <div className="divide-y">
             {providers.map((provider) => {
               const active = provider.id === activeProviderId
@@ -228,8 +231,8 @@ export function ProviderPane({
               )
             })}
           </div>
-        )}
-      </CardContent>
+        </CardContent>
+      </Card>
 
       <AlertDialog
         open={deleting != null}
@@ -261,7 +264,7 @@ export function ProviderPane({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Card>
+    </div>
   )
 }
 

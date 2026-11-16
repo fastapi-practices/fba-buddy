@@ -12,6 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
@@ -84,7 +85,7 @@ export function MemorySettings() {
   })
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-8">
+    <div className="flex flex-1 flex-col gap-8">
       <SettingsPageHeader title={t("common.memory")} />
       <SettingsBlock>
         <SettingsCard>
@@ -108,7 +109,7 @@ export function MemorySettings() {
           </Field>
         </SettingsCard>
       </SettingsBlock>
-      <SettingsBlock className="min-h-0 flex-1">
+      <SettingsBlock className="flex-1">
         {memories.isLoading ? (
           <Card size="sm">
             <CardContent className="p-5 text-sm text-muted-foreground">
@@ -166,20 +167,31 @@ export function MemorySettings() {
                             ? t("common.loading")
                             : (detail.data?.content ?? memory.preview)}
                         </p>
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          size="sm"
-                          className="mt-4"
-                          disabled={deleteMutation.isPending}
-                          onClick={() => {
-                            deleteMutation.reset()
-                            setPendingDelete(memory.path)
-                          }}
-                        >
-                          <Trash2Icon data-icon="inline-start" />
-                          {t("common.deleteMemory")}
-                        </Button>
+                        {detail.data?.truncated ? (
+                          <p className="mt-2 text-xs text-muted-foreground">
+                            {t("common.memoryTruncated")}
+                          </p>
+                        ) : null}
+                        <div className="mt-4 flex flex-wrap items-center gap-2">
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="sm"
+                            disabled={deleteMutation.isPending}
+                            onClick={() => {
+                              deleteMutation.reset()
+                              setPendingDelete(memory.path)
+                            }}
+                          >
+                            <Trash2Icon data-icon="inline-start" />
+                            {t("common.deleteMemory")}
+                          </Button>
+                          {detail.data?.version ? (
+                            <Badge variant="outline">
+                              {t("common.version")} {detail.data.version}
+                            </Badge>
+                          ) : null}
+                        </div>
                       </div>
                     ) : null}
                   </div>

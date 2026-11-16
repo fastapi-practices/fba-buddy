@@ -218,7 +218,7 @@ function WorktreeSettingsContent() {
     }
   }
   return (
-    <div className="flex min-w-0 flex-col gap-8">
+    <div className="flex min-w-0 flex-1 flex-col gap-8">
       <SettingsPageHeader
         title={t("common.worktrees")}
         action={
@@ -237,7 +237,10 @@ function WorktreeSettingsContent() {
           </Button>
         }
       />
-      <div data-slot="worktree-manager" className="flex min-w-0 flex-col gap-4">
+      <div
+        data-slot="worktree-manager"
+        className="flex min-w-0 flex-1 flex-col gap-4"
+      >
         {busy && !items.length && <p role="status">{t("common.loading")}</p>}
         {error && (
           <Alert variant="destructive">

@@ -101,7 +101,7 @@ export function AcpLibrary() {
 
   return (
     <main className="absolute inset-0 overflow-y-auto">
-      <div className="@container flex min-h-full flex-col gap-7 px-6 pt-8 pb-10 sm:px-8 xl:px-10">
+      <div className="@container flex min-h-full flex-col gap-7 px-6 py-8 sm:px-8 xl:px-10">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <h1 className="text-2xl font-semibold tracking-tight">ACP</h1>
           <Button

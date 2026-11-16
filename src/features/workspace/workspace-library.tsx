@@ -18,26 +18,22 @@ import {
   Trash2Icon,
   UploadIcon,
   VideoIcon,
-  XIcon,
 } from "lucide-react"
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+  ResourceCard,
+  ResourceDetailDialog,
+  ResourceSection,
+} from "@/components/resource-view"
 import {
   Dialog,
-  DialogClose,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -70,6 +66,7 @@ import {
   deleteMyKnowledgeDocument,
   deleteMySkill,
   getArtifact,
+  getKnowledgeDocument,
   listArtifacts,
   listSkills,
   uploadMySkill,
@@ -91,9 +88,9 @@ import {
   filesFromLocalSkill,
   filterLocalSkills,
 } from "@/features/workspace/local-skill-search"
-import { ExpandableText } from "@/features/workspace/expandable-text"
 import { WorkspaceMarkdown } from "@/features/workspace/workspace-markdown"
 import { KnowledgeDocumentOverview } from "@/features/workspace/knowledge-document-overview"
+import { KnowledgeSourceFile } from "@/features/workspace/knowledge-source-file"
 import { ArtifactDownload } from "@/features/workspace/artifact-download"
 import { getWorkspaceNavItem } from "@/features/workspace/workspace-nav"
 import {
@@ -105,6 +102,7 @@ import {
   libraryRecordTitle,
   libraryRecordVersion,
   matchesLibraryQuery,
+  previewPlainText,
   type LibraryKind,
   type LibraryOverviewRecord,
   type LibraryRecord,
@@ -240,10 +238,10 @@ export function WorkspaceLibrary({ kind }: { kind: "skill" | "artifact" }) {
   }, [artifactCategory, kind, query, records])
 
   return (
-    <div className="absolute inset-0 flex flex-col overflow-y-auto">
+    <div className="absolute inset-0 overflow-y-auto">
       <div
         className={cn(
-          "flex min-h-full w-full flex-1 flex-col gap-6 pt-6 pb-8",
+          "flex min-h-full w-full flex-col gap-6 py-6",
           SIDEBAR_EDGE_INSET_X_CLASS
         )}
       >
@@ -321,7 +319,9 @@ export function WorkspaceSkillCreateInChatButton() {
   return (
     <SidebarToolbarButton
       label={t("common.createInChat")}
-      onClick={() => void startResourceCreateChat("skill").catch(() => undefined)}
+      onClick={() =>
+        void startResourceCreateChat("skill").catch(() => undefined)
+      }
     >
       <MessageSquarePlusIcon strokeWidth={1.75} />
     </SidebarToolbarButton>
@@ -555,48 +555,35 @@ function CatalogCard({
 }) {
   const t = useT()
   const title = libraryRecordTitle(kind, record)
-  const description = libraryRecordDescription(kind, record)
+  /* 知识没有描述字段，用正文摘要补上同样的两行，卡片高度才一致 */
+  const description =
+    kind === "knowledge"
+      ? previewPlainText((record as WorkspaceKnowledgeItem).content ?? "")
+      : libraryRecordDescription(kind, record)
   /* 知识的内置标记挂在知识库标题上，卡片不再重复 */
   const builtin = kind === "skill" && !canEditOwnedResource(ownedUserId(record))
+  const kindLabel = libraryRecordKindLabel(kind, record)
   return (
-    <Card
-      size="sm"
-      role="button"
-      tabIndex={0}
-      className={cn(
-        "cursor-pointer py-4 text-left transition-colors hover:bg-muted/40"
-      )}
-      onClick={onOpen}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault()
-          onOpen()
-        }
-      }}
-    >
-      <CardHeader className="gap-3">
-        <div className="flex items-start gap-3">
-          <Avatar className="size-8">
-            <AvatarFallback className={avatarFallbackTone(record.id)}>
-              {libraryRecordInitial(title)}
-            </AvatarFallback>
-          </Avatar>
-          <div className="min-w-0 flex-1">
-            <CardTitle className="flex items-center gap-2 truncate text-base">
-              <span className="min-w-0 truncate">{title}</span>
-              {builtin ? (
-                <Badge variant="outline">{t("common.builtIn")}</Badge>
-              ) : null}
-            </CardTitle>
-            {description ? (
-              <CardDescription className="mt-1 line-clamp-2 leading-5">
-                {description}
-              </CardDescription>
-            ) : null}
-          </div>
-        </div>
-      </CardHeader>
-    </Card>
+    <ResourceCard
+      avatar={
+        <Avatar className="size-8">
+          <AvatarFallback className={avatarFallbackTone(record.id)}>
+            {libraryRecordInitial(title)}
+          </AvatarFallback>
+        </Avatar>
+      }
+      title={title}
+      badges={
+        <>
+          {kindLabel ? <Badge variant="outline">{kindLabel}</Badge> : null}
+          {builtin ? (
+            <Badge variant="outline">{t("common.builtIn")}</Badge>
+          ) : null}
+        </>
+      }
+      description={description}
+      onOpen={onOpen}
+    />
   )
 }
 
@@ -617,10 +604,26 @@ export function CatalogDialog({
     queryFn: () => getArtifact(record?.id ?? 0),
     enabled: kind === "artifact" && record != null,
   })
+  /* 知识列表不带正文，打开详情时单独取一次，原件与正文都在详情里 */
+  const knowledgeQuery = useQuery({
+    queryKey: queryKeys.knowledgeDocument(record?.id ?? 0),
+    queryFn: ({ signal }) =>
+      getKnowledgeDocument(
+        (record as WorkspaceKnowledgeItem).knowledge_base_id,
+        record!.id,
+        signal
+      ),
+    enabled: kind === "knowledge" && record != null,
+  })
+  const knowledgeDocument =
+    kind === "knowledge"
+      ? (knowledgeQuery.data ?? (record as WorkspaceKnowledgeItem | null))
+      : null
   const viewer: LibraryOverviewRecord | null =
     kind === "artifact"
       ? (artifactQuery.data ?? null)
-      : (record as WorkspaceSkillItem | WorkspaceKnowledgeItem | null)
+      : (knowledgeDocument ??
+        (record as WorkspaceSkillItem | WorkspaceKnowledgeItem | null))
   const title = record ? libraryRecordTitle(kind, record) : ""
   const description = record ? libraryRecordDescription(kind, record) : ""
   const overview = viewer ? libraryRecordOverview(kind, viewer) : ""
@@ -681,189 +684,149 @@ export function CatalogDialog({
   }
 
   return (
-    <Dialog
-      open={record != null}
-      onOpenChange={(open) => {
-        if (!open) {
-          onClose()
-        }
-      }}
-    >
-      <DialogContent
-        showCloseButton={false}
-        overlayClassName="bg-black/50 supports-backdrop-filter:backdrop-blur-sm"
-        className="gap-6 overflow-y-auto rounded-3xl p-6 sm:max-w-xl"
-      >
-        {record ? (
-          <>
-            <DialogHeader className="gap-4">
-              <div className="flex items-start gap-4">
-                <Avatar className="size-16">
+    <ResourceDetailDialog
+      detail={
+        record
+          ? {
+              avatar: (
+                <Avatar className="size-16 shrink-0">
                   <AvatarFallback className={avatarFallbackTone(record.id)}>
                     {libraryRecordInitial(title)}
                   </AvatarFallback>
                 </Avatar>
-                <div className="flex min-w-0 flex-1 flex-col gap-3">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <DialogTitle className="min-w-0 flex-1 truncate text-lg font-semibold">
-                      {title}
-                    </DialogTitle>
-                    <DialogClose
-                      render={
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="shrink-0"
-                        />
-                      }
-                    >
-                      <XIcon />
-                      <span className="sr-only">{t("common.close")}</span>
-                    </DialogClose>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
+              ),
+              title,
+              /* 知识只有正文没有描述，弹窗里不占描述位 */
+              description: kind === "knowledge" ? undefined : description,
+              actions: (
+                <>
+                  <Button
+                    type="button"
+                    size="lg"
+                    className="w-fit"
+                    onClick={applyItem}
+                  >
+                    {kind === "skill" ? (
+                      <SparklesIcon data-icon="inline-start" />
+                    ) : kind === "knowledge" ? (
+                      <BookOpenIcon data-icon="inline-start" />
+                    ) : (
+                      <LayersIcon data-icon="inline-start" />
+                    )}
+                    {kind === "skill"
+                      ? t("common.useSkill")
+                      : kind === "knowledge"
+                        ? t("common.useKnowledge")
+                        : t("common.useArtifact")}
+                  </Button>
+                  {canDeleteOwned ? (
                     <Button
                       type="button"
                       size="lg"
+                      variant="destructive"
                       className="w-fit"
-                      onClick={applyItem}
+                      disabled={removing}
+                      onClick={() => void removeOwned()}
                     >
-                      {kind === "skill" ? (
-                        <SparklesIcon data-icon="inline-start" />
-                      ) : kind === "knowledge" ? (
-                        <BookOpenIcon data-icon="inline-start" />
+                      {removing ? (
+                        <Spinner data-icon="inline-start" />
                       ) : (
-                        <LayersIcon data-icon="inline-start" />
+                        <Trash2Icon data-icon="inline-start" />
                       )}
-                      {kind === "skill"
-                        ? t("common.useSkill")
-                        : kind === "knowledge"
-                          ? t("common.useKnowledge")
-                          : t("common.useArtifact")}
+                      {t("common.delete")}
                     </Button>
-                    {canDeleteOwned ? (
-                      <Button
-                        type="button"
-                        size="lg"
-                        variant="destructive"
-                        className="w-fit"
-                        disabled={removing}
-                        onClick={() => void removeOwned()}
-                      >
-                        {removing ? (
-                          <Spinner data-icon="inline-start" />
-                        ) : (
-                          <Trash2Icon data-icon="inline-start" />
-                        )}
-                        {t("common.delete")}
-                      </Button>
-                    ) : null}
-                  </div>
-                </div>
-              </div>
-              {kind !== "knowledge" ? (
-                <>
-                  <DialogDescription className="sr-only">
-                    {description || t("common.noDescription")}
-                  </DialogDescription>
-                  <ExpandableText
-                    key={`${kind}-${record.id}-description`}
-                    text={description}
-                    emptyLabel={t("common.noDescription")}
-                  />
+                  ) : null}
                 </>
-              ) : null}
-            </DialogHeader>
-            <div className="flex flex-col gap-5">
-              {kind === "artifact" && artifactQuery.data ? (
-                <ArtifactDownload
-                  key={artifactQuery.data.id}
-                  artifact={artifactQuery.data}
-                />
-              ) : null}
-              <section
-                className="flex flex-col gap-3"
-                aria-label={t("common.overview")}
-              >
-                <p className="flex items-center gap-2 text-sm font-medium text-foreground [&_svg]:size-4 [&_svg]:text-muted-foreground">
-                  <NotebookTextIcon />
-                  {t("common.overview")}
-                </p>
-                <ScrollArea
-                  className="h-72 rounded-lg bg-foreground/4"
-                  viewportClassName="bg-foreground/4"
-                >
-                  <div className="p-3">
-                    {kind === "artifact" && artifactQuery.isLoading ? (
-                      <Skeleton className="h-24 w-full" />
-                    ) : kind === "artifact" && artifactQuery.isError ? (
-                      <p className="text-sm text-destructive" role="alert">
-                        {apiErrorMessage(artifactQuery.error)}
-                      </p>
-                    ) : kind === "artifact" && !artifactQuery.data ? (
-                      <p className="text-sm text-muted-foreground">
-                        {t("common.noContent")}
-                      </p>
-                    ) : kind === "knowledge" ? (
-                      <KnowledgeDocumentOverview
-                        key={record.id}
-                        document={record as WorkspaceKnowledgeItem}
-                      />
-                    ) : (
-                      <WorkspaceMarkdown
-                        kind={overviewKind}
-                        content={overview}
-                        emptyLabel={t(
-                          kind === "artifact" &&
-                            (viewer as WorkspaceArtifactItem | null)
-                              ?.relative_path
-                            ? "common.artifactFileContent"
-                            : "common.noContent"
-                        )}
-                      />
+              ),
+            }
+          : null
+      }
+      onClose={onClose}
+    >
+      {record ? (
+        <>
+          {kind === "artifact" && artifactQuery.data ? (
+            <ArtifactDownload
+              key={artifactQuery.data.id}
+              artifact={artifactQuery.data}
+            />
+          ) : null}
+          <ResourceSection icon={NotebookTextIcon} label={t("common.overview")}>
+            <ScrollArea
+              className="h-72 rounded-xl bg-foreground/4"
+              viewportClassName="bg-foreground/4"
+            >
+              <div className="p-4">
+                {kind === "artifact" && artifactQuery.isLoading ? (
+                  <Skeleton className="h-24 w-full" />
+                ) : kind === "artifact" && artifactQuery.isError ? (
+                  <p className="text-sm text-destructive" role="alert">
+                    {apiErrorMessage(artifactQuery.error)}
+                  </p>
+                ) : kind === "artifact" && !artifactQuery.data ? (
+                  <p className="text-sm text-muted-foreground">
+                    {t("common.noContent")}
+                  </p>
+                ) : kind === "knowledge" && knowledgeQuery.isLoading ? (
+                  <Skeleton className="h-24 w-full" />
+                ) : kind === "knowledge" && knowledgeQuery.isError ? (
+                  <p className="text-sm text-destructive" role="alert">
+                    {apiErrorMessage(knowledgeQuery.error)}
+                  </p>
+                ) : kind === "knowledge" ? (
+                  <KnowledgeDocumentOverview
+                    key={record.id}
+                    document={knowledgeDocument as WorkspaceKnowledgeItem}
+                  />
+                ) : (
+                  <WorkspaceMarkdown
+                    kind={overviewKind}
+                    content={overview}
+                    emptyLabel={t(
+                      kind === "artifact" &&
+                        (viewer as WorkspaceArtifactItem | null)?.relative_path
+                        ? "common.artifactFileContent"
+                        : "common.noContent"
                     )}
-                  </div>
-                </ScrollArea>
-              </section>
-              {kind === "skill" ? (
-                <section className="flex flex-col gap-3">
-                  <p className="flex items-center gap-2 text-sm font-medium text-foreground [&_svg]:size-4 [&_svg]:text-muted-foreground">
-                    <TagIcon />
-                    {t("common.version")}
-                  </p>
-                  <p className="text-sm text-foreground/80">
-                    {version || t("common.noVersion")}
-                  </p>
-                </section>
-              ) : null}
-              {kind === "knowledge" ? (
-                <section className="flex flex-col gap-3">
-                  <p className="flex items-center gap-2 text-sm font-medium text-foreground [&_svg]:size-4 [&_svg]:text-muted-foreground">
-                    <BookOpenIcon />
-                    {t("common.knowledgeBase")}
-                  </p>
-                  <p className="text-sm text-foreground/80">
-                    {(record as WorkspaceKnowledgeItem).knowledge_base_name ||
-                      t("common.noDescription")}
-                  </p>
-                </section>
-              ) : null}
-              {kind === "artifact" ? (
-                <section className="flex flex-col gap-3">
-                  <p className="flex items-center gap-2 text-sm font-medium text-foreground [&_svg]:size-4 [&_svg]:text-muted-foreground">
-                    <TagIcon />
-                    {t("common.type")}
-                  </p>
-                  <p className="text-sm text-foreground/80">
-                    {kindLabel || t("common.noDescription")}
-                  </p>
-                </section>
-              ) : null}
-            </div>
-          </>
-        ) : null}
-      </DialogContent>
-    </Dialog>
+                  />
+                )}
+              </div>
+            </ScrollArea>
+          </ResourceSection>
+          {kind === "skill" ? (
+            <ResourceSection icon={TagIcon} label={t("common.version")}>
+              <p className="text-sm text-foreground/80">
+                {version || t("common.noVersion")}
+              </p>
+            </ResourceSection>
+          ) : null}
+          {kind === "knowledge" ? (
+            <KnowledgeSourceFile
+              key={`source-${record.id}`}
+              item={knowledgeDocument as WorkspaceKnowledgeItem}
+            />
+          ) : null}
+          {kind === "knowledge" ? (
+            <ResourceSection
+              icon={BookOpenIcon}
+              label={t("common.knowledgeBase")}
+            >
+              <p className="text-sm text-foreground/80">
+                {(record as WorkspaceKnowledgeItem).knowledge_base_name ||
+                  t("common.noDescription")}
+              </p>
+            </ResourceSection>
+          ) : null}
+          {kind === "artifact" ? (
+            <ResourceSection icon={TagIcon} label={t("common.type")}>
+              <p className="text-sm text-foreground/80">
+                {kindLabel || t("common.noDescription")}
+              </p>
+            </ResourceSection>
+          ) : null}
+        </>
+      ) : null}
+    </ResourceDetailDialog>
   )
 }
 

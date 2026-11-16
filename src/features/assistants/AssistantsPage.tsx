@@ -1,33 +1,16 @@
 import { translateCurrent } from "@/lib/i18n"
 import { useEffect, useMemo, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import {
-  BotIcon,
-  MessageSquareQuoteIcon,
-  PencilIcon,
-  QuoteIcon,
-  SparklesIcon,
-  Wand2Icon,
-  XIcon,
-} from "lucide-react"
+import { BotIcon, PencilIcon, SparklesIcon, Wand2Icon } from "lucide-react"
 
+import {
+  ResourceCard,
+  ResourceDetailDialog,
+  ResourceStarters,
+} from "@/components/resource-view"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
 import {
   Empty,
   EmptyDescription,
@@ -65,7 +48,6 @@ import {
 } from "@/features/assistants/assistant-state"
 import { usePrefsStore } from "@/features/shell/prefs-store"
 import { SIDEBAR_EDGE_INSET_X_CLASS } from "@/features/shell/sidebar-style"
-import { ExpandableText } from "@/features/workspace/expandable-text"
 import { avatarFallbackTone } from "@/lib/avatar-tone"
 import { useT } from "@/hooks/use-t"
 import { apiErrorMessage } from "@/api/http"
@@ -176,10 +158,10 @@ export function AssistantsPage() {
   }
 
   return (
-    <div className="absolute inset-0 flex flex-col overflow-y-auto">
+    <div className="absolute inset-0 overflow-y-auto">
       <div
         className={cn(
-          "flex min-h-full w-full flex-1 flex-col gap-6 pt-6 pb-8",
+          "flex min-h-full w-full flex-col gap-6 py-6",
           SIDEBAR_EDGE_INSET_X_CLASS
         )}
       >
@@ -436,108 +418,59 @@ function AssistantDialog({
 }) {
   const t = useT()
   const locale = usePrefsStore((state) => state.locale)
-  const openings = assistant ? assistantOpenings(assistant) : []
 
   return (
-    <Dialog
-      open={assistant != null}
-      onOpenChange={(open) => {
-        if (!open) {
-          onClose()
-        }
-      }}
-    >
-      <DialogContent
-        showCloseButton={false}
-        overlayClassName="bg-black/50 supports-backdrop-filter:backdrop-blur-sm"
-        className="gap-6 overflow-y-auto rounded-3xl p-6 sm:max-w-xl"
-      >
-        {assistant ? (
-          <>
-            <DialogHeader className="gap-4">
-              <div className="flex items-start gap-4">
-                <AssistantAvatar assistant={assistant} className="size-16" />
-                <div className="flex min-w-0 flex-1 flex-col gap-3">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <DialogTitle className="min-w-0 flex-1 truncate text-lg font-semibold">
-                      {assistant.name}
-                    </DialogTitle>
-                    <p className="shrink-0 text-sm text-muted-foreground">
-                      {formatUsageCount(assistant.usage_count, locale)}
-                    </p>
-                    <DialogClose
-                      render={
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="shrink-0"
-                        />
-                      }
-                    >
-                      <XIcon />
-                      <span className="sr-only">{t("common.close")}</span>
-                    </DialogClose>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
+    <ResourceDetailDialog
+      detail={
+        assistant
+          ? {
+              avatar: (
+                <AssistantAvatar
+                  assistant={assistant}
+                  className="size-16 shrink-0"
+                />
+              ),
+              title: assistant.name,
+              meta: formatUsageCount(assistant.usage_count, locale),
+              actions: (
+                <>
+                  <Button
+                    type="button"
+                    size="lg"
+                    className="w-fit"
+                    onClick={() => onStart(assistant)}
+                  >
+                    <Wand2Icon data-icon="inline-start" />
+                    {t("common.summonAssistant")}
+                  </Button>
+                  {canEditOwnedResource(assistant.user_id) ? (
                     <Button
                       type="button"
                       size="lg"
+                      variant="outline"
                       className="w-fit"
-                      onClick={() => onStart(assistant)}
+                      onClick={() => onEdit(assistant)}
                     >
-                      <Wand2Icon data-icon="inline-start" />
-                      {t("common.summonAssistant")}
+                      <PencilIcon data-icon="inline-start" />
+                      {t("common.edit")}
                     </Button>
-                    {canEditOwnedResource(assistant.user_id) ? (
-                      <Button
-                        type="button"
-                        size="lg"
-                        variant="outline"
-                        className="w-fit"
-                        onClick={() => onEdit(assistant)}
-                      >
-                        <PencilIcon data-icon="inline-start" />
-                        {t("common.edit")}
-                      </Button>
-                    ) : null}
-                  </div>
-                </div>
-              </div>
-              <DialogDescription className="sr-only">
-                {assistant.description || t("common.noDescription")}
-              </DialogDescription>
-              <ExpandableText
-                key={assistant.id}
-                text={assistant.description ?? ""}
-                emptyLabel={t("common.noDescription")}
-              />
-            </DialogHeader>
-            {openings.length > 0 ? (
-              <div className="flex flex-col gap-3">
-                <p className="flex items-center gap-2 text-sm font-medium text-foreground [&_svg]:size-4 [&_svg]:text-muted-foreground">
-                  <QuoteIcon />
-                  {t("common.letTheAssistantHelp")}
-                </p>
-                <div className="flex flex-col gap-2">
-                  {openings.map((opening) => (
-                    <Button
-                      key={opening}
-                      type="button"
-                      variant="ghost"
-                      className="h-auto w-full justify-between bg-foreground/4 px-4 py-3 text-left font-normal whitespace-normal hover:!bg-foreground/8 hover:text-foreground has-data-[icon=inline-end]:pr-4"
-                      onClick={() => onStart(assistant, opening)}
-                    >
-                      <span className="min-w-0 flex-1">{`“${opening}”`}</span>
-                      <MessageSquareQuoteIcon data-icon="inline-end" />
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-          </>
-        ) : null}
-      </DialogContent>
-    </Dialog>
+                  ) : null}
+                </>
+              ),
+              description: assistant.description ?? "",
+            }
+          : null
+      }
+      onClose={onClose}
+    >
+      {assistant ? (
+        <ResourceStarters
+          label={t("common.letTheAssistantHelp")}
+          openings={assistantOpenings(assistant)}
+          onPick={(opening) => onStart(assistant, opening)}
+        />
+      ) : null}
+    </ResourceDetailDialog>
   )
 }
 
@@ -550,40 +483,17 @@ function AssistantCard({
 }) {
   const t = useT()
   return (
-    <Card
-      size="sm"
-      role="button"
-      tabIndex={0}
-      className={cn(
-        "cursor-pointer py-4 text-left transition-colors hover:bg-muted/40"
-      )}
-      onClick={onOpen}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault()
-          onOpen()
-        }
-      }}
-    >
-      <CardHeader className="gap-3">
-        <div className="flex items-start gap-3">
-          <AssistantAvatar assistant={assistant} className="size-8" />
-          <div className="min-w-0 flex-1">
-            <CardTitle className="flex items-center gap-2 truncate text-base">
-              <span className="min-w-0 truncate">{assistant.name}</span>
-              {canEditOwnedResource(assistant.user_id) ? null : (
-                <Badge variant="outline">{t("common.builtIn")}</Badge>
-              )}
-            </CardTitle>
-            {assistant.description ? (
-              <CardDescription className="mt-1 line-clamp-2 leading-5">
-                {assistant.description}
-              </CardDescription>
-            ) : null}
-          </div>
-        </div>
-      </CardHeader>
-    </Card>
+    <ResourceCard
+      avatar={<AssistantAvatar assistant={assistant} className="size-8" />}
+      title={assistant.name}
+      badges={
+        canEditOwnedResource(assistant.user_id) ? null : (
+          <Badge variant="outline">{t("common.builtIn")}</Badge>
+        )
+      }
+      description={assistant.description}
+      onOpen={onOpen}
+    />
   )
 }
 
@@ -612,39 +522,16 @@ function ExpertCard({
 }) {
   const t = useT()
   return (
-    <Card
-      size="sm"
-      role="button"
-      tabIndex={0}
-      className={cn(
-        "cursor-pointer py-4 text-left transition-colors hover:bg-muted/40"
-      )}
-      onClick={onOpen}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault()
-          onOpen()
-        }
-      }}
-    >
-      <CardHeader className="gap-3">
-        <div className="flex items-start gap-3">
-          <ExpertAvatar expert={expert} className="size-8" />
-          <div className="min-w-0 flex-1">
-            <CardTitle className="flex items-center gap-2 truncate text-base">
-              <span className="min-w-0 truncate">{expert.name}</span>
-              {canEditOwnedResource(expert.user_id) ? null : (
-                <Badge variant="outline">{t("common.builtIn")}</Badge>
-              )}
-            </CardTitle>
-            {expert.description ? (
-              <CardDescription className="mt-1 line-clamp-2 leading-5">
-                {expert.description}
-              </CardDescription>
-            ) : null}
-          </div>
-        </div>
-      </CardHeader>
-    </Card>
+    <ResourceCard
+      avatar={<ExpertAvatar expert={expert} className="size-8" />}
+      title={expert.name}
+      badges={
+        canEditOwnedResource(expert.user_id) ? null : (
+          <Badge variant="outline">{t("common.builtIn")}</Badge>
+        )
+      }
+      description={expert.description}
+      onOpen={onOpen}
+    />
   )
 }

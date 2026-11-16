@@ -1,35 +1,21 @@
 import { translateCurrent } from "@/lib/i18n"
 import { useEffect, useMemo, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import {
-  PencilIcon,
-  PlusIcon,
-  QuoteIcon,
-  Trash2Icon,
-  XIcon,
-} from "lucide-react"
+import { PencilIcon, PlusIcon, QuoteIcon, Trash2Icon } from "lucide-react"
 
 import { deleteMyQuickPhrase, listQuickPhrases } from "@/api"
 import { apiErrorMessage } from "@/api/http"
 import { queryKeys } from "@/api/query-keys"
 import { startDraftChat } from "@/app/navigation"
+import {
+  ResourceCard,
+  ResourceDetailDialog,
+  ResourcePanel,
+  ResourceSection,
+} from "@/components/resource-view"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
 import {
   Empty,
   EmptyDescription,
@@ -106,10 +92,10 @@ export function PhraseLibrary() {
   }
 
   return (
-    <div className="absolute inset-0 flex flex-col overflow-y-auto">
+    <div className="absolute inset-0 overflow-y-auto">
       <div
         className={cn(
-          "flex min-h-full w-full flex-1 flex-col gap-6 pt-6 pb-8",
+          "flex min-h-full w-full flex-col gap-6 py-6",
           SIDEBAR_EDGE_INSET_X_CLASS
         )}
       >
@@ -233,44 +219,34 @@ function PhraseCard({
   onOpen: () => void
 }) {
   const t = useT()
-  const owned = canEditOwnedResource(phrase.user_id)
   return (
-    <Card
-      size="sm"
-      role="button"
-      tabIndex={0}
-      className="cursor-pointer py-4 text-left transition-colors hover:bg-muted/40"
-      onClick={onOpen}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault()
-          onOpen()
-        }
-      }}
-    >
-      <CardHeader className="gap-3">
-        <div className="flex items-start gap-3">
-          <Avatar className="size-8">
-            <AvatarFallback className={avatarFallbackTone(phrase.id)}>
-              {phrase.title.trim().slice(0, 1) || "?"}
-            </AvatarFallback>
-          </Avatar>
-          <div className="min-w-0 flex-1">
-            <CardTitle className="flex items-center gap-2 truncate text-base">
-              <span className="min-w-0 truncate">{phrase.title}</span>
-              {owned ? null : (
-                <Badge variant="outline">{t("common.builtIn")}</Badge>
-              )}
-            </CardTitle>
-            {phrase.content ? (
-              <CardDescription className="mt-1 line-clamp-2 leading-5">
-                {phrase.content}
-              </CardDescription>
-            ) : null}
-          </div>
-        </div>
-      </CardHeader>
-    </Card>
+    <ResourceCard
+      avatar={<PhraseAvatar phrase={phrase} className="size-8" />}
+      title={phrase.title}
+      badges={
+        canEditOwnedResource(phrase.user_id) ? null : (
+          <Badge variant="outline">{t("common.builtIn")}</Badge>
+        )
+      }
+      description={phrase.content}
+      onOpen={onOpen}
+    />
+  )
+}
+
+function PhraseAvatar({
+  phrase,
+  className,
+}: {
+  phrase: QuickPhraseItem
+  className?: string
+}) {
+  return (
+    <Avatar className={className}>
+      <AvatarFallback className={avatarFallbackTone(phrase.id)}>
+        {phrase.title.trim().slice(0, 1) || "?"}
+      </AvatarFallback>
+    </Avatar>
   )
 }
 
@@ -293,99 +269,71 @@ function PhraseDialog({
   const owned = phrase ? canEditOwnedResource(phrase.user_id) : false
 
   return (
-    <Dialog
-      open={phrase != null}
-      onOpenChange={(open) => {
-        if (!open) {
-          onClose()
-        }
-      }}
+    <ResourceDetailDialog
+      detail={
+        phrase
+          ? {
+              avatar: (
+                <PhraseAvatar phrase={phrase} className="size-16 shrink-0" />
+              ),
+              title: phrase.title,
+              actions: (
+                <>
+                  <Button
+                    type="button"
+                    size="lg"
+                    className="w-fit"
+                    onClick={() => onInsert(phrase)}
+                  >
+                    <QuoteIcon data-icon="inline-start" />
+                    {t("common.insertIntoChat")}
+                  </Button>
+                  {owned ? (
+                    <>
+                      <Button
+                        type="button"
+                        size="lg"
+                        variant="outline"
+                        className="w-fit"
+                        disabled={removing}
+                        onClick={() => onEdit(phrase)}
+                      >
+                        <PencilIcon data-icon="inline-start" />
+                        {t("common.edit")}
+                      </Button>
+                      <Button
+                        type="button"
+                        size="lg"
+                        variant="destructive"
+                        className="w-fit"
+                        disabled={removing}
+                        onClick={() => onRemove(phrase)}
+                      >
+                        {removing ? (
+                          <Spinner data-icon="inline-start" />
+                        ) : (
+                          <Trash2Icon data-icon="inline-start" />
+                        )}
+                        {t("common.delete")}
+                      </Button>
+                    </>
+                  ) : null}
+                </>
+              ),
+            }
+          : null
+      }
+      onClose={onClose}
     >
-      <DialogContent
-        showCloseButton={false}
-        overlayClassName="bg-black/50 supports-backdrop-filter:backdrop-blur-sm"
-        className="gap-6 overflow-y-auto rounded-3xl p-6 sm:max-w-xl"
-      >
-        {phrase ? (
-          <>
-            <DialogHeader className="gap-4">
-              <div className="flex items-start gap-4">
-                <Avatar className="size-16">
-                  <AvatarFallback className={avatarFallbackTone(phrase.id)}>
-                    {phrase.title.trim().slice(0, 1) || "?"}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex min-w-0 flex-1 flex-col gap-3">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <DialogTitle className="min-w-0 flex-1 truncate text-lg font-semibold">
-                      {phrase.title}
-                    </DialogTitle>
-                    <DialogClose
-                      render={
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="shrink-0"
-                        />
-                      }
-                    >
-                      <XIcon />
-                      <span className="sr-only">{t("common.close")}</span>
-                    </DialogClose>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      type="button"
-                      size="lg"
-                      className="w-fit"
-                      onClick={() => onInsert(phrase)}
-                    >
-                      <QuoteIcon data-icon="inline-start" />
-                      {t("common.insertIntoChat")}
-                    </Button>
-                    {owned ? (
-                      <>
-                        <Button
-                          type="button"
-                          size="lg"
-                          variant="outline"
-                          className="w-fit"
-                          disabled={removing}
-                          onClick={() => onEdit(phrase)}
-                        >
-                          <PencilIcon data-icon="inline-start" />
-                          {t("common.edit")}
-                        </Button>
-                        <Button
-                          type="button"
-                          size="lg"
-                          variant="destructive"
-                          className="w-fit"
-                          disabled={removing}
-                          onClick={() => onRemove(phrase)}
-                        >
-                          {removing ? (
-                            <Spinner data-icon="inline-start" />
-                          ) : (
-                            <Trash2Icon data-icon="inline-start" />
-                          )}
-                          {t("common.delete")}
-                        </Button>
-                      </>
-                    ) : null}
-                  </div>
-                </div>
-              </div>
-              <DialogDescription className="sr-only">
-                {phrase.content || t("common.noContent")}
-              </DialogDescription>
-              <p className="text-sm leading-6 whitespace-pre-wrap text-foreground/80">
-                {phrase.content}
-              </p>
-            </DialogHeader>
-          </>
-        ) : null}
-      </DialogContent>
-    </Dialog>
+      {phrase ? (
+        <ResourceSection icon={QuoteIcon} label={t("common.content")}>
+          <ResourcePanel>
+            <p className="text-sm leading-6 whitespace-pre-wrap text-foreground/80">
+              {phrase.content || t("common.noContent")}
+            </p>
+          </ResourcePanel>
+        </ResourceSection>
+      ) : null}
+    </ResourceDetailDialog>
   )
 }

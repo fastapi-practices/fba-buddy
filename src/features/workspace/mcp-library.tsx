@@ -8,31 +8,22 @@ import {
   PlugIcon,
   PlusIcon,
   Trash2Icon,
-  XIcon,
 } from "lucide-react"
 
 import { cloneMyMcp, deleteMyMcp, listMcps } from "@/api"
 import { apiErrorMessage } from "@/api/http"
 import { queryKeys } from "@/api/query-keys"
 import { startDraftChat } from "@/app/navigation"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import {
+  ResourceCard,
+  ResourceDetailDialog,
+  ResourcePanel,
+  ResourceSection,
+} from "@/components/resource-view"
 import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
 import {
   Empty,
   EmptyDescription,
@@ -133,10 +124,10 @@ export function McpLibrary() {
   }
 
   return (
-    <div className="absolute inset-0 flex flex-col overflow-y-auto">
+    <div className="absolute inset-0 overflow-y-auto">
       <div
         className={cn(
-          "flex min-h-full w-full flex-1 flex-col gap-6 pt-6 pb-8",
+          "flex min-h-full w-full flex-col gap-6 py-6",
           SIDEBAR_EDGE_INSET_X_CLASS
         )}
       >
@@ -261,45 +252,31 @@ export function WorkspaceMcpAddButtons() {
 function McpCard({ mcp, onOpen }: { mcp: McpItem; onOpen: () => void }) {
   const t = useT()
   const owned = canEditOwnedResource(mcp.user_id)
-  const endpoint = mcpEndpoint(mcp)
   return (
-    <Card
-      size="sm"
-      role="button"
-      tabIndex={0}
-      className="cursor-pointer py-4 text-left transition-colors hover:bg-muted/40"
-      onClick={onOpen}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault()
-          onOpen()
-        }
-      }}
-    >
-      <CardHeader className="gap-3">
-        <div className="flex items-start gap-3">
-          <Avatar className="size-8">
-            <AvatarFallback className={avatarFallbackTone(mcp.id)}>
-              {mcp.name.trim().slice(0, 1) || "?"}
-            </AvatarFallback>
-          </Avatar>
-          <div className="min-w-0 flex-1">
-            <CardTitle className="flex items-center gap-2 truncate text-base">
-              <span className="min-w-0 truncate">{mcp.name}</span>
-              <Badge variant="outline">{mcpTypeLabel(mcp.type)}</Badge>
-              {owned ? null : (
-                <Badge variant="outline">{t("common.builtIn")}</Badge>
-              )}
-            </CardTitle>
-            {endpoint ? (
-              <CardDescription className="mt-1 line-clamp-2 leading-5">
-                {endpoint}
-              </CardDescription>
-            ) : null}
-          </div>
-        </div>
-      </CardHeader>
-    </Card>
+    <ResourceCard
+      avatar={<McpAvatar mcp={mcp} className="size-8" />}
+      title={mcp.name}
+      badges={
+        <>
+          <Badge variant="outline">{mcpTypeLabel(mcp.type)}</Badge>
+          {owned ? null : (
+            <Badge variant="outline">{t("common.builtIn")}</Badge>
+          )}
+        </>
+      }
+      description={mcpEndpoint(mcp)}
+      onOpen={onOpen}
+    />
+  )
+}
+
+function McpAvatar({ mcp, className }: { mcp: McpItem; className?: string }) {
+  return (
+    <Avatar className={className}>
+      <AvatarFallback className={avatarFallbackTone(mcp.id)}>
+        {mcp.name.trim().slice(0, 1) || "?"}
+      </AvatarFallback>
+    </Avatar>
   )
 }
 
@@ -333,153 +310,121 @@ function McpDialog({
   const endpoint = mcp ? mcpEndpoint(mcp) : ""
 
   return (
-    <Dialog
-      open={mcp != null}
-      onOpenChange={(open) => {
-        if (!open) {
-          onClose()
-        }
-      }}
-    >
-      <DialogContent
-        showCloseButton={false}
-        overlayClassName="bg-black/50 supports-backdrop-filter:backdrop-blur-sm"
-        className="gap-6 overflow-y-auto rounded-3xl p-6 sm:max-w-xl"
-      >
-        {mcp ? (
-          <>
-            <DialogHeader className="gap-4">
-              <div className="flex items-start gap-4">
-                <Avatar className="size-16">
-                  <AvatarFallback className={avatarFallbackTone(mcp.id)}>
-                    {mcp.name.trim().slice(0, 1) || "?"}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex min-w-0 flex-1 flex-col gap-3">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <DialogTitle className="min-w-0 flex-1 truncate text-lg font-semibold">
-                      {mcp.name}
-                    </DialogTitle>
-                    <DialogClose
-                      render={
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          className="shrink-0"
-                        />
+    <ResourceDetailDialog
+      detail={
+        mcp
+          ? {
+              avatar: <McpAvatar mcp={mcp} className="size-16 shrink-0" />,
+              title: mcp.name,
+              meta: mcpTypeLabel(mcp.type),
+              description: mcp.description ?? "",
+              actions: (
+                <>
+                  <Button
+                    type="button"
+                    size="lg"
+                    className="w-fit"
+                    disabled={!canUse}
+                    onClick={() => {
+                      if (!canUse) return
+                      startDraftChat()
+                      const composer = useComposerStore.getState()
+                      const selected = composer.mcp_ids ?? []
+                      if (!selected.includes(mcp.id)) {
+                        composer.setMcpIds([...selected, mcp.id])
                       }
-                    >
-                      <XIcon />
-                      <span className="sr-only">{t("common.close")}</span>
-                    </DialogClose>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      type="button"
-                      size="lg"
-                      className="w-fit"
-                      disabled={!canUse}
-                      onClick={() => {
-                        if (!canUse) return
-                        startDraftChat()
-                        const composer = useComposerStore.getState()
-                        const selected = composer.mcp_ids ?? []
-                        if (!selected.includes(mcp.id)) {
-                          composer.setMcpIds([...selected, mcp.id])
-                        }
-                        onClose()
-                      }}
-                    >
-                      <PlugIcon data-icon="inline-start" />
-                      {t("common.addToThisRun")}
-                    </Button>
-                    {owned ? (
-                      <>
-                        <Button
-                          type="button"
-                          size="lg"
-                          variant="outline"
-                          className="w-fit"
-                          disabled={busy}
-                          onClick={() => onEdit(mcp)}
-                        >
-                          <PencilIcon data-icon="inline-start" />
-                          {t("common.edit")}
-                        </Button>
-                        <Button
-                          type="button"
-                          size="lg"
-                          variant="destructive"
-                          className="w-fit"
-                          disabled={busy}
-                          onClick={() => onRemove(mcp)}
-                        >
-                          {busy ? (
-                            <Spinner data-icon="inline-start" />
-                          ) : (
-                            <Trash2Icon data-icon="inline-start" />
-                          )}
-                          {t("common.delete")}
-                        </Button>
-                      </>
-                    ) : canClone ? (
+                      onClose()
+                    }}
+                  >
+                    <PlugIcon data-icon="inline-start" />
+                    {t("common.addToThisRun")}
+                  </Button>
+                  {owned ? (
+                    <>
                       <Button
                         type="button"
                         size="lg"
                         variant="outline"
                         className="w-fit"
                         disabled={busy}
-                        onClick={() => onClone(mcp)}
+                        onClick={() => onEdit(mcp)}
+                      >
+                        <PencilIcon data-icon="inline-start" />
+                        {t("common.edit")}
+                      </Button>
+                      <Button
+                        type="button"
+                        size="lg"
+                        variant="destructive"
+                        className="w-fit"
+                        disabled={busy}
+                        onClick={() => onRemove(mcp)}
                       >
                         {busy ? (
                           <Spinner data-icon="inline-start" />
                         ) : (
-                          <CopyIcon data-icon="inline-start" />
+                          <Trash2Icon data-icon="inline-start" />
                         )}
-                        {t("common.copyToMine")}
+                        {t("common.delete")}
                       </Button>
-                    ) : null}
-                  </div>
-                </div>
-              </div>
-              <DialogDescription className="sr-only">
-                {mcp.description || endpoint || t("common.noDescription")}
-              </DialogDescription>
-              <p className="text-sm text-muted-foreground">
-                {mcpTypeLabel(mcp.type)}
-                {endpoint ? ` · ${endpoint}` : ""}
+                    </>
+                  ) : canClone ? (
+                    <Button
+                      type="button"
+                      size="lg"
+                      variant="outline"
+                      className="w-fit"
+                      disabled={busy}
+                      onClick={() => onClone(mcp)}
+                    >
+                      {busy ? (
+                        <Spinner data-icon="inline-start" />
+                      ) : (
+                        <CopyIcon data-icon="inline-start" />
+                      )}
+                      {t("common.copyToMine")}
+                    </Button>
+                  ) : null}
+                </>
+              ),
+            }
+          : null
+      }
+      onClose={onClose}
+    >
+      {mcp ? (
+        <>
+          <ResourceSection icon={PlugIcon} label={t("common.url")}>
+            <ResourcePanel>
+              <p className="font-mono text-xs break-all text-muted-foreground">
+                {endpoint || t("common.notConfigured")}
               </p>
-              {mcp.description ? (
-                <p className="text-sm leading-6 whitespace-pre-wrap text-foreground/80">
-                  {mcp.description}
-                </p>
-              ) : null}
-            </DialogHeader>
-            {oauthEligible &&
-            oauthStatus.isError &&
-            !oauthStatus.data?.configured ? (
-              <Alert variant="destructive">
-                <AlertDescription>
-                  {apiErrorMessage(oauthStatus.error, t("oauth.checkFailed"))}
-                </AlertDescription>
-                <AlertAction>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    disabled={oauthStatus.isFetching}
-                    onClick={() => void oauthStatus.refetch()}
-                  >
-                    {t("common.retry")}
-                  </Button>
-                </AlertAction>
-              </Alert>
-            ) : null}
-            {oauthEligible ? <McpOauth mcp={mcp} /> : null}
-            {isSuperuser && oauthEligible ? <McpOauthConfig mcp={mcp} /> : null}
-          </>
-        ) : null}
-      </DialogContent>
-    </Dialog>
+            </ResourcePanel>
+          </ResourceSection>
+          {oauthEligible &&
+          oauthStatus.isError &&
+          !oauthStatus.data?.configured ? (
+            <Alert variant="destructive">
+              <AlertDescription>
+                {apiErrorMessage(oauthStatus.error, t("oauth.checkFailed"))}
+              </AlertDescription>
+              <AlertAction>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={oauthStatus.isFetching}
+                  onClick={() => void oauthStatus.refetch()}
+                >
+                  {t("common.retry")}
+                </Button>
+              </AlertAction>
+            </Alert>
+          ) : null}
+          {oauthEligible ? <McpOauth mcp={mcp} /> : null}
+          {isSuperuser && oauthEligible ? <McpOauthConfig mcp={mcp} /> : null}
+        </>
+      ) : null}
+    </ResourceDetailDialog>
   )
 }

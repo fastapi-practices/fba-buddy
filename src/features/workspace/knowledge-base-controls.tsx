@@ -15,6 +15,7 @@ import {
 } from "@/api"
 import { apiErrorMessage } from "@/api/http"
 import { queryKeys } from "@/api/query-keys"
+import { extractKnowledgeTexts } from "@/features/workspace/knowledge-ocr"
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -403,7 +404,8 @@ function KnowledgeUploadDialog({
       return
     setUploading(true)
     try {
-      await uploadMyKnowledgeDocument(selectedBase.id, files)
+      const texts = await extractKnowledgeTexts(files)
+      await uploadMyKnowledgeDocument(selectedBase.id, files, texts)
       if (source !== dataSourceKey()) return
       await refreshKnowledge(queryClient)
       if (source !== dataSourceKey()) return

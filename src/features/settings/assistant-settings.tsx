@@ -47,7 +47,7 @@ export function AssistantSettings() {
   const advisorValue = prefs.advisor_model || ADVISOR_OFF
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-8">
+    <div className="flex flex-1 flex-col gap-8">
       <SettingsPageHeader
         title={t("common.aiSettings")}
         action={<ApprovalAuditHistory />}

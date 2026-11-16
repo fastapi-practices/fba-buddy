@@ -87,7 +87,7 @@ export function ModelSettings() {
   const error = providersQuery.error ?? modelsQuery.error
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-8">
+    <div className="flex flex-1 flex-col gap-8">
       <SettingsPageHeader
         title={t("models.providerManagement")}
         action={
@@ -116,7 +116,7 @@ export function ModelSettings() {
         }
       />
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-1 flex-col gap-3">
         {error ? (
           <Card size="sm">
             <CardContent className="p-5 text-sm text-destructive">
@@ -128,7 +128,6 @@ export function ModelSettings() {
             providers={providers}
             activeProviderId={modelsOpen ? activeProviderId : undefined}
             loading={providersQuery.isLoading}
-            onAddProvider={() => setProviderEditor({ provider: null })}
             onEditProvider={(provider) => setProviderEditor({ provider })}
             onManageModels={manageProviderModels}
             onChanged={refresh}

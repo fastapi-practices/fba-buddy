@@ -28,6 +28,7 @@ export const queryKeys = {
   knowledge: () => ["knowledge"] as const,
   knowledgeDocuments: (baseId: number) =>
     ["knowledge", "documents", baseId] as const,
+  knowledgeDocument: (id: number) => ["knowledge", "document", id] as const,
   knowledgeBases: () => ["knowledge-bases"] as const,
   myKnowledgeBases: () => ["my-knowledge-bases"] as const,
   skills: () => ["skills"] as const,
