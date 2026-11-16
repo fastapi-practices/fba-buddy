@@ -1,10 +1,14 @@
 import { useAgentMode } from "@/features/chat/conversation-mode"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { useChatRuntime, useChatRuntimeState } from "@/features/chat/chat-runtime"
+import {
+  useChatRuntime,
+  useChatRuntimeState,
+} from "@/features/chat/chat-runtime"
 import type { ComposerLayoutProps } from "@/components/ai-elements/thread"
 import type { DefaultModel, ProviderOption } from "@/lib/types"
 import type { ReactNode } from "react"
 import { ChatComposerTools } from "./chat-composer-tools"
+import { ComposerBillingNotice } from "./composer-billing-notice"
 import { ComposerAcpSelector } from "./composer-acp-selector"
 
 export function ChatComposer({
@@ -28,7 +32,9 @@ export function ChatComposer({
 }) {
   const runtime = useChatRuntime()
   const mode = useAgentMode()
-  const hasMessages = useChatRuntimeState((state) => state.thread.messages.length > 0)
+  const hasMessages = useChatRuntimeState(
+    (state) => state.thread.messages.length > 0
+  )
   const started = Boolean(conversationId) || hasMessages
   const coding = mode === "coding"
   const codingInMenu = coding && started
@@ -86,6 +92,7 @@ export function ChatComposer({
           className="composer-shell relative flex w-full flex-col"
         >
           {!started ? codingContext : null}
+          <ComposerBillingNotice />
           <div
             data-slot="composer-shell"
             onDragOver={(event) => event.preventDefault()}

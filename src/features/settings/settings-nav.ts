@@ -7,6 +7,7 @@ const SETTINGS_SECTION_IDS = [
   "shortcuts",
   "models",
   "assistant",
+  "billing",
   "environment",
   "worktrees",
   "memories",
@@ -23,6 +24,10 @@ export type SettingsNavItem = {
   label: TranslationKey
   pageTitle?: TranslationKey
   description: TranslationKey
+}
+
+export type SettingsNavAvailability = {
+  billing?: boolean
 }
 
 export const SETTINGS_NAV_GROUPS: ReadonlyArray<{
@@ -67,6 +72,12 @@ const SETTINGS_NAV_ITEMS: readonly SettingsNavItem[] = [
     description: "common.advisorModelAndMcpWriteConfirmation",
   },
   {
+    id: "billing",
+    group: "ai",
+    label: "common.usageAndBilling",
+    description: "common.usageBillingDescription",
+  },
+  {
     id: "environment",
     group: "coding",
     label: "common.runtimeEnvironment",
@@ -104,12 +115,18 @@ export function getSettingsNavItem(id: SettingsSectionId): SettingsNavItem {
   return item ?? SETTINGS_NAV_ITEMS[0]
 }
 
-export function filterSettingsNavItems(query: string): SettingsNavItem[] {
+export function filterSettingsNavItems(
+  query: string,
+  availability: SettingsNavAvailability = {}
+): SettingsNavItem[] {
+  const visibleItems = SETTINGS_NAV_ITEMS.filter(
+    (item) => item.id !== "billing" || availability.billing !== false
+  )
   const needle = query.trim().toLowerCase()
   if (!needle) {
-    return [...SETTINGS_NAV_ITEMS]
+    return [...visibleItems]
   }
-  return SETTINGS_NAV_ITEMS.filter((item) => {
+  return visibleItems.filter((item) => {
     return i18nSearchBlob(
       item.label,
       item.pageTitle,

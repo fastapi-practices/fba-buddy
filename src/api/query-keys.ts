@@ -19,8 +19,7 @@ export const queryKeys = {
   modelOptions: () => ["model-options"] as const,
   myProviders: () => ["providers", "me"] as const,
   myProvider: (id: number) => ["providers", "me", id] as const,
-  myProviderModels: (id: number) =>
-    ["providers", "me", id, "models"] as const,
+  myProviderModels: (id: number) => ["providers", "me", id, "models"] as const,
   myModels: () => ["models", "me"] as const,
   myModel: (id: number) => ["models", "me", id] as const,
   memories: () => ["memories"] as const,
@@ -50,6 +49,14 @@ export const queryKeys = {
   crons: () => ["crons"] as const,
   subagents: () => ["subagents"] as const,
   modelpediaExact: (ids: string[]) => ["modelpedia-exact", ids] as const,
+  billingCurrency: (epoch: number) => ["billing", "currency", epoch] as const,
+  billingAccount: (epoch: number) => ["billing", "account", epoch] as const,
+  billingSummary: (epoch: number, startTime: string) =>
+    ["billing", "summary", epoch, startTime] as const,
+  billingBudgets: (epoch: number) => ["billing", "budgets", epoch] as const,
+  billingLedger: (epoch: number) => ["billing", "ledger", epoch] as const,
+  billingTransactions: (epoch: number) =>
+    ["billing", "transactions", epoch] as const,
 }
 
 export function libraryQueryKey(kind: "knowledge" | "skill" | "artifact") {

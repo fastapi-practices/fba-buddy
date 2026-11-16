@@ -79,6 +79,7 @@ describe("settings-nav", () => {
       "shortcuts",
       "models",
       "assistant",
+      "billing",
       "environment",
       "worktrees",
       "memories",
@@ -90,5 +91,12 @@ describe("settings-nav", () => {
     expect(
       filterSettingsNavItems("已归档的聊天").map((item) => item.id)
     ).toEqual(["archived"])
+  })
+
+  it("hides billing entries when the optional plugin is unavailable", () => {
+    expect(
+      filterSettingsNavItems("", { billing: false }).map((item) => item.id)
+    ).not.toContain("billing")
+    expect(filterSettingsNavItems("用量", { billing: false })).toEqual([])
   })
 })

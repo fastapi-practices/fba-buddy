@@ -15,6 +15,7 @@ import { snapshotActivityAttachment, snapshotContent } from "./snapshot-parts"
 import { toolOutcome } from "./tool-outcome"
 import { resolveToolApproval } from "./tool-approvals"
 import { translateCurrent } from "@/lib/i18n"
+import { runErrorMessage } from "@/features/chat/run-error-messages"
 import {
   estimateTextTokens,
   parseSnapshotUsage,
@@ -2277,8 +2278,12 @@ function reduceAgUiEvent(
               : {}),
             approvalRequestId: undefined,
           })),
-          error: String(
-            event.message ?? translateCurrent("common.generationFailed")
+          error: runErrorMessage(
+            event.code,
+            String(
+              event.message ?? translateCurrent("common.generationFailed")
+            ),
+            translateCurrent
           ),
           ...(errorDetail ? { errorDetail } : {}),
         },

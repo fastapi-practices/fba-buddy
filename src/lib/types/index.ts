@@ -1,6 +1,7 @@
 export type * from "./api"
 export type * from "./assistant"
 export type * from "./attachment"
+export type * from "./billing"
 export type * from "./auth"
 export type * from "./channel"
 export type * from "./chat"
@@ -17,6 +18,6 @@ export type * from "./subagent"
 export type * from "./tools"
 export type * from "./workspace"
 
-export { CHANNEL_TYPES,  } from "./channel"
+export { CHANNEL_TYPES } from "./channel"
 
 export { AI_PROVIDER_TYPE, AI_PROVIDER_DEFAULT_HOST } from "./model"

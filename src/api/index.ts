@@ -1,5 +1,6 @@
 export * from "@/api/assistants"
 export * from "@/api/attachments"
+export * from "@/api/billing"
 export * from "@/api/auth"
 export * from "@/api/channels"
 export * from "@/api/chat"

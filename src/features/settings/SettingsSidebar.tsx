@@ -1,6 +1,7 @@
 import {
   ArchiveIcon,
   BotIcon,
+  ReceiptTextIcon,
   BrainIcon,
   CpuIcon,
   GitForkIcon,
@@ -25,6 +26,7 @@ import {
 } from "@/features/settings/settings-nav"
 import { useSettingsSearchStore } from "@/features/settings/settings-search"
 import { SIDEBAR_EMPTY_PLACEHOLDER_CLASS } from "@/features/shell/sidebar-style"
+import { useBillingCapability } from "@/features/plugins/use-billing-capability"
 import { useT } from "@/hooks/use-t"
 
 const SECTION_ICONS = {
@@ -32,6 +34,7 @@ const SECTION_ICONS = {
   environment: TerminalIcon,
   worktrees: GitForkIcon,
   assistant: BotIcon,
+  billing: ReceiptTextIcon,
   models: CpuIcon,
   display: MonitorIcon,
   shortcuts: KeyboardIcon,
@@ -50,7 +53,10 @@ export function SettingsSidebar({
 }: SettingsSidebarProps) {
   const t = useT()
   const query = useSettingsSearchStore((state) => state.query)
-  const results = filterSettingsNavItems(query)
+  const billing = useBillingCapability()
+  const results = filterSettingsNavItems(query, {
+    billing: billing.state === "available",
+  })
 
   return (
     <>
