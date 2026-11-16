@@ -13,7 +13,7 @@
     "dev:web": "vite --open",
     "dev:renderings": "vite --config apps/renderings/vite.config.ts --open",
     "dev:landing": "vite --config apps/landing/vite.config.ts --open",
-    "build:electron": "node scripts/build-electron.mjs && node scripts/build-window-material.mjs",
+    "build:electron": "node scripts/build-electron.mjs && node scripts/build-window-material.mjs && node scripts/build-vision-ocr.mjs",
     "build": "tsc --noEmit -p tsconfig.app.json && vite build && pnpm build:electron",
     "dist": "pnpm build && node scripts/pack.mjs --publish never",
     "release": "pnpm build && node scripts/pack.mjs --publish always",
@@ -121,10 +121,15 @@
         {
           "from": ".electron-runtime/window-material/fba-window-material.node",
           "to": "Frameworks/fba-window-material.node"
+        },
+        {
+          "from": ".electron-runtime/vision-ocr/fba-vision-ocr.node",
+          "to": "Frameworks/fba-vision-ocr.node"
         }
       ],
       "binaries": [
-        "Contents/Frameworks/fba-window-material.node"
+        "Contents/Frameworks/fba-window-material.node",
+        "Contents/Frameworks/fba-vision-ocr.node"
       ],
       "category": "public.app-category.productivity",
       "identity": "-",

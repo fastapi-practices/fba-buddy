@@ -42,6 +42,7 @@ export const DESKTOP_CHANNELS = {
   clearSession: "session:clear",
   scanLocalSkills: "desktop:scan-local-skills",
   readLocalSkill: "desktop:read-local-skill",
+  ocrExtractText: "desktop:ocr-extract-text",
 } as const
 
 export type DesktopProxyMode = "system" | "direct" | "custom"
@@ -135,4 +136,5 @@ export type BuddyDesktopApi = {
   clearSession: () => Promise<boolean>
   scanLocalSkills: () => Promise<DesktopLocalSkillHit[]>
   readLocalSkill: (skillPath: string) => Promise<DesktopLocalSkillPayload>
+  ocrExtractText: (data: Uint8Array, ext: string) => Promise<string>
 }

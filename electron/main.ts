@@ -48,6 +48,11 @@ import path from "node:path"
 import { workspaceRequest, stopWorkspaceCommands } from "./workspace-ipc"
 import { openWebPreview } from "./web-preview"
 import { openSystemBrowser } from "./system-browser"
+import {
+  VISION_OCR_MAX_BYTES,
+  normalizeVisionOcrExt,
+  type VisionOcrAddon,
+} from "./vision-ocr"
 import type { WorkspaceRequest } from "../src/shared/workspace"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
@@ -131,6 +136,36 @@ function loadWindowMaterialAddon(): WindowMaterialAddon | null {
 }
 
 const applyWindowMaterial = createWindowMaterialApplier(loadWindowMaterialAddon)
+
+function loadVisionOcrAddon(): VisionOcrAddon | null {
+  if (process.platform !== "darwin") return null
+  const addonPath = app.isPackaged
+    ? path.resolve(
+        process.resourcesPath,
+        "..",
+        "Frameworks",
+        "fba-vision-ocr.node"
+      )
+    : path.resolve(
+        __dirname,
+        "../../.electron-runtime/vision-ocr/fba-vision-ocr.node"
+      )
+  try {
+    const addonModule: { exports: Partial<VisionOcrAddon> } = { exports: {} }
+    process.dlopen(addonModule, addonPath)
+    const { extractText } = addonModule.exports
+    if (typeof extractText !== "function") {
+      throw new Error("extractText export is missing")
+    }
+    return { extractText }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    console.warn(`系统 OCR 组件不可用: ${message}`)
+    return null
+  }
+}
+
+const visionOcrAddon = loadVisionOcrAddon()
 
 function createWindow() {
   const windowMaterialOptions: BrowserWindowConstructorOptions =
@@ -795,6 +830,22 @@ function registerIpc() {
       return readSkillFiles(skillPath)
     }
   )
+  ipcMain.handle(DESKTOP_CHANNELS.ocrExtractText, (event, payload: unknown) => {
+    assertExecutionFrame(event)
+    if (!visionOcrAddon) throw new Error("当前系统不支持本地 OCR")
+    const { data, ext } = (payload ?? {}) as {
+      data?: unknown
+      ext?: unknown
+    }
+    if (!ArrayBuffer.isView(data)) throw new Error("OCR 文件数据无效")
+    if (data.byteLength > VISION_OCR_MAX_BYTES) {
+      throw new Error("OCR 文件超出大小限制")
+    }
+    const normalizedExt = normalizeVisionOcrExt(ext)
+    if (!normalizedExt) throw new Error("不支持的 OCR 文件类型")
+    const buffer = Buffer.from(data.buffer, data.byteOffset, data.byteLength)
+    return visionOcrAddon.extractText(buffer, normalizedExt)
+  })
 }
 
 const gotLock = app.requestSingleInstanceLock()
@@ -814,7 +865,8 @@ if (!gotLock) {
   })
 
   void app.whenReady().then(async () => {
-    if (backgroundDesktopSmoke && process.platform === "darwin") app.dock?.hide()
+    if (backgroundDesktopSmoke && process.platform === "darwin")
+      app.dock?.hide()
     const settings = readDesktopSettings()
     app.setLoginItemSettings({ openAtLogin: settings.openAtLogin })
     await applyProxy(settings)

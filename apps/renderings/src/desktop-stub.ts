@@ -100,6 +100,7 @@ export function installLocalPreviewDesktop() {
     clearSession: async () => true,
     scanLocalSkills: async () => [],
     readLocalSkill: async () => ({ name: "", files: [] }),
+    ocrExtractText: async () => "",
   }
   window.buddyDesktop = api
 }

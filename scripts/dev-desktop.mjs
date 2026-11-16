@@ -5,6 +5,7 @@ import electronPath from "electron"
 import waitOn from "wait-on"
 import { buildElectron } from "./build-electron.mjs"
 import { buildWindowMaterialAddon } from "./build-window-material.mjs"
+import { buildVisionOcrAddon } from "./build-vision-ocr.mjs"
 import {
   createDesktopRebuilder,
   watchDesktopSources,
@@ -89,6 +90,7 @@ const origin = `http://${HOST}:${port}`
 try {
   await buildElectron()
   await buildWindowMaterialAddon({ quiet: true })
+  await buildVisionOcrAddon({ quiet: true })
 } catch (error) {
   console.error("Electron 主进程编译失败")
   console.error(error)
@@ -119,6 +121,7 @@ rebuilder = createDesktopRebuilder({
     console.info("Electron 源码已更新，正在重新编译")
     await buildElectron()
     await buildWindowMaterialAddon({ quiet: true })
+    await buildVisionOcrAddon({ quiet: true })
   },
   restart: async () => {
     const previous = electron

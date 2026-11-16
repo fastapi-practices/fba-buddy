@@ -64,6 +64,8 @@ const buddyDesktop: BuddyDesktopApi = {
   scanLocalSkills: () => ipcRenderer.invoke(DESKTOP_CHANNELS.scanLocalSkills),
   readLocalSkill: (skillPath: string) =>
     ipcRenderer.invoke(DESKTOP_CHANNELS.readLocalSkill, skillPath),
+  ocrExtractText: (data: Uint8Array, ext: string) =>
+    ipcRenderer.invoke(DESKTOP_CHANNELS.ocrExtractText, { data, ext }),
 }
 
 contextBridge.exposeInMainWorld("buddyDesktop", buddyDesktop)
