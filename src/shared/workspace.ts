@@ -1,5 +1,4 @@
 import type { AccountSource } from "./account-source"
-import type { SandboxProvider } from "./execution"
 
 type WorkspaceFile = { path: string; content: string; size: number }
 export type WorkspaceAsset = {
@@ -76,7 +75,6 @@ export type WorkspaceBackend = "local" | "sandbox"
 
 export type WorkspaceEnvironment = {
   backend: WorkspaceBackend
-  sandboxProvider?: SandboxProvider
   mode: "local" | "worktree"
   state: "local" | "pending" | "ready"
   path: string | null
@@ -151,7 +149,6 @@ export type WorkspaceRequest = { source?: AccountSource } & (
       projectId?: number
       mode: "local" | "worktree"
       backend?: "local" | "sandbox"
-      sandboxProvider?: SandboxProvider
       baseBranch?: string
     }
   | { action: "lock-environment"; conversationId: string; projectId?: number }
