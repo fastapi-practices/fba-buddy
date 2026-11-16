@@ -72,20 +72,55 @@ export function deleteMyKnowledgeBase(pk: number) {
   return apiRequest<null>(`/knowledges/me/${pk}`, { method: "DELETE" })
 }
 
-export function listKnowledgeDocuments(knowledgeBaseId: number) {
+/** 列表默认不带正文：几百份文档的抽取正文不该整包下发，正文按需走单条详情 */
+export function listKnowledgeDocuments(
+  knowledgeBaseId: number,
+  options: { includeContent?: boolean } = {}
+) {
+  const includeContent = options.includeContent === true
   return apiRequest<WorkspaceKnowledgeItem[]>(
-    `/knowledges/${knowledgeBaseId}/documents/all`
+    `/knowledges/${knowledgeBaseId}/documents/all?include_content=${includeContent}`
   )
 }
 
-export function uploadMyKnowledgeDocument(pk: number, files: File[]) {
+export function getKnowledgeDocument(
+  knowledgeBaseId: number,
+  docId: number,
+  signal?: AbortSignal
+) {
+  return apiRequest<WorkspaceKnowledgeItem>(
+    `/knowledges/${knowledgeBaseId}/documents/${docId}`,
+    { signal }
+  )
+}
+
+export function uploadMyKnowledgeDocument(
+  pk: number,
+  files: File[],
+  texts?: Record<string, string>
+) {
   const body = new FormData()
   for (const file of files) {
     body.append("file", file)
   }
+  if (texts && Object.keys(texts).length > 0) {
+    body.append("texts", JSON.stringify(texts))
+  }
   return apiRequest<null>(`/knowledges/me/${pk}/documents`, {
     method: "POST",
     body,
+  })
+}
+
+/** 知识原始文件：后端在抽取正文之外保留上传原件，按文档下载 */
+export function downloadKnowledgeDocumentFile(
+  pk: number,
+  docId: number,
+  signal?: AbortSignal
+) {
+  return apiBlobRequest(`/knowledges/${pk}/documents/${docId}/file`, {
+    signal,
+    silent: true,
   })
 }
 
@@ -100,7 +135,10 @@ export async function listKnowledgeBasesWithDocuments() {
   const bases = await listKnowledgeBases()
   return Promise.all(
     bases.map(async (base): Promise<KnowledgeBaseWithDocuments> => {
-      const documents = await listKnowledgeDocuments(base.id)
+      /* 输入框的知识引用要用正文做匹配与预览，这里显式带上正文 */
+      const documents = await listKnowledgeDocuments(base.id, {
+        includeContent: true,
+      })
       return {
         ...base,
         documents: documents.map((document) => ({

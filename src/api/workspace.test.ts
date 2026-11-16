@@ -6,6 +6,8 @@ import {
   createMyKnowledgeBase,
   listMyKnowledgeBases,
   listKnowledgeBasesWithDocuments,
+  listKnowledgeDocuments,
+  getKnowledgeDocument,
   getWorkspace,
   listWorkspaceFiles,
   listWorkspaces,
@@ -72,12 +74,29 @@ describe("knowledge base API", () => {
     ])
     expect(apiRequest).toHaveBeenNthCalledWith(
       2,
-      "/knowledges/10/documents/all"
+      "/knowledges/10/documents/all?include_content=true"
     )
     expect(apiRequest).toHaveBeenNthCalledWith(
       3,
-      "/knowledges/23/documents/all"
+      "/knowledges/23/documents/all?include_content=true"
     )
+  })
+})
+
+describe("knowledge document API", () => {
+  it("lists document summaries without bodies and fetches a body on demand", async () => {
+    vi.mocked(apiRequest).mockResolvedValue([])
+    await listKnowledgeDocuments(7)
+    expect(apiRequest).toHaveBeenLastCalledWith(
+      "/knowledges/7/documents/all?include_content=false"
+    )
+
+    const document = { id: 9, title: "手册", file_type: "txt" }
+    vi.mocked(apiRequest).mockResolvedValue(document)
+    await expect(getKnowledgeDocument(7, 9)).resolves.toEqual(document)
+    expect(apiRequest).toHaveBeenLastCalledWith("/knowledges/7/documents/9", {
+      signal: undefined,
+    })
   })
 })
 

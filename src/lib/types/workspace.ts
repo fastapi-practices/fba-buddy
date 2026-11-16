@@ -42,6 +42,11 @@ export type WorkspaceKnowledgeItem = {
   source: string | null
   content?: string
   object_key?: string | null
+  /* 上传时保存的原始文件：抽取正文之外用户还能下载原件 */
+  source_object_key?: string | null
+  source_storage_id?: number | null
+  source_mime_type?: string | null
+  source_size?: number | null
   knowledge_base_id: number
   knowledge_base_name?: string
   file_type: KnowledgeFileType
