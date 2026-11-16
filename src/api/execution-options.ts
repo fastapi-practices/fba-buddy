@@ -8,6 +8,7 @@ export async function getExecutionDefaults(
   try {
     const result = await apiRequest<{
       default_backend: unknown
+      sandbox_enabled?: unknown
       capabilities: unknown
     }>("/execution/options", { signal, silent: true })
     if (
@@ -25,6 +26,8 @@ export async function getExecutionDefaults(
     return {
       backend: result.default_backend,
       capabilities,
+      /* 具体用哪家沙箱由服务端决定；服务端明确说没有沙箱时才禁用它 */
+      sandboxEnabled: result.sandbox_enabled !== false,
     }
   } catch {
     signal?.throwIfAborted()

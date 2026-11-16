@@ -30,11 +30,8 @@ import {
   codingRuntimeFromMessage,
   codingRuntimeInstallHint,
 } from "@/lib/execution-runtime"
-import {
-  SANDBOX_PROVIDERS,
-  type SandboxProvider,
-} from "@/shared/execution"
 import type {
+  ExecutionDefaults,
   ExecutionSettings as Config,
   ExecutionStatus,
   RuntimeName,
@@ -45,21 +42,11 @@ const BACKENDS = [
   { value: "sandbox", label: "common.serverSandbox" },
 ] as const
 
-const SANDBOX_PROVIDER_LABELS: Record<SandboxProvider, string> = {
-  opensandbox: "OpenSandbox",
-  docker: "Docker",
-  e2b: "E2B",
-  modal: "Modal",
-  daytona: "Daytona",
-  sprites: "Sprites",
-  smol: "Smol",
-  boxlite: "Boxlite",
-}
-
 export function ExecutionSettings() {
   const t = useT()
   const desktop = window.buddyDesktop
   const [status, setStatus] = useState<ExecutionStatus | null>(null)
+  const [defaults, setDefaults] = useState<ExecutionDefaults | null>(null)
   const [config, setConfig] = useState<Config>({
     backend: "local",
     workspaceDir: "",
@@ -96,6 +83,7 @@ export function ExecutionSettings() {
         const defaults = await getExecutionDefaults()
         const next = await desktop.getExecutionStatus(defaults)
         if (active) {
+          setDefaults(defaults ?? null)
           setStatus(next)
           const nextConfig = next.config
           draft.current = nextConfig
@@ -286,11 +274,10 @@ export function ExecutionSettings() {
                 label: t(item.label),
               }))}
               value={config.backend}
-              disabled={busy !== null}
+              disabled={busy !== null || defaults?.sandboxEnabled === false}
               onValueChange={(value) => {
-                if (value === "local")
-                  patch({ backend: value, sandboxProvider: undefined })
-                else if (value === "sandbox") patch({ backend: value })
+                if (value === "local" || value === "sandbox")
+                  patch({ backend: value })
               }}
             >
               <SettingsSelectTrigger
@@ -302,7 +289,14 @@ export function ExecutionSettings() {
               <SettingsSelectContent>
                 <SettingsSelectGroup>
                   {BACKENDS.map((item) => (
-                    <SettingsSelectItem key={item.value} value={item.value}>
+                    <SettingsSelectItem
+                      key={item.value}
+                      value={item.value}
+                      disabled={
+                        item.value === "sandbox" &&
+                        defaults?.sandboxEnabled === false
+                      }
+                    >
                       {t(item.label)}
                     </SettingsSelectItem>
                   ))}
@@ -310,58 +304,6 @@ export function ExecutionSettings() {
               </SettingsSelectContent>
             </SettingsSelect>
           </Field>
-          {config.backend === "sandbox" ? (
-            <Field orientation="horizontal" className={SETTINGS_ROW_CLASS}>
-              <FieldContent>
-                <FieldLabel htmlFor="execution-sandbox-provider">
-                  {t("common.sandboxProvider")}
-                </FieldLabel>
-                <FieldDescription>
-                  {t("common.sandboxProviderDefaultHint")}
-                </FieldDescription>
-              </FieldContent>
-              <SettingsSelect
-                items={[
-                  {
-                    value: "",
-                    label: t("common.serverDefault"),
-                  },
-                  ...SANDBOX_PROVIDERS.map((provider) => ({
-                    value: provider,
-                    label: SANDBOX_PROVIDER_LABELS[provider],
-                  })),
-                ]}
-                value={config.sandboxProvider ?? ""}
-                disabled={busy !== null}
-                onValueChange={(value) =>
-                  patch({
-                    sandboxProvider: (value || undefined) as
-                      | SandboxProvider
-                      | undefined,
-                  })
-                }
-              >
-                <SettingsSelectTrigger
-                  id="execution-sandbox-provider"
-                  className="w-full sm:w-56"
-                >
-                  <SettingsSelectValue />
-                </SettingsSelectTrigger>
-                <SettingsSelectContent>
-                  <SettingsSelectGroup>
-                    <SettingsSelectItem value="">
-                      {t("common.serverDefault")}
-                    </SettingsSelectItem>
-                    {SANDBOX_PROVIDERS.map((provider) => (
-                      <SettingsSelectItem key={provider} value={provider}>
-                        {SANDBOX_PROVIDER_LABELS[provider]}
-                      </SettingsSelectItem>
-                    ))}
-                  </SettingsSelectGroup>
-                </SettingsSelectContent>
-              </SettingsSelect>
-            </Field>
-          ) : null}
           {config.backend === "local" ? (
             <Field orientation="horizontal" className={SETTINGS_ROW_CLASS}>
               <FieldContent>

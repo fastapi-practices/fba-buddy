@@ -37,9 +37,6 @@ export async function withExecutionStream(
     return request({
       ...props,
       execution_backend: result.environment.backend,
-      ...(result.environment.sandboxProvider
-        ? { sandbox_provider: result.environment.sandboxProvider }
-        : {}),
     })
   }
   signal?.throwIfAborted()
@@ -77,13 +74,7 @@ export async function withExecutionStream(
   )
   signal?.throwIfAborted()
   if (prepared.backend === "sandbox")
-    return request({
-      ...props,
-      execution_backend: "sandbox",
-      ...(prepared.sandboxProvider
-        ? { sandbox_provider: prepared.sandboxProvider }
-        : {}),
-    })
+    return request({ ...props, execution_backend: "sandbox" })
   if (
     !Array.isArray(prepared.capabilities) ||
     prepared.capabilities.some((capability) => typeof capability !== "string")

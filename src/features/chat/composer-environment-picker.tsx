@@ -34,10 +34,7 @@ import {
   useWorkspaceEnvironment,
   workspaceEnvironmentQueryKey,
 } from "./use-workspace-environment"
-import type {
-  ExecutionBackend,
-  SandboxProvider,
-} from "@/shared/execution"
+import type { ExecutionBackend } from "@/shared/execution"
 
 export function ComposerEnvironmentPicker({
   conversationId,
@@ -58,7 +55,9 @@ export function ComposerEnvironmentPicker({
   const ready = useAccountSourceStore((state) => state.ready)
   const running = useChatRuntimeState((state) => state.thread.isRunning)
   const readOnly = useChatRuntimeState((state) => state.thread.isDisabled)
-  const hasMessages = useChatRuntimeState((state) => state.thread.messages.length > 0)
+  const hasMessages = useChatRuntimeState(
+    (state) => state.thread.messages.length > 0
+  )
   const coding = useAgentMode() === "coding"
   const started = Boolean(conversationId) || hasMessages
   const gitSession = useWorkspaceGitSession()
@@ -79,8 +78,7 @@ export function ComposerEnvironmentPicker({
   async function configure(
     mode: "local" | "worktree",
     backend: ExecutionBackend = environment?.backend ?? "local",
-    baseBranch?: string,
-    sandboxProvider?: SandboxProvider | null
+    baseBranch?: string
   ) {
     if (locationDisabled) return false
     const id = workspaceId ?? crypto.randomUUID()
@@ -92,7 +90,6 @@ export function ComposerEnvironmentPicker({
         projectId: projectId ?? undefined,
         mode,
         backend,
-        sandboxProvider: sandboxProvider ?? undefined,
         baseBranch,
         source: currentAccountSource() ?? undefined,
       })
@@ -193,21 +190,14 @@ export function ComposerEnvironmentPicker({
             <DropdownMenuGroup>
               <DropdownMenuLabel>{t("common.workLocation")}</DropdownMenuLabel>
               <DropdownMenuItem
-                onClick={() => void configure("local", "local", undefined, null)}
+                onClick={() => void configure("local", "local")}
               >
                 <LaptopIcon />
                 {t("common.workLocal")}
                 {!cloud && !worktree && <CheckIcon className="ml-auto" />}
               </DropdownMenuItem>
               <DropdownMenuItem
-                onClick={() =>
-                  void configure(
-                    "local",
-                    "sandbox",
-                    undefined,
-                    environment?.sandboxProvider
-                  )
-                }
+                onClick={() => void configure("local", "sandbox")}
               >
                 <CloudIcon />
                 {t("common.workCloud")}

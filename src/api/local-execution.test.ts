@@ -47,7 +47,11 @@ beforeEach(() => {
   })
   vi.mocked(apiRequest).mockImplementation(async (path) =>
     path === "/execution/options"
-      ? { default_backend: "local", capabilities: [] }
+      ? {
+          default_backend: "local",
+          capabilities: [],
+          sandbox_enabled: false,
+        }
       : { bridge_id: "a".repeat(32), ticket: "ticket".repeat(8) }
   )
 })
@@ -65,7 +69,11 @@ it("uses a separate authenticated desktop bridge and closes it after the stream"
   expect(await response.text()).toBe("done")
   expect(prepareExecution).toHaveBeenCalledWith(
     "conversation-1",
-    { backend: "local", capabilities: [] },
+    {
+      backend: "local",
+      capabilities: [],
+      sandboxEnabled: false,
+    },
     undefined
   )
   expect(apiRequest).toHaveBeenCalledWith(
@@ -129,18 +137,12 @@ it("sends work requests to the selected cloud location", async () => {
 })
 
 it("sends coding sandbox requests without starting local execution", async () => {
-  prepareExecution.mockResolvedValueOnce({
-    backend: "sandbox",
-    sandboxProvider: "e2b",
-  })
+  prepareExecution.mockResolvedValueOnce({ backend: "sandbox" })
   const request = vi.fn(async () => new Response("done"))
   const response = await withExecutionStream("sandbox-coding", props, request)
   expect(await response.text()).toBe("done")
   expect(request).toHaveBeenCalledWith(
-    expect.objectContaining({
-      execution_backend: "sandbox",
-      sandbox_provider: "e2b",
-    })
+    expect.objectContaining({ execution_backend: "sandbox" })
   )
   expect(apiRequest).not.toHaveBeenCalledWith(
     "/execution/bridges",

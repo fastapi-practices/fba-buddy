@@ -1,15 +1,4 @@
 export type ExecutionBackend = "local" | "sandbox"
-export const SANDBOX_PROVIDERS = [
-  "opensandbox",
-  "docker",
-  "e2b",
-  "modal",
-  "daytona",
-  "sprites",
-  "smol",
-  "boxlite",
-] as const
-export type SandboxProvider = (typeof SANDBOX_PROVIDERS)[number]
 export type RuntimeName = "python" | "node"
 type ExecutionWorkspaceMode = "auto" | "custom"
 export const EXECUTION_PROTOCOL_CAPABILITIES = [
@@ -23,6 +12,8 @@ type ExecutionProtocolCapability =
 export type ExecutionDefaults = {
   backend: ExecutionBackend
   capabilities: ExecutionProtocolCapability[]
+  /* 服务端是否提供可用沙箱；具体用哪家由服务端决定，客户端不再选服务商 */
+  sandboxEnabled: boolean
 }
 
 export type ExecutionCommandResult = {
@@ -46,7 +37,6 @@ export type ExecutionCommandResult = {
 
 export type ExecutionSettings = {
   backend: ExecutionBackend
-  sandboxProvider?: SandboxProvider
   workspaceDir: string
   workspaceMode: ExecutionWorkspaceMode
 }
@@ -75,7 +65,7 @@ export type PreparedExecution = {
 }
 
 export type ExecutionPreparation =
-  PreparedExecution | { backend: "sandbox"; sandboxProvider?: SandboxProvider }
+  PreparedExecution | { backend: "sandbox" }
 
 export type ExecutionLaunch = {
   bridgeId: string

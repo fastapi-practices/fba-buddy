@@ -1,4 +1,4 @@
-import type { ExecutionBackend, SandboxProvider } from "@/shared/execution"
+import type { ExecutionBackend } from "@/shared/execution"
 import type { TurnContext } from "@/lib/types/conversation"
 import type { WorkspaceRef } from "@/lib/types/workspace"
 import type { AcpLaunchConfig } from "@/lib/types/acp"
@@ -67,7 +67,6 @@ export type ForwardedProps = {
   agent_mode?: AgentMode
   permission_mode?: PermissionMode
   execution_backend?: ExecutionBackend
-  sandbox_provider?: SandboxProvider
   execution_bridge_id?: string
   acp_runner?: boolean | null
   acp_runner_name?: AcpRunnerName | null

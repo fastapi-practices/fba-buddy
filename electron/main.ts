@@ -396,8 +396,7 @@ function registerIpc() {
                 defaults,
                 request.mode,
                 request.baseBranch,
-                request.backend,
-                request.sandboxProvider
+                request.backend
               )
             : request.action === "lock-environment"
               ? await profiles.lockEnvironment(key!, defaults)
@@ -606,13 +605,7 @@ function registerIpc() {
       let config = await profiles.getOrCreate(key, {
         ...(await readExecutionSettings(configPath, home)),
       })
-      if (config.backend === "sandbox")
-        return {
-          backend: "sandbox" as const,
-          ...(config.sandboxProvider
-            ? { sandboxProvider: config.sandboxProvider }
-            : {}),
-        }
+      if (config.backend === "sandbox") return { backend: "sandbox" as const }
       config = await profiles.materialize(key)
       return prepareLocalExecution(
         config,

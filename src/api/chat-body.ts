@@ -47,7 +47,6 @@ export function toForwardedPropsApi(
     agentMode: props.agent_mode,
     permissionMode: coding ? props.permission_mode : undefined,
     executionBackend: props.execution_backend,
-    sandboxProvider: props.sandbox_provider,
     executionBridgeId:
       coding && !props.acp_runner ? props.execution_bridge_id : undefined,
     acpRunner: coding ? (props.acp_runner ?? false) : undefined,

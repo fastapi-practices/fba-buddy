@@ -1,11 +1,7 @@
 import { createHash, randomUUID } from "node:crypto"
 import { readFile, realpath, rename, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
-import { SANDBOX_PROVIDERS } from "../src/shared/execution"
-import type {
-  ExecutionSettings,
-  SandboxProvider,
-} from "../src/shared/execution"
+import type { ExecutionSettings } from "../src/shared/execution"
 import type {
   WorkspaceEnvironment,
   WorkspaceManagedWorktree,
@@ -64,11 +60,6 @@ export function validateExecutionSettings(
   if (config.backend !== "local" && config.backend !== "sandbox")
     throw new Error("执行后端无效")
   if (
-    config.sandboxProvider !== undefined &&
-    !SANDBOX_PROVIDERS.includes(config.sandboxProvider)
-  )
-    throw new Error("沙箱服务商无效")
-  if (
     typeof config.workspaceDir !== "string" ||
     config.workspaceDir.length > 4096 ||
     /[\0\r\n,]/.test(config.workspaceDir)
@@ -106,14 +97,7 @@ export function validateExecutionSettings(
       : left === right
   if (protectedPaths.some((item) => equal(workspaceDir, paths.resolve(item))))
     throw new Error("请选择独立工作目录，不能使用用户根目录或系统目录")
-  return {
-    backend: config.backend!,
-    ...(config.backend === "sandbox" && config.sandboxProvider
-      ? { sandboxProvider: config.sandboxProvider }
-      : {}),
-    workspaceDir,
-    workspaceMode,
-  }
+  return { backend: config.backend!, workspaceDir, workspaceMode }
 }
 
 function validateDefaultExecutionSettings(value: unknown, home: string) {
@@ -344,9 +328,6 @@ export class ConversationExecutionProfiles {
     if (profile.backend === "sandbox")
       return {
         backend: "sandbox",
-        ...(profile.sandboxProvider
-          ? { sandboxProvider: profile.sandboxProvider }
-          : {}),
         mode: "local",
         state: "local",
         path: null,
@@ -385,8 +366,7 @@ export class ConversationExecutionProfiles {
     config: ExecutionSettings,
     mode: "local" | "worktree",
     baseBranch?: string,
-    backend?: ExecutionSettings["backend"],
-    sandboxProvider?: SandboxProvider | null
+    backend?: ExecutionSettings["backend"]
   ) {
     if (
       !/^[a-f0-9]{64}:[a-zA-Z0-9_-]{1,128}$/.test(key) ||
@@ -405,15 +385,6 @@ export class ConversationExecutionProfiles {
           { ...profile, backend },
           this.home
         ).backend
-      }
-      if (profile.backend === "local") profile.sandboxProvider = undefined
-      else if (sandboxProvider !== undefined) {
-        if (sandboxProvider !== null && profile.backend !== "sandbox")
-          throw new Error("只有服务端沙箱可以指定服务商")
-        profile.sandboxProvider = validateExecutionSettings(
-          { ...profile, sandboxProvider: sandboxProvider ?? undefined },
-          this.home
-        ).sandboxProvider
       }
       if (profile.backend === "sandbox" && mode !== "local")
         throw new Error("服务端沙箱不支持 Worktree")

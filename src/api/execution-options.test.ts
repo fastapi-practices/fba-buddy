@@ -11,7 +11,11 @@ it("accepts only the two supported backend defaults", async () => {
       default_backend: backend,
       capabilities: [],
     })
-    expect(await getExecutionDefaults()).toEqual({ backend, capabilities: [] })
+    expect(await getExecutionDefaults()).toEqual({
+      backend,
+      capabilities: [],
+      sandboxEnabled: true,
+    })
   }
   vi.mocked(apiRequest).mockResolvedValue({
     default_backend: "unknown",
@@ -43,6 +47,7 @@ it("advertises only recognized execution protocol capabilities", async () => {
   expect(await getExecutionDefaults()).toEqual({
     backend: "local",
     capabilities: ["run_tests_v1", "workspace_git_v1", "command_v1"],
+    sandboxEnabled: true,
   })
   for (const capabilities of [[], ["unknown"]]) {
     vi.mocked(apiRequest).mockResolvedValue({
@@ -52,6 +57,7 @@ it("advertises only recognized execution protocol capabilities", async () => {
     expect(await getExecutionDefaults()).toEqual({
       backend: "local",
       capabilities: [],
+      sandboxEnabled: true,
     })
   }
 })
