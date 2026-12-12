@@ -1,4 +1,4 @@
-import type { RunAgentInput } from "@ag-ui/core"
+import { PROTOCOL_VERSION, type RunAgentInput } from "@ag-ui/core"
 
 import { parseRunAgentInput } from "./ag-ui"
 
@@ -17,6 +17,7 @@ export function createRunAgentInput(
     )
   )
   return parseRunAgentInput({
+    protocolVersion: PROTOCOL_VERSION,
     threadId: input.threadId?.trim() || crypto.randomUUID(),
     runId: crypto.randomUUID(),
     messages: resume ? [] : input.messages,

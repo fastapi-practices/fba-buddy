@@ -10,7 +10,6 @@ import type {
   WorkspaceArtifactListItem,
   WorkspaceSkillItem,
 } from "@/lib/types"
-import type { WorkspaceEnvironment } from "@/shared/workspace"
 
 /**
  * 模拟数据：预览页用真实接口形状填充一份可信的内容，
@@ -401,20 +400,6 @@ export const previewAssistants: AssistantItem[] = [
     user_id: 0,
   },
 ]
-
-/** 桌面端工作位置：预览页按本机仓库给出分支与 Worktree 状态 */
-export const previewEnvironment: WorkspaceEnvironment = {
-  backend: "local",
-  mode: "local",
-  state: "ready",
-  path: "/Users/demo/Projects/fba-buddy",
-  sourcePath: "/Users/demo/Projects/fba-buddy",
-  branch: "feat/mode-composer",
-  baseBranch: "main",
-  branches: ["main", "feat/mode-composer", "fix/composer-menu"],
-  repository: true,
-  associatedWorktreePath: null,
-}
 
 export const previewConversations = [
   {

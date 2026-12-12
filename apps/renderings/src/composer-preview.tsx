@@ -15,7 +15,6 @@ import type { AgentMode, ChatMessage } from "@/lib/types"
 const MODE_HINTS: Record<AgentMode, string> = {
   chat: "紧凑输入框，工具收在「＋」菜单",
   work: "多行输入框，新对话下方是项目与工具入口",
-  coding: "多行输入框，顶部是项目、编码代理与工作位置",
 }
 
 const previewMessages: ChatMessage[] = [

@@ -1,6 +1,5 @@
 import { createContext } from "react"
 
-import type { WorktreeDraft } from "@/features/chat/worktree-draft"
 import type { DefaultModel, ProviderOption } from "@/lib/types"
 
 export type ChatPaneSlots = {
@@ -11,7 +10,6 @@ export type ChatPaneSlots = {
   projectId: number | null
   onProjectChange: (projectId: number | null) => void
   projectDisabled: boolean
-  worktreeDraft?: WorktreeDraft | null
 }
 
 export const ChatPaneSlotsContext = createContext<ChatPaneSlots>({

@@ -33,12 +33,3 @@ export function accountSourceHash(value: AccountSource) {
     .update(JSON.stringify([source.backendUrl, source.accountId]))
     .digest("hex")
 }
-
-export function executionProfileKey(
-  source: AccountSource,
-  conversationId: string
-) {
-  if (!/^[a-zA-Z0-9_-]{1,128}$/.test(conversationId))
-    throw new Error("会话标识无效")
-  return `${accountSourceHash(source)}:${conversationId}`
-}

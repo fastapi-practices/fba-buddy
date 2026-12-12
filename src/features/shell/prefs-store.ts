@@ -32,7 +32,7 @@ import {
 } from "@/shared/window-material"
 
 type Density = "default" | "compact"
-export type RailPinnedItem = "knowledge" | "artifact" | "acp" | "channels"
+export type RailPinnedItem = "knowledge" | "artifact" | "channels"
 
 /** codex-theme-v1 里的透传元数据：随导入导出保留，界面不直接编辑 */
 type ThemeCodexMeta = {

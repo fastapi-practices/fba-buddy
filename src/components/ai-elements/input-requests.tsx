@@ -24,7 +24,7 @@ import {
   QuestionnaireTitle,
 } from "@/components/ui/questionnaire"
 import { useT } from "@/hooks/use-t"
-import { WorkspaceActionsContext } from "@/features/chat/workspace-actions"
+import { useConversationId } from "@/features/chat/conversation-context"
 import {
   collectInputRequests,
   mergeInputRequestLists,
@@ -310,7 +310,7 @@ function InputRequestPanel({
  * 正文里的提问卡片：提问和回答都渲染在发起提问的那条消息上
  */
 export function MessageInputRequests() {
-  const { conversationId } = useContext(WorkspaceActionsContext)
+  const conversationId = useConversationId()
   const message = useChatMessage()
   const { mode, finalId } = useContext(TurnContentContext)
   const [resolved, setResolved] = useState<string[]>([])
@@ -349,7 +349,7 @@ export function MessageInputRequests() {
  * 兜底展示：服务端还有待回答的请求，但对话正文里没有对应消息
  */
 export function PendingInputRequests() {
-  const { conversationId } = useContext(WorkspaceActionsContext)
+  const conversationId = useConversationId()
   const messages = useChatRuntimeState((s) => s.thread.messages)
   const { pendingInputRequests: stored, removePendingInputRequest } =
     useConversationAuxiliary()

@@ -50,10 +50,11 @@ export type BillingSummary = {
 
 export type BillingLedgerItem = {
   id: number
-  source_message_id: number
+  source_message_id: number | null
   source_response_index: number
   user_id: number
-  conversation_id: string
+  conversation_id: string | null
+  usage_source: "message" | "prompt_polish" | "vision_ocr"
   provider_id: number
   model_id: string
   run_id: string | null

@@ -20,13 +20,7 @@ export function collectPendingToolApprovals(
     return message.content.flatMap((part) => {
       if (part.type !== "tool-call") return []
       const lifecycle = part.providerMetadata?.buddy?.status
-      if (
-        lifecycle === "complete" ||
-        lifecycle === "error" ||
-        lifecycle === "stopped" ||
-        lifecycle === "declined"
-      )
-        return []
+      if (lifecycle && lifecycle !== "running") return []
       if (
         part.approval &&
         (part.approval.approved !== undefined ||

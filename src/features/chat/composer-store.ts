@@ -1,16 +1,13 @@
 import { create } from "zustand"
 import { sourceStorage } from "@/lib/account-source"
 import { createJSONStorage, persist } from "zustand/middleware"
-import type { AcpLaunchConfig } from "@/lib/types/acp"
 
 import { insertQuickPhrase } from "@/features/chat/quick-phrase"
 import { workspaceRefFromComposerDraft } from "@/features/chat/workspace-ref"
 import type {
-  AcpRunnerName,
   AgentMode,
   ChatAttachment,
   ForwardedProps,
-  PermissionMode,
   ThinkingMode,
   WorkspaceRef,
 } from "@/lib/types"
@@ -33,13 +30,6 @@ type ComposerState = ForwardedProps & {
   ) => void
   setWebSearch: (web_search: ForwardedProps["web_search"]) => void
   setAgentMode: (agent_mode: AgentMode) => void
-  setPermissionMode: (permission_mode: PermissionMode) => void
-  setAcpRunner: (acp_runner: boolean) => void
-  setAcpRunnerName: (acp_runner_name: AcpRunnerName) => void
-  acpRunnerConfigs: Partial<Record<AcpRunnerName, AcpLaunchConfig>>
-  enabledAcpRunners: AcpRunnerName[]
-  setAcpRunnerEnabled: (runner: AcpRunnerName, enabled: boolean) => void
-  setAcpRunnerConfig: (runner: AcpRunnerName, config: AcpLaunchConfig) => void
   alwaysAllowedTools: string[]
   grantAlwaysAllowedTool: (name: string) => void
   setSampling: (patch: Partial<ForwardedProps>) => void
@@ -73,11 +63,6 @@ export const useComposerStore = create<ComposerState>()(
       web_search: "off",
       generation_type: "text",
       agent_mode: "work",
-      permission_mode: "ask",
-      acp_runner: false,
-      acp_runner_name: null,
-      acpRunnerConfigs: {},
-      enabledAcpRunners: [],
       alwaysAllowedTools: [],
       mcp_ids: undefined,
       workspace_ref: null,
@@ -102,35 +87,6 @@ export const useComposerStore = create<ComposerState>()(
       setGenerationType: (generation_type) => set({ generation_type }),
       setWebSearch: (web_search) => set({ web_search }),
       setAgentMode: (agent_mode) => set({ agent_mode }),
-      setPermissionMode: (permission_mode) => set({ permission_mode }),
-      setAcpRunner: (acp_runner) =>
-        set((state) => ({
-          acp_runner:
-            acp_runner &&
-            Boolean(
-              state.acp_runner_name &&
-              state.enabledAcpRunners.includes(state.acp_runner_name)
-            ),
-        })),
-      setAcpRunnerName: (acp_runner_name) =>
-        set((state) =>
-          state.enabledAcpRunners.includes(acp_runner_name)
-            ? { acp_runner: true, acp_runner_name }
-            : state
-        ),
-      setAcpRunnerEnabled: (runner, enabled) =>
-        set((state) => ({
-          enabledAcpRunners: enabled
-            ? [...new Set([...state.enabledAcpRunners, runner])]
-            : state.enabledAcpRunners.filter((id) => id !== runner),
-          ...(!enabled && state.acp_runner_name === runner
-            ? { acp_runner: false, acp_runner_name: null }
-            : {}),
-        })),
-      setAcpRunnerConfig: (runner, config) =>
-        set((state) => ({
-          acpRunnerConfigs: { ...state.acpRunnerConfigs, [runner]: config },
-        })),
       grantAlwaysAllowedTool: (name) =>
         set((state) => {
           const tools = state.alwaysAllowedTools
@@ -227,11 +183,6 @@ export const useComposerStore = create<ComposerState>()(
         web_search: state.web_search,
         generation_type: state.generation_type,
         agent_mode: state.agent_mode,
-        permission_mode: state.permission_mode,
-        acp_runner: state.acp_runner,
-        acp_runner_name: state.acp_runner_name,
-        acpRunnerConfigs: state.acpRunnerConfigs,
-        enabledAcpRunners: state.enabledAcpRunners,
         alwaysAllowedTools: state.alwaysAllowedTools,
         mcp_ids: state.mcp_ids,
         workspace_ref:

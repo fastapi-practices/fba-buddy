@@ -148,6 +148,7 @@ export function turnStream(
     const part = segment.part as ToolCallMessagePart
     if (isPersistentTool(options, segment.messageId, part)) return
     if (isInteractionTool(part, interactionIds)) return
+    if (part.providerMetadata?.buddy?.status === "skipped") return
     if (isDeclinedToolApproval(part)) return
     lastWork = position
   })

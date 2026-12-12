@@ -7,7 +7,6 @@ export const WORKSPACE_KIND_IDS = [
   "knowledge",
   "skill",
   "mcp",
-  "acp",
   "phrase",
   "cron",
 ] as const
@@ -46,11 +45,6 @@ const WORKSPACE_KIND_ITEMS: Record<WorkspaceKind, WorkspaceNavItem> = {
     label: "common.mcp",
     description: "hints.createOrImportJsonToConnectMcpToYourChats",
   },
-  acp: {
-    id: "acp",
-    label: "common.acp",
-    description: "common.manageExternalCodingAgentsForCodingMode",
-  },
   phrase: {
     id: "phrase",
     label: "common.quickPhrases",
@@ -67,7 +61,6 @@ export const WORKSPACE_NAV_ITEMS: readonly WorkspaceNavItem[] = [
   WORKSPACE_KIND_ITEMS.knowledge,
   WORKSPACE_KIND_ITEMS.skill,
   WORKSPACE_KIND_ITEMS.mcp,
-  WORKSPACE_KIND_ITEMS.acp,
   WORKSPACE_KIND_ITEMS.phrase,
   WORKSPACE_KIND_ITEMS.cron,
   WORKSPACE_KIND_ITEMS.artifact,

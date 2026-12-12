@@ -11,7 +11,6 @@ import {
   PinIcon,
   RadioIcon,
   SettingsIcon,
-  TerminalIcon,
   TimerIcon,
 } from "lucide-react"
 import { useState, type ReactNode } from "react"
@@ -269,12 +268,6 @@ const RAIL_MORE_ITEMS = [
     label: "common.artifacts",
     icon: LayersIcon,
     path: "/workspace/artifact",
-  },
-  {
-    id: "acp",
-    label: "common.acp",
-    icon: TerminalIcon,
-    path: "/workspace/acp",
   },
   {
     id: "channels",

@@ -21,35 +21,28 @@ beforeEach(() => {
 it("existing conversations keep their own mode when draft preferences change", () => {
   const store = useConversationModeStore.getState()
   store.remember(dataSourceKey(), "chat-thread", "chat")
-  store.remember(dataSourceKey(), "coding-thread", "coding")
-  useComposerStore.getState().setAgentMode("coding")
-  const composer = {
-    ...useComposerStore.getState(),
-    workspace_id: "workspace",
-    acp_runner: true,
-  }
+  store.remember(dataSourceKey(), "work-thread", "work")
+  useComposerStore.getState().setAgentMode("work")
   const chat = buildChatSendPayload({
     conversationId: "chat-thread",
     messageId: "next",
     text: "Continue",
     attachments: [],
-    composer,
+    composer: useComposerStore.getState(),
   })
   expect(chat.forwarded_props).toMatchObject({ agent_mode: "chat" })
-  expect(chat.forwarded_props.workspace_id).toBeUndefined()
-  expect(chat.forwarded_props.acp_runner).toBeUndefined()
-  useComposerStore.getState().setAgentMode("work")
+  useComposerStore.getState().setAgentMode("chat")
   expect(
     resolveChatForwardedProps(useComposerStore.getState(), {
-      conversationId: "coding-thread",
+      conversationId: "work-thread",
       agent_mode: "chat",
     }).agent_mode
-  ).toBe("coding")
+  ).toBe("work")
   expect(
     resolveChatForwardedProps(useComposerStore.getState(), {
       conversationId: "new-thread",
     }).agent_mode
-  ).toBe("work")
+  ).toBe("chat")
 })
 
 it("the same conversation id in different account sources has independent modes", () => {
@@ -60,8 +53,8 @@ it("the same conversation id in different account sources has independent modes"
   expect(conversationAgentMode("thread")).toBeUndefined()
   useConversationModeStore
     .getState()
-    .remember(dataSourceKey(), "thread", "coding")
-  expect(conversationAgentMode("thread")).toBe("coding")
+    .remember(dataSourceKey(), "thread", "work")
+  expect(conversationAgentMode("thread")).toBe("work")
   useAccountSourceStore.setState({ account: "mode-test" })
   expect(conversationAgentMode("thread")).toBe("chat")
 })

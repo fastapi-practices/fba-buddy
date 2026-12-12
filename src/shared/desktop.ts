@@ -1,36 +1,10 @@
-import type {
-  ExecutionDefaults,
-  ExecutionLaunch,
-  ExecutionPreparation,
-  ExecutionSettings,
-  ExecutionStatus,
-  RuntimeName,
-} from "./execution"
-import type { WorkspaceRequest, WorkspaceResponse } from "./workspace"
-import type { AccountSource } from "./account-source"
 import type { HistoryCacheRequest, HistoryCacheSnapshot } from "./history-cache"
-import type {
-  ProjectWorkspaceRequest,
-  ProjectWorkspaceResponse,
-} from "./project-workspace"
 import type { DesktopWindowMaterial } from "./window-material"
 
 export const DESKTOP_CHANNELS = {
   webPreview: "buddy:web-preview",
   openExternal: "desktop:open-external",
   historyCache: "desktop:history-cache",
-  workspace: "desktop:workspace",
-  projectWorkspace: "desktop:project-workspace",
-  getExecutionStatus: "desktop:execution-status",
-  setExecutionSettings: "desktop:execution-settings",
-  chooseExecutionWorkspace: "desktop:execution-workspace",
-  installRuntime: "desktop:runtime-install",
-  prepareExecution: "desktop:execution-prepare",
-  startExecution: "desktop:execution-start",
-  stopExecution: "desktop:execution-stop",
-  prepareAcp: "desktop:acp-prepare",
-  startAcp: "desktop:acp-start",
-  stopAcp: "desktop:acp-stop",
   getSettings: "desktop:get-settings",
   setOpenAtLogin: "desktop:set-open-at-login",
   setProxy: "desktop:set-proxy",
@@ -84,43 +58,12 @@ export type DesktopLocalSkillPayload = {
   files: DesktopLocalSkillFile[]
 }
 
-export type DesktopAcpLaunch = {
-  preparationId?: string
-  source?: AccountSource
-  bridgeId: string
-  ticket: string
-  url: string
-  config: { command: string; args: string[]; cwd?: string }
-}
-
 export type BuddyDesktopApi = {
   openWebPreview: (url: string) => Promise<void>
   openExternal: (url: string) => Promise<void>
   historyCache: (
     request: HistoryCacheRequest
   ) => Promise<HistoryCacheSnapshot | null>
-  workspace: (request: WorkspaceRequest) => Promise<WorkspaceResponse>
-  projectWorkspace: (
-    request: ProjectWorkspaceRequest
-  ) => Promise<ProjectWorkspaceResponse>
-  getExecutionStatus: (defaults?: ExecutionDefaults) => Promise<ExecutionStatus>
-  setExecutionSettings: (config: ExecutionSettings) => Promise<ExecutionStatus>
-  chooseExecutionWorkspace: () => Promise<string | null>
-  installRuntime: (name: RuntimeName) => Promise<ExecutionStatus>
-  prepareExecution: (
-    conversationId: string,
-    defaults?: ExecutionDefaults,
-    source?: AccountSource
-  ) => Promise<ExecutionPreparation>
-  startExecution: (payload: ExecutionLaunch) => Promise<void>
-  stopExecution: (bridgeId: string) => Promise<void>
-  prepareAcp: (
-    config: DesktopAcpLaunch["config"],
-    conversationId?: string,
-    source?: AccountSource
-  ) => Promise<DesktopAcpLaunch["config"] & { preparationId: string }>
-  startAcp: (payload: DesktopAcpLaunch) => Promise<void>
-  stopAcp: (bridgeId: string) => Promise<void>
   platform: string
   getDesktopSettings: () => Promise<DesktopSettings>
   setOpenAtLogin: (openAtLogin: boolean) => Promise<boolean>

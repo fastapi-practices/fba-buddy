@@ -27,7 +27,7 @@ import {
   persistentResourceUrl,
   type RichEvent,
 } from "@/features/chat/rich-events"
-import { WorkspaceActionsContext } from "@/features/chat/workspace-actions"
+import { useConversationId } from "@/features/chat/conversation-context"
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 import { useT } from "@/hooks/use-t"
 import { Button } from "@/components/ui/button"
@@ -531,7 +531,7 @@ function PlanCard({
 }) {
   const t = useT()
   const runtime = useChatRuntime()
-  const { conversationId } = useContext(WorkspaceActionsContext)
+  const conversationId = useConversationId()
   const actions = useContext(PlanActionsContext)
   const running = useChatMessageState((s) => s.thread.isRunning)
   const copy = useCopyToClipboard()
@@ -805,6 +805,15 @@ function LifecycleEntry({
 }) {
   const t = useT()
   const value = entry.value
+  if (value.activityType === "coding_verification")
+    return (
+      <TraceLine>
+        <TraceIcon>
+          <CircleAlertIcon />
+        </TraceIcon>
+        <TraceTitle>{t("common.codingUnverified")}</TraceTitle>
+      </TraceLine>
+    )
   if (entry.name === "buddy.subagent")
     return (
       <SubagentEvent
@@ -868,7 +877,7 @@ export function LifecycleEvents({
       ? workTiming.runId
       : null
   })
-  const { conversationId } = useContext(WorkspaceActionsContext)
+  const conversationId = useConversationId()
   const turn = useContext(TurnContentContext)
   const originalEvents = useMemo(
     () => readRichEvents(context?.lifecycle_events),

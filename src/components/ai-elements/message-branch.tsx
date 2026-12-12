@@ -6,17 +6,12 @@ import {
   useState,
   type ReactNode,
 } from "react"
-import {
-  useChatMessageState,
-  useChatRuntime,
-  useChatRuntimeState,
-} from "@/features/chat/chat-runtime"
+import { useChatMessageState } from "@/features/chat/chat-runtime"
 import {
   GitBranchIcon,
   PencilIcon,
   RefreshCwIcon,
   SplitIcon,
-  Undo2Icon,
 } from "lucide-react"
 import {
   Dialog,
@@ -28,18 +23,12 @@ import {
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { TooltipIconButton } from "./tooltip-icon-button"
-import {
-  threadMessagePk,
-  toThreadMessage,
-} from "@/features/chat/thread-message"
-import type { ChatMessage } from "@/lib/types"
-import { useComposerStore } from "@/features/chat/composer-store"
-import { Switch } from "@/components/ui/switch"
+import { threadMessagePk } from "@/features/chat/thread-message"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { MessageVersionsContext } from "@/features/chat/message-versions"
 import { useT } from "@/hooks/use-t"
-import { WorkspaceActionsContext } from "@/features/chat/workspace-actions"
+import { useConversationId } from "@/features/chat/conversation-context"
 import {
   getMessageVersions,
   type MessageVersion,
@@ -49,10 +38,6 @@ export type BranchMessage = (
   pk: number,
   options?: { regenerate?: boolean; content?: string }
 ) => Promise<void>
-export type RollbackMessage = (
-  pk: number,
-  restoreFiles: boolean
-) => Promise<ChatMessage | undefined>
 type BranchRequest = {
   pk: number
   edit: boolean
@@ -86,25 +71,21 @@ const MessageActionsContext = createContext<{
   busy: boolean
   requestBranch: (request: BranchRequest) => void
   requestVersions: (pk: number) => void
-  requestRollback?: (pk: number) => void
 } | null>(null)
 
 // 工具栏随悬浮状态卸载，弹窗与请求状态由会话层持有
 export function MessageActionsProvider({
   branch,
-  rollback,
   children,
 }: {
   branch?: BranchMessage
-  rollback?: RollbackMessage
   children: ReactNode
 }) {
-  const { conversationId } = useContext(WorkspaceActionsContext)
+  const conversationId = useConversationId()
   return (
     <MessageActionsController
       key={conversationId ?? "draft"}
       branch={branch}
-      rollback={rollback}
     >
       {children}
     </MessageActionsController>
@@ -113,21 +94,15 @@ export function MessageActionsProvider({
 
 function MessageActionsController({
   branch,
-  rollback,
   children,
 }: {
   branch?: BranchMessage
-  rollback?: RollbackMessage
   children: ReactNode
 }) {
   const t = useT()
-  const runtime = useChatRuntime()
-  const running = useChatRuntimeState((state) => state.thread.isRunning)
-  const { conversationId } = useContext(WorkspaceActionsContext)
+  const conversationId = useConversationId()
   const versionServices = useContext(MessageVersionsContext)
   const [request, setRequest] = useState<BranchRequest | null>(null)
-  const [rollbackPk, setRollbackPk] = useState<number | null>(null)
-  const [restoreFiles, setRestoreFiles] = useState(true)
   const [open, setOpen] = useState(false)
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
@@ -207,99 +182,9 @@ function MessageActionsController({
           setOpen(true)
         },
         requestVersions: (pk) => void loadVersions(pk),
-        requestRollback: rollback
-          ? (pk) => {
-              setRollbackPk(pk)
-              setRestoreFiles(true)
-              setError("")
-            }
-          : undefined,
       }}
     >
       {children}
-      <Dialog
-        open={rollbackPk !== null}
-        onOpenChange={(value) => {
-          if (!value && !busy) setRollbackPk(null)
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("common.rollbackTurn")}</DialogTitle>
-            <DialogDescription>
-              {t("common.rollbackTurnHint")}
-            </DialogDescription>
-          </DialogHeader>
-          <label className="flex items-center gap-2 text-sm">
-            <Switch
-              checked={restoreFiles}
-              onCheckedChange={(value) => setRestoreFiles(value)}
-              disabled={busy}
-            />
-            {t("common.rollbackFiles")}
-          </label>
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
-          <Button
-            disabled={busy || running || rollbackPk === null}
-            onClick={() =>
-              void (async () => {
-                if (!rollback || rollbackPk === null || submitting.current)
-                  return
-                submitting.current = true
-                setBusy(true)
-                setError("")
-                try {
-                  const original = await rollback(rollbackPk, restoreFiles)
-                  if (original) {
-                    const converted = toThreadMessage(original)
-                    runtime.composer.clear()
-                    if (converted.role === "user") {
-                      const files: File[] = []
-                      for (const attachment of converted.attachments ?? []) {
-                        const content = attachment.content[0]
-                        if (!content) continue
-                        const source =
-                          content.type === "image"
-                            ? content.image
-                            : content.data
-                        const blob = await fetch(source).then((response) =>
-                          response.blob()
-                        )
-                        files.push(
-                          new File([blob], attachment.name, {
-                            type:
-                              attachment.contentType ??
-                              (content.type === "file"
-                                ? content.mimeType
-                                : blob.type),
-                          })
-                        )
-                      }
-                      await runtime.composer.addFiles(files)
-                    }
-                    runtime.composer.setText(original.content)
-                    useComposerStore.getState().setDraft(original.content)
-                  }
-                  setRollbackPk(null)
-                } catch (cause) {
-                  setError(
-                    cause instanceof Error ? cause.message : String(cause)
-                  )
-                } finally {
-                  submitting.current = false
-                  setBusy(false)
-                }
-              })()
-            }
-          >
-            {t(busy ? "common.loading" : "common.rollbackTurn")}
-          </Button>
-        </DialogContent>
-      </Dialog>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
@@ -429,27 +314,10 @@ function MessageActionsController({
   )
 }
 
-export function MessageRollbackButton() {
-  const t = useT()
-  const actions = useContext(MessageActionsContext)
-  const pk = useChatMessageState((state) => threadMessagePk(state.message))
-  const running = useChatMessageState((state) => state.thread.isRunning)
-  if (!actions?.requestRollback || pk == null) return null
-  return (
-    <TooltipIconButton
-      tooltip={t("common.rollbackTurn")}
-      disabled={running || actions.busy}
-      onClick={() => actions.requestRollback?.(pk)}
-    >
-      <Undo2Icon />
-    </TooltipIconButton>
-  )
-}
-
 export function MessageVersionsButton() {
   const t = useT()
   const actions = useContext(MessageActionsContext)
-  const { conversationId } = useContext(WorkspaceActionsContext)
+  const conversationId = useConversationId()
   const pk = useChatMessageState((state) => threadMessagePk(state.message))
   if (!actions || !conversationId || pk == null) return null
   return (

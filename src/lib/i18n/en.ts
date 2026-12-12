@@ -3,14 +3,7 @@ import type { TranslationKey } from "@/lib/i18n/zh"
 export const EN = {
   "settings.group.application": "Application",
   "settings.group.ai": "AI",
-  "settings.group.coding": "Coding",
   "settings.group.data": "Data management",
-  "common.acpAttachmentUnavailable": "Local attachment import is unavailable",
-  "common.acpAttachmentInvalid": "The attachment encoding or size is invalid",
-  "common.acpAttachmentTooLarge":
-    "Each local attachment must be 10 MiB or smaller",
-  "common.acpAttachmentUnconfirmed":
-    "Local attachment import was not confirmed",
   "common.citedSources": "Cited sources",
   "common.usedNSources": "Used {n} sources",
   "common.frameworkFrames": "{n} framework frames",
@@ -99,93 +92,7 @@ export const EN = {
   "common.quoteSource": "Go to quoted source",
   "common.quoteNavigationFailed": "Could not locate quote source",
   "common.removeQuote": "Remove quote",
-  "common.workspaceFile": "Conversation workspace file",
   "common.localGitChanges": "Git changes",
-  "common.gitSourceControl": "Source control",
-  "common.gitDiffPanel": "Diff",
-  "common.gitActions": "Git actions",
-  "common.gitWorkingTree": "Working tree",
-  "common.gitChooseScope": "Choose diff scope",
-  "common.gitRefreshDiff": "Reload diff",
-  "common.gitViewOptions": "Diff view options",
-  "common.gitSplitView": "Split",
-  "common.gitUnifiedView": "Stacked",
-  "common.gitWordWrap": "Wrap long lines",
-  "common.gitCopyDiff": "Copy diff",
-  "common.gitCollapseAll": "Collapse all files",
-  "common.gitExpandAll": "Expand all files",
-  "common.gitPreviousFile": "Previous file",
-  "common.gitNextFile": "Next file",
-  "common.gitSearchFiles": "Search diff files",
-  "common.gitSearchPlaceholder": "Search paths or changed content",
-  "common.gitFileActions": "File actions",
-  "common.gitNoSearchMatches": "No matching files",
-  "common.gitShowFiles": "Show file list",
-  "common.gitHideFiles": "Hide file list",
-  "common.gitTurns": "Turns",
-  "common.gitChooseTurn": "Choose turn diff",
-  "common.gitNoTurns": "This chat has no turn file snapshots yet",
-  "common.gitTurn": "Turn {number}",
-  "common.gitTurnIncomplete": "The snapshot did not capture all files: {paths}",
-  "common.gitChanges": "Changes",
-  "common.gitNoStagedChanges": "No staged changes",
-  "common.gitNoUnstagedChanges": "No unstaged changes",
-  "common.gitChangesHint":
-    "Review file changes in this chat’s workspace and choose what to stage and commit",
-  "common.gitStage": "Stage",
-  "common.gitUnstage": "Unstage",
-  "common.gitStageAll": "Stage all changes",
-  "common.gitUnstageAll": "Unstage all changes",
-  "common.gitNoChangesInGroup": "No files",
-  "common.gitNoUpstream": "No upstream branch",
-  "common.gitConflictsHint":
-    "Resolve merge conflicts, then stage the files to mark them resolved before committing",
-  "common.gitCommitStaged": "Commit staged ({count})",
-  "common.gitCommitTitle": "Commit changes",
-  "common.gitCommitHint":
-    "The following {count} staged files will be committed",
-  "common.gitCommitMessage": "Commit message",
-  "common.gitCommitPlaceholder": "Describe this change",
-  "common.gitCommit": "Commit",
-  "common.gitCommitSuccess": "Created commit {hash}",
-  "common.gitNotRepositoryHint":
-    "Link an existing local Git repository in the project's directory settings",
-  "common.gitRefresh": "Refresh status",
-  "common.worktreeCreating": "Creating worktree…",
-  "common.workLocation": "Work in",
-  "common.workLocal": "Locally",
-  "common.workCloud": "In the cloud",
-  "common.workLocationLocked":
-    "Start a new conversation to change the work location",
-  "common.workLocalProject": "Local project",
-  "common.worktreeNew": "New worktree",
-  "common.worktreeDraftHint":
-    "Create an isolated worktree when you send the first message",
-  "common.worktreeBaseBranch": "Base branch",
-  "common.worktreeChooseBranch": "Choose base branch",
-  "common.worktreeFromBranch": "From {branch}",
-  "common.gitBranch": "Branch",
-  "common.gitChooseBranch": "Select branch",
-  "common.gitSearchBranches": "Search branches…",
-  "common.gitNoBranches": "No matching branches",
-  "common.gitCreateBranch": "Create and switch branch",
-  "common.gitCreateBranchHint":
-    "Create a branch from the current branch and continue working there",
-  "common.gitBranchName": "Branch name",
-  "common.gitBranchCreated": "Created and switched to {branch}",
-  "common.gitBranchSwitched": "Switched to {branch}",
-  "common.worktreeHandoffNew": "Hand off to new worktree",
-  "common.worktreeHandoffAssociated": "Hand off to worktree",
-  "common.worktreeHandoffLocal": "Hand off to local",
-  "common.worktreeHandoffHint":
-    "Create an independent workspace from the current branch and move this chat and its uncommitted file changes into it",
-  "common.worktreeHandoffDone": "Workspace handed off",
-  "common.worktreeName": "Worktree name",
-  "common.worktrees": "Worktrees",
-  "common.worktreeLinkedChats": "Linked chats",
-  "common.worktreeManagerDescription":
-    "Manage this account’s Git worktrees on this computer",
-  "common.worktreeOpenFolder": "Open workspace folder",
   "common.confirm": "Confirm",
   "common.engineeringCheck": "Pre-commit checks",
   "common.engineeringCheckHint":
@@ -195,35 +102,6 @@ export const EN = {
   "common.engineeringWhitespacePassed": "Whitespace check passed",
   "common.engineeringWhitespaceFailed": "Whitespace errors need attention",
   "common.resources": "Resources",
-  "common.restoreTurnSnapshot": "Undo this run’s file changes",
-  "common.restoreTurnSnapshotHint":
-    "Restore captured files to their contents before the run and remove files created in the run. Git history stays unchanged. Later file edits prevent restoration. Omitted files listed in the snapshot are not restored",
-  "common.worktreeManagerEmpty": "No managed worktrees",
-  "common.worktreeStateActive": "Linked to a chat",
-  "common.worktreeStateOrphan": "Chat removed; files retained",
-  "common.worktreeStateDraft": "Recoverable draft",
-  "common.worktreeResume": "Recover / open chat",
-  "common.worktreeRemove": "Remove worktree",
-  "common.worktreeRemoveHint":
-    "Remove only a worktree with no uncommitted changes or new commits and no other chat using it, together with its local binding. The source workspace and online chat remain unchanged",
-  "common.gitResponseInvalid":
-    "The workspace returned invalid Git data. Refresh to retry",
-  "common.gitStaged": "Staged",
-  "common.gitUnstaged": "Unstaged",
-  "common.gitUntracked": "Untracked",
-  "common.gitDetachedHead": "Detached HEAD",
-  "common.gitAheadBehind": "{ahead} ahead · {behind} behind",
-  "common.gitNotRepository": "This local workspace is not a Git repository",
-  "common.gitWorkingTreeClean": "The working tree is clean",
-  "common.gitChooseFile": "Choose a file to view changes",
-  "common.gitUntrackedHint":
-    "Git does not track this file yet. Stage it to include it in a commit",
-  "common.gitPreviewFile": "Preview current file",
-  "common.gitNoTextDiff":
-    "There is no text diff in this scope. Only permissions or the file type may have changed",
-  "common.gitDiffTruncated":
-    "This diff is too large. Only part of the raw diff is shown; view the full changes locally",
-  "common.gitDiffLines": "{added} lines added · {removed} lines removed",
   "common.artifactLocalFile":
     "Open this file in its original local or sandbox workspace",
   "oauth.description":
@@ -269,52 +147,16 @@ export const EN = {
   "common.artifactFileContent": "Download this file to view its contents",
   "common.testCommandRan": "Ran test command",
   "common.testCommandRunning": "Running test command",
-  "common.testCommandSucceeded": "Command succeeded",
-  "common.testCommandFailed": "Command did not complete successfully",
-  "common.testCommandUnknown": "Command outcome unknown",
-  "common.testReasonCompleted": "Process exited",
-  "common.testReasonCancelled": "Cancelled",
-  "common.testReasonDeadline": "Execution timed out",
-  "common.testReasonOutputLimit": "Output limit reached",
-  "common.testReasonExecutionError": "Execution error",
-  "common.testReasonConnectionError": "Execution connection interrupted",
-  "common.testReportInvalid":
-    "No valid structured test report is available. The raw result below cannot confirm command success",
-  "common.testUnknownValue": "unknown",
-  "common.testExitCode": "Exit code {code}",
-  "common.testDuration": "Duration {ms} ms",
-  "common.testDurationUnknown": "Duration unknown",
-  "common.testReportLoadFailed": "Could not load the test report",
-  "common.testResultsRunning": "Running tests",
-  "common.testResultsFailed": "Tests failed to run",
-  "common.testResultsRan": "{n} tests",
-  "common.testResultsRanSummary": "Ran {summary}",
-  "common.testResultsFailedCount": "{n} failed",
-  "common.testResultsSkippedCount": "{n} skipped",
-  "common.testSkipped": "Skipped {name}",
-  "common.testFailedDefault": "Test failed",
-  "common.localWorkspaceRequired":
-    "This action requires the desktop app and a local workspace",
-  "common.sandboxFilePreviewUnavailable":
-    "Preview sandbox files from their saved artifacts",
-  "common.openFile": "Open file",
-  "common.revealFile": "Show in file manager",
+  "common.codingUnverified": "Code changes are unverified",
   "common.previewLineLimit":
     "Preview shows the first 20,000 lines. Open the file to see all lines.",
   "common.terminalOutput": "Terminal output",
-  "common.runInTerminal": "Run in terminal",
-  "common.runInWorkspace":
-    "Runs in this conversation’s local sandbox with a 120 second timeout",
   "common.quoteOutput": "Quote selection or all output",
   "common.forkFromMessage": "Branch from here",
   "common.forkFromMessageHint":
     "Create a new branch starting from this message. The current conversation stays unchanged.",
   "common.loadOlderMessages": "Load older messages",
   "common.searchHistory": "Search full history",
-  "common.undoChange": "Undo change",
-  "common.changeUndone": "Undone",
-  "common.diffUnavailable":
-    "No file snapshot is available for this operation. Showing the original record.",
   "common.savePlan": "Save plan",
   "common.executePlan": "Execute plan",
   "common.plan": "Plan",
@@ -344,10 +186,6 @@ export const EN = {
   "common.findLoadedMessages": "Search loaded messages",
   "common.noMatches": "No matches",
   "common.previousMatch": "Previous match",
-  "common.rollbackTurn": "Rewind to this message",
-  "common.rollbackTurnHint":
-    "Remove this message and all later messages, then restore the original prompt and attachments to the composer, replacing the current draft. File conflicts will stop the rewind.",
-  "common.rollbackFiles": "Also restore workspace files from later turns",
   "common.quotaResetUnknown":
     "Quota or rate limit reached; the server did not provide a reset time",
   "common.quotaResetCountdown":
@@ -356,15 +194,7 @@ export const EN = {
   "common.cancelAutoResume": "Cancel automatic retry",
   "common.messageFromSchedule": "Scheduled task",
   "common.messageFromIM": "Instant message",
-  "common.diffLayout": "Diff layout",
-  "common.diffUnified": "Unified",
-  "common.diffSideBySide": "Side by side",
   "common.searchDiff": "Search changes",
-  "common.changedFilesNavigation": "Changed files navigation",
-  "common.diffTooLarge": "Diff is too large; showing original contents",
-  "common.noFileChanges": "No content changes",
-  "common.showMoreDiff": "Show remaining {n} lines",
-  "common.binaryChange": "Binary file changed",
   "common.nextMatch": "Next match",
   "common.findInConversation": "Find in conversation",
   "common.showFullMessage": "Show full message",
@@ -401,12 +231,7 @@ export const EN = {
   "common.showPreview": "Show preview",
 
   "common.accentColor": "Accent color",
-  "common.aCodingPartnerForImplementationAndReview":
-    "A coding partner for implementation and review",
-  "common.acpHandshakeAndSessionInitializationSucceeded":
-    "ACP handshake and session initialization succeeded",
   "common.active": "Active",
-  "common.activeInCodingMode": "Active in Coding mode",
   "common.add": "Add",
   "common.addAttachment": "Add attachment",
   "common.addFile": "Add file",
@@ -463,13 +288,9 @@ export const EN = {
   "common.aiSettings": "AI Settings",
   "common.aiGeneratedContentPleaseVerifyImportantInformation":
     "AI-generated content. Please verify important information.",
-  "common.aLightweightExtensibleOpenSourceCodingAgent":
-    "A lightweight, extensible open source coding agent",
   "common.all": "All",
   "common.allChats": "All chats",
   "common.allFiles": "All files",
-  "common.allowAll": "Allow all",
-  "common.allowAutomatically": "Allow automatically",
   "common.allowDisablingThinking": "Allow disabling thinking",
   "common.allowOnce": "Allow once",
   "common.approve": "Approve",
@@ -478,9 +299,6 @@ export const EN = {
     "All tools in the workspace are available",
   "common.always": "always",
   "common.alwaysAllow": "Always allow",
-  "common.anAcpCheckIsAlreadyRunning": "An ACP check is already running",
-  "common.anIntelligentCodingAgentFromTencentCloud":
-    "An intelligent coding agent from Tencent Cloud",
   "common.anOpenSourceAgentWithMultipleModelProviders":
     "An open source agent with multiple model providers",
   "common.apiHost": "API host",
@@ -489,7 +307,6 @@ export const EN = {
   "common.apiKeyIsRequired": "API key is required",
   "common.appearance": "Appearance",
   "common.applying": "Applying",
-  "common.approveForMe": "Approve for me",
   "common.archive": "Archive",
   "common.archiveAnOngoingChat": "Archive an ongoing chat?",
   "common.archiveChat": "Archive chat",
@@ -503,7 +320,6 @@ export const EN = {
     "Archived conversations; restore or delete them",
   "common.arguments": "Arguments",
   "common.artifacts": "Artifacts",
-  "common.askFirst": "Ask first",
   "common.assistant": "Assistant",
   "common.assistantsExperts": "Assistants · Experts",
   "common.attachment": "Attachment",
@@ -530,10 +346,7 @@ export const EN = {
   "common.bindName": "Bind {name}",
   "common.bold": "Bold",
   "common.bound": "Bound",
-  "common.bringCursorSCodingCapabilitiesToTheTerminal":
-    "Bring Cursor’s coding capabilities to the terminal",
   "common.builtIn": "Built-in",
-  "common.builtInAgent": "Built-in agent",
   "common.builtInTools": "Built-in tools",
   "common.cachedInput": "Cached input",
   "common.cachedOutput": "Cache write",
@@ -599,21 +412,15 @@ export const EN = {
   "common.chatSettings": "Chat settings",
   "common.checkAll": "Check all",
   "common.checkConnection": "Check connection",
-  "common.checkExecutionEnvironment": "Check execution environment",
   "common.checkFailed": "Check failed",
   "common.checking": "Checking",
-  "common.checkStartupAndConnectionInTheSandbox":
-    "Check startup and connection in the sandbox",
   "common.checkTimedOutTryAgainLater": "Check timed out. Try again later",
   "common.chefPlating": "Chef plating",
   "common.cherryBlossoms": "Cherry blossoms",
   "common.chooseAChat": "Choose a chat",
   "common.chooseAnExistingChat": "Choose an existing chat",
   "common.chooseATemplate": "Choose a template",
-  "common.chooseCodingAgent": "Choose Coding agent",
-  "common.chooseDirectory": "Choose directory",
   "common.chooseJsonFile": "Choose JSON file",
-  "common.chooseWorkspaceDirectory": "Choose workspace directory",
   "common.chunks": "Chunks",
   "common.clear": "Clear",
   "common.clearMessages": "Clear messages",
@@ -627,13 +434,6 @@ export const EN = {
   "common.codeExecution": "Code execution",
   "common.codeFont": "Code font",
   "common.codeFontSize": "Code font size",
-  "common.coding": "Coding",
-  "common.codingExecution": "Coding execution",
-  "common.codingRuntime": "Coding runtime",
-  "common.runtimeComponents": "Runtime components",
-  "common.runtimeEnvironment": "Runtime environment",
-  "common.runtimeEnvironmentDescription":
-    "Coding execution, workspace and tool runtimes",
   "common.collaborateOnComplexTasksAcrossYourCodebase":
     "Collaborate on complex tasks across your codebase",
   "common.collapse": "Collapse",
@@ -643,7 +443,6 @@ export const EN = {
   "fields.command": "Command",
   "common.commandIsRequired": "Command is required",
   "common.commandPalette": "Command palette",
-  "common.commandRunsInProject": "The command runs in this project",
   "common.compact": "Compact",
   "common.compactionAndTruncation": "Compaction and truncation",
   "common.configure": "Configure",
@@ -713,8 +512,6 @@ export const EN = {
   "common.couldNotUpdateTheSchedule": "Could not update the schedule",
   "common.couldNotUploadKnowledge": "Could not upload knowledge",
   "common.couldNotUploadTheSkill": "Could not upload the skill",
-  "common.countAgents": "{count} agents",
-  "common.countAgentsEnabled": "{count} agents enabled",
   "common.countChats": "{count} chats",
   "common.countUses": "{count} uses",
   "common.create": "Create",
@@ -735,7 +532,6 @@ export const EN = {
   "common.cronExpression": "Cron expression",
   "common.cronExpressionIsRequired": "Cron expression is required",
   "common.custom": "Custom",
-  "common.customDirectory": "Custom directory",
   "common.customModels": "Custom models",
   "common.customParameters": "Custom parameters",
   "common.cyanRobedSwordswoman": "Cyan-robed swordswoman",
@@ -750,7 +546,6 @@ export const EN = {
   "common.defaultAssistantModel": "Default assistant model",
   "common.defaultModel": "Default model",
   "common.defaultThinkingLevel": "Default thinking level",
-  "common.defaultWorkspaceDirectory": "Default workspace directory",
   "common.delete": "Delete",
   "common.deleteAll": "Delete all",
   "common.deleteChat": "Delete chat",
@@ -767,14 +562,10 @@ export const EN = {
     "Describe a scene; generated images appear below",
   "common.describeTheImageYouWant": "Describe the image you want",
   "common.description": "Description",
-  "common.desktopExecutionInterfaceIsNotReady":
-    "Desktop execution interface is not ready",
-  "common.desktopExecutionUnavailable": "Desktop execution unavailable",
   "common.desktopNotifications": "Desktop notifications",
   "common.diffAdded": "Diff added",
   "common.diffRemoved": "Diff removed",
   "common.dingtalk": "DingTalk",
-  "common.disableAcp": "Disable ACP",
   "common.disabled": "Disabled",
   "status.disabled": "Disabled",
   "actions.disable": "Disabled",
@@ -794,8 +585,6 @@ export const EN = {
   "common.editAssistant": "Edit assistant",
   "common.edited": "Edited",
   "common.editExpert": "Edit expert",
-  "common.editFilesAndRunCommandsInASandbox":
-    "Edit files and run commands in a sandbox",
   "common.editing": "Editing",
   "common.editMcp": "Edit plugin",
   "common.editModel": "Edit model",
@@ -811,14 +600,11 @@ export const EN = {
   "common.enterADescriptionFirst": "Enter a description first",
   "common.enterAnMcpUrl": "Enter a plugin URL",
   "common.enterASearchTerm": "Enter a search term",
-  "common.enterAValidLaunchCommand": "Enter a valid launch command",
   "common.enterTextToPolishFirst": "Enter text to polish first",
   "common.enterTheCaptcha": "Enter the captcha",
   "common.enterYourPassword": "Enter your password",
   "common.enterYourUsername": "Enter your username",
   "common.environmentVariables": "Environment variables",
-  "common.environmentVariablesMustBeAValidJsonObject":
-    "Environment variables must be a valid JSON object",
   "common.errorDetails": "Error details",
   "common.every10Minutes": "Every 10 minutes",
   "common.every2Hours": "Every 2 hours",
@@ -828,18 +614,7 @@ export const EN = {
   "common.hours": "Hours",
   "common.interval": "Fixed interval",
   "common.minutes": "Minutes",
-  "common.executionBackend": "Execution backend",
   "common.executionProcess": "Execution process",
-  "common.macOsSystemSandbox": "macOS system sandbox",
-  "common.linuxSystemSandbox": "Linux system sandbox",
-  "common.localSandboxUnsupportedPlatform":
-    "Local OS sandbox is not supported on this platform",
-  "common.executionSettingsError": "Execution settings error",
-  "common.installManagedRuntimeBeforeLocalExecution":
-    "Install {name} in Settings → Runtime environment → Runtime components",
-  "common.goToInstallRuntime": "Go install {name}",
-  "common.executionSettingsOperationFailed":
-    "Execution settings operation failed",
   "common.expand": "Expand",
   "common.experts": "Experts",
   "expert.detailLoadFailed": "Could not load expert details",
@@ -851,22 +626,12 @@ export const EN = {
   "common.expiredClickToRefresh": "Expired, click to refresh",
   "common.explainThisError": "Explain this error",
   "common.exportAsMarkdown": "Export as Markdown",
-  "common.externalCodingAgent": "External coding agent",
   "common.failed": "Failed",
   "common.failedToAddModel": "Failed to add model",
   "common.failedToDeleteModel": "Failed to delete model",
-  "common.failedToReadExecutionSettings": "Failed to read execution settings",
   "common.fbabuddyInDocuments": "FbaBuddy in Documents",
-  "common.fbabuddyIVeGotYou": "FbaBuddy, I've got you",
   "common.feishu": "Feishu",
   "common.fileCategories": "File categories",
-  "common.filesChanged": "files changed",
-  "common.filesEdited": "Edited {n} files",
-  "common.fileEdited": "Edited",
-  "common.viewFileChanges": "View changes",
-  "common.viewChangesClientOnly":
-    "Viewing changes is only available in the desktop app",
-  "common.showMoreFiles": "Show {n} more files",
   "common.fillInManually": "Fill in manually",
   "common.fillInOfficialAccountOrOpenPlatformCredentials":
     "Fill in official account or open-platform credentials",
@@ -884,7 +649,6 @@ export const EN = {
   "common.frequencyPenalty": "Frequency penalty",
   "common.freshChatEachRun": "Fresh chat each run",
   "common.freshProduce": "Fresh produce",
-  "common.fullAccess": "Full access",
   "common.general": "General",
   "common.generate": "Generate",
   "common.generatedImagesWillAppearHere": "Generated images will appear here",
@@ -897,7 +661,6 @@ export const EN = {
   "common.girlInAStrawHat": "Girl in a straw hat",
   "common.global": "Global",
   "common.goldenPoppies": "Golden poppies",
-  "common.granted": "granted",
   "common.greenEyedCat": "Green-eyed cat",
   "common.headers": "Headers",
   "common.headersMustBeAJsonObject": "Headers must be a JSON object",
@@ -934,14 +697,9 @@ export const EN = {
   "common.inputModalities": "Input modalities",
   "common.insertIntoChat": "Insert into chat",
   "common.install": "Install",
-  "common.installedLocalProgramNameOrExecutablePath":
-    "Installed local program name or executable path",
-  "common.installing": "Installing",
   "common.installName": "Install {name}",
   "common.instantMessage": "Instant message",
   "common.internalPydanticAiOnly": "Internal Pydantic AI only",
-  "common.invalidLaunchArgumentsEnterOnePerLine":
-    "Invalid launch arguments, enter one per line",
   "common.invalidMcpJson": "Invalid plugin JSON",
   "common.invalidMcpServerFields": "Invalid plugin fields",
   "common.invalidParameters": "Invalid parameters",
@@ -953,8 +711,6 @@ export const EN = {
   "common.keepTheCurrentValueToLeaveItUnchanged":
     "Keep the current value to leave it unchanged",
   "common.keyAndModelIdAreRequired": "Key and model ID are required",
-  "common.kimiSCodingAgentForTerminalWorkflows":
-    "Kimi’s coding agent for terminal workflows",
   "common.knowledge": "Knowledge",
   "common.knowledgeBase": "Knowledge base",
   "knowledge.title": "Knowledge bases",
@@ -1000,9 +756,6 @@ export const EN = {
   "common.large": "Large",
   "common.lastRun": "Last run",
   "common.latteArt": "Latte art",
-  "common.launchAndInitializeLocallyWithoutSendingAPrompt":
-    "Launch and initialize locally without sending a prompt",
-  "common.launchArguments": "Launch arguments",
   "common.laundryJump": "Laundry jump",
   "common.layout": "Layout",
   "common.leaveAPlaceForYourNextMasterpiece":
@@ -1016,15 +769,8 @@ export const EN = {
   "common.light": "Light",
   "common.listed": "Listed",
   "common.loading": "Loading",
-  "common.localAcpHandshakeAndSessionInitializationSucceeded":
-    "Local ACP handshake and session initialization succeeded",
-  "common.localCommand": "Local command",
-  "common.localOsSandbox": "Local OS sandbox",
   "common.logitBias": "Logit bias",
   "common.low": "Low",
-  "common.manageAcp": "Manage ACP",
-  "common.manageExternalCodingAgentsForCodingMode":
-    "Manage external coding agents for Coding mode",
   "common.matched": "Matched",
   "common.matchUiFont": "Match UI font",
   "common.max": "Max",
@@ -1182,11 +928,9 @@ export const EN = {
   "common.noVersion": "No version",
   "common.nSteps": "{n} steps",
   "common.off": "Off",
-  "acp.off": "Off",
   "common.officialDocs": "Official docs",
   "common.oilChange": "Oil change",
   "common.on": "On",
-  "common.oneArgumentPerLineEGAcp": "One argument per line, e.g. acp",
   "common.onePerLine": "One per line",
   "common.onlyAskForApprovalOnDetectedRiskyActions":
     "Only ask for approval on detected risky actions",
@@ -1198,8 +942,6 @@ export const EN = {
   "common.openImage": "Open image",
   "common.opacity": "Opacity",
   "common.opening": "Opening",
-  "common.opensandboxEndpointIsNotConfigured":
-    "OpenSandbox endpoint is not configured",
   "common.openSettings": "Open settings",
   "common.optional": "Optional",
   "common.optionalJsonObject": "Optional JSON object",
@@ -1224,7 +966,6 @@ export const EN = {
   "common.pasteMcpJson": "Paste plugin JSON",
   "common.pending": "pending",
   "status.pending": "Pending",
-  "common.permissions": "Permissions",
   "common.phraseCreated": "Phrase created",
   "common.phraseDeleted": "Phrase deleted",
   "common.phraseUpdated": "Phrase updated",
@@ -1243,37 +984,12 @@ export const EN = {
   "common.pressAShortcut": "Press a shortcut",
   "common.previous": "Previous",
   "common.projectName": "Project name",
-  "common.projectDirectory": "Project directory",
-  "common.projectDirectoryHint":
-    "Change this project's local working directory on this computer",
-  "common.openProjectDirectory": "Open in folder",
-  "common.copyProjectDirectoryPath": "Copy path",
   "common.removeProject": "Remove project",
   "common.removeProjectTitle": "Remove {name}?",
   "common.removeProjectDescription":
     "This only removes the project from the app. Files on your computer and existing chats will not be deleted.",
-  "common.projectSourceFolder": "Local project directory",
-  "common.projectFolderDescription":
-    "Link a directory on this computer as the local workspace for new project chats; only its path is stored",
-  "common.addProjectFolder": "Add",
-  "common.projectFolderOnThisComputer":
-    "Choose a project directory on this computer",
-  "common.projectFolderRequiresDesktop":
-    "Use the desktop app to link a local project directory",
-  "common.projectFolderRestartRequired":
-    "Local project support has been updated. Restart the desktop app and try again",
-  "common.projectFolderUnavailable":
-    "The selected project directory is missing or inaccessible. Choose it again",
-  "common.changeProjectFolder": "Change",
-  "common.removeProjectFolder": "Unlink directory",
-  "common.projectFolderBindingFailed":
-    "Project created, but its local directory could not be linked. Link it again in the project's directory settings",
-  "common.projectFolderBindingAmbiguous":
-    "The new project could not be identified. Link its local directory in the project's directory settings",
   "common.projectCreated": "Project created",
   "common.projectDeleted": "Project removed",
-  "common.projectFolderUnbindingFailed":
-    "Project removed, but the local directory association could not be cleared",
   "common.projects": "Projects",
   "common.prompt": "Prompt",
   "fields.prompt": "Prompt",
@@ -1306,8 +1022,6 @@ export const EN = {
   "chat.regenerate": "Regenerate",
   "common.regenerateFailed": "Regenerate failed",
   "common.regular": "Regular",
-  "common.remoteOpensandbox": "Remote OpenSandbox",
-  "common.remoteWorkspace": "Remote workspace",
   "common.removeAssistant": "Remove assistant",
   "common.removeAttachment": "Remove attachment",
   "common.removeFromQueue": "Remove from queue",
@@ -1340,7 +1054,6 @@ export const EN = {
   "common.samplingRange": "Sampling range",
   "common.save": "Save",
   "common.savedForNewConversations": "Saved for new conversations",
-  "common.saveExecutionSettings": "Save execution settings",
   "common.saveFailed": "Save failed",
   "common.saveSettings": "Save settings",
   "common.saving": "Saving",
@@ -1411,7 +1124,6 @@ export const EN = {
   "common.send": "Send",
   "common.sendMessage": "Send message",
   "common.separateWithSpaces": "Separate with spaces",
-  "common.serverSandbox": "Server sandbox",
   "common.serverSentEvents": "Server-sent events",
   "common.sessionExpiredPleaseSignInAgain":
     "Session expired, please sign in again",
@@ -1455,8 +1167,6 @@ export const EN = {
   "common.rightSidebarRestore": "Restore panel",
   "common.rightSidebarResize": "Resize right sidebar",
   "common.rightSidebarOpenPanel": "Open a panel",
-  "common.gitSelectWorkspace":
-    "Select a local project or a chat with a workspace to view Diff",
   "common.stageSinger": "Stage singer",
   "common.startChat": "Start chat",
   "common.startTheMcpServerAsALocalProcess":
@@ -1473,6 +1183,7 @@ export const EN = {
   "common.stop": "Stop",
   "common.stopAndArchive": "Stop and archive",
   "common.stopGenerating": "Stop generating",
+  "common.skipped": "Skipped",
   "common.stopped": "Stopped",
   "common.stopSequences": "Stop sequences",
   "common.streamableHttp": "Streamable HTTP",
@@ -1491,20 +1202,11 @@ export const EN = {
   "common.system": "System",
   "usage.system": "System",
   "common.systemSearch": "System search",
-  "common.takesEffectWhenYouSwitchToCoding":
-    "Takes effect when you switch to Coding",
   "common.teaAndCookies": "Tea and cookies",
   "common.temperature": "Temperature",
   "common.text": "Text",
-  "common.theAcpWorkspaceIsNotInitialized":
-    "The ACP workspace is not initialized",
   "common.theCheckServiceReturnedAnInvalidResult":
     "The check service returned an invalid result",
-  "common.theCodingSandboxIsNotReady": "The coding sandbox is not ready",
-  "common.theLocalWorkspaceDoesNotExist": "The local workspace does not exist",
-  "common.theLocalWorkspaceIsUnavailable": "The local workspace is unavailable",
-  "common.theLocalWorkspacePathIsInvalid":
-    "The local workspace path is invalid",
   "common.theme": "Theme",
   "common.themeDensityAndChatFontSize": "Theme, density, and chat font size",
   "common.theyAppearHereAfterTheAssistantWritesThem":
@@ -1516,7 +1218,6 @@ export const EN = {
   "common.thinkingSupported": "Thinking supported",
   "common.deepThinkingInProgress": "Deep thinking for",
   "common.deepThoughtWithDuration": "Deep thought for",
-  "common.thisGrants": "this grants",
   "common.thisMessageCannotBeRestoredAfterDeletion":
     "This message cannot be restored after deletion",
   "common.thisSession": "This session",
@@ -1532,8 +1233,6 @@ export const EN = {
   "common.toolRequest": "Request",
   "common.waitingApproval": "Waiting for approval",
   "common.toolResult": "Result",
-  "common.toolRunsInProject": "The tool runs in this project",
-  "common.toolPermission": "Tool permission",
   "common.tools": "Tools",
   "common.toolsSupported": "Tools supported",
   "common.toolTimeline": "Tool timeline",
@@ -1579,7 +1278,6 @@ export const EN = {
   "common.username": "Username",
   "common.useServer": "Use server",
   "common.useSkill": "Use skill",
-  "common.usingTheBuiltInAgent": "Using the built-in agent",
   "common.version": "Version",
   "common.video": "Video",
   "common.viewDetails": "View details",
@@ -1620,10 +1318,7 @@ export const EN = {
   "common.waitingBackgroundAgents": "Waiting for background agents",
   "common.workPlan": "Work plan",
   "common.workspace": "Workspace",
-  "common.workspaceDirectory": "Workspace directory",
   "common.workspaceFailedToLoad": "Workspace failed to load",
-  "common.writesAndCommandsWaitForYourApproval":
-    "Writes and commands wait for your approval",
   "common.wrote": "Wrote",
   "common.wroteArtifact": "Wrote artifact",
   "common.xhigh": "xhigh",
@@ -1631,12 +1326,6 @@ export const EN = {
     "Switching models mid-conversation invalidates the context cache, increases the conversation cost, and may auto-compress background context, reducing performance",
   "hints.imageOutputCompressionRange":
     "0 to 100, for jpeg/webp. Leave empty for the default",
-  "hints.acpChecksAreNotSupportedByThisServerUpdateTheBackend":
-    "ACP checks are not supported by this server. Update the backend",
-  "hints.acpConnectionFailedCheckTheRuntimeEnvironmentAndLaunchArguments":
-    "ACP connection failed. Check the runtime environment and launch arguments",
-  "hints.acpInitializationFailedCheckLaunchArgumentsAndAgentSignIn":
-    "ACP initialization failed. Check launch arguments and agent sign-in",
   "hints.addAProviderAndSyncModelsBeforeYouCanPickOneInChat":
     "Add a provider and sync models before you can pick one in chat",
   "hints.adjustHowLikelySomeTokensAreKeysAreTokenIdsValuesAreIntegersUsuallyLeaveEmpty":
@@ -1647,12 +1336,6 @@ export const EN = {
     "Admin-managed skills; open one to read the full text",
   "hints.allowTheModelToCallBuiltInSystemTools":
     "Allow the model to call built-in system tools",
-  "hints.allWorkspaceToolsRunWithoutAskingTheSandboxStillCannotBeEscaped":
-    "All workspace tools run without asking; the sandbox still cannot be escaped",
-  "hints.alwaysAskBeforeEditingExternalFilesOrUsingTheInternet":
-    "Always ask before editing external files or using the internet",
-  "hints.alwaysAskBeforeWritingFilesEditingOrRunningCommands":
-    "Always ask before writing files, editing, or running commands",
   "hints.appliesToThisChatOnlyLeaveEmptyToFollowPreferencesOrTheModelDefault":
     "Applies to this chat only; leave empty to follow preferences or the model default",
   "hints.appliesToThisDrawingLeaveEmptyToUseTheModelDefault":
@@ -1675,16 +1358,12 @@ export const EN = {
     "Can differ from the main model; turn it off to disable the advisor",
   "hints.capOnReadingPlusWritingThisRunItStopsWhenExceededLeaveEmptyForNoLimit":
     "Cap on reading plus writing this run; it stops when exceeded. Leave empty for no limit",
-  "hints.checkTimedOutVerifyTheSandboxNetworkAndAgentStartup":
-    "Check timed out. Verify the sandbox network and agent startup",
   "hints.chooseATemplateAsAStartingPointThenRewriteThePromptInYourOwnWords":
     "Choose a template as a starting point, then rewrite the prompt in your own words.",
   "hints.chooseATemplateToStartThenMakeItYoursBelow":
     "Choose a template to start, then make it yours below",
   "hints.chooseATransportOrImportAStandardJsonConfig":
     "Choose a transport or import a standard JSON config",
-  "hints.connectionChecksDoNotVerifyModelCreditsSignInAndAuthorizeAgentsInTheirRuntimeEnvironment":
-    "Connection checks do not verify model credits. Sign in and authorize agents in their runtime environment",
   "hints.connectionLostTheRunKeptGoingOnTheServer":
     "Connection lost. The run kept going on the server.",
   "hints.connectToARemoteServerOverAStreamingHttpEndpoint":
@@ -1707,8 +1386,6 @@ export const EN = {
     "Describe the image you want, e.g. a quiet lake at sunset with mountains in the distance",
   "hints.disabledProvidersDoNotAppearInTheChatModelList":
     "Disabled providers do not appear in the chat model list",
-  "hints.enableTheAgentsYouNeedThenChooseOneInYourCodingChat":
-    "Enable the agents you need, then choose one in your Coding chat",
   "hints.enterANewKeyToReplaceItOrLeaveBlankToKeepTheSavedKey":
     "Enter a new key to replace it, or leave blank to keep the saved key",
   "hints.exaTavilyNeedTheMatchingApiKeyOnTheBackend":
@@ -1756,8 +1433,6 @@ export const EN = {
     "Keep only this many characters when a tool reply is too long. Commonly 4000; leave empty for the default",
   "hints.languageTextSizeThemeDensityChatFontSizeAndDesktopNotifications":
     "Language, text size, theme, density, chat font size, and desktop notifications",
-  "hints.launchProgramNotFoundInTheSandboxInstallItOrUpdateTheCommand":
-    "Launch program not found in the sandbox. Install it or update the command",
   "hints.leaveEmptyForNoLimitTheBackendStopsTheRunIfItIsExceeded":
     "Leave empty for no limit; the backend stops the run if it is exceeded",
   "hints.leaveEmptyToUseTheDefaultHostForThisProviderType":
@@ -1804,14 +1479,8 @@ export const EN = {
     "Pick an IM, then scan or fill in credentials. No assistant is required",
   "hints.pickAProtocolToFillTheUsualApiHostThenAddYourKey":
     "Pick a protocol to fill the usual API host, then add your key",
-  "hints.programNameOrPathToRunInTheCodingSandbox":
-    "Program name or path to run in the coding sandbox",
-  "hints.readAndWriteTheWorkspaceRunCommandsAndUseTheInternetWithoutRestriction":
-    "Read and write the workspace, run commands, and use the internet without restriction",
   "hints.resultsTheAiSavedOpenOneToReadTheFullText":
     "Results the AI saved; open one to read the full text",
-  "hints.sandboxNetworkIsolationImageIsMissingConfigureEgressImageInOpensandbox":
-    "Sandbox network isolation image is missing. Configure egress.image in OpenSandbox",
   "hints.savesTheBackendDefaultAssistantModelNewChatsUseItToo":
     "Saves the backend default assistant model; new chats use it too",
   "hints.savesToYourCopyOnlyBuiltInMcpIsNotChanged":
@@ -1830,22 +1499,14 @@ export const EN = {
     "Schedule an existing chat. This is not a site-wide ops job",
   "hints.searchBuiltInAndYourOwnSkillsByNameOrDescription":
     "Search built-in and your own skills by name or description",
-  "hints.selectToEnableOneExternalCodingAgentAtATime":
-    "Select to enable one external coding agent at a time",
   "hints.sendASystemNotificationWhenAReplyFinishesAndTheWindowIsInTheBackground":
     "Send a system notification when a reply finishes and the window is in the background",
-  "hints.settingsAreSavedOnThisDeviceAndUsedForMessagesInCodingMode":
-    "Settings are saved on this device and used for messages in Coding mode",
   "hints.shortensOldContentWhenTheChatGetsLongIfUnsureKeepDefault":
     "Shortens old content when the chat gets long. If unsure, keep Default",
-  "hints.startAndHandshakeInATemporarySandboxWithoutSendingChatMessages":
-    "Start and handshake in a temporary sandbox without sending chat messages",
   "hints.startShorteningAfterThisManyMessagesCommonly80LeaveEmptyForTheDefault":
     "Start shortening after this many messages. Commonly 80; leave empty for the default",
   "hints.stopWhenTheseWordsAppearOnePerLineUsuallyLeaveEmpty":
     "Stop when these words appear. One per line; usually leave empty",
-  "hints.theCodingSandboxIsNotReadyCheckThatOpensandboxIsAvailable":
-    "The coding sandbox is not ready. Check that OpenSandbox is available",
   "hints.theDesktopAcpInterfaceIsNotReadyFullyQuitAndRestartTheDesktopApp":
     "The desktop ACP interface is not ready. Fully quit and restart the desktop app",
   "hints.theDesktopExecutionInterfaceIsNotReadyQuitAndRestartTheApp":
@@ -1872,8 +1533,6 @@ export const EN = {
     "Whether to show the context usage widget in the chat input",
   "hints.writeMcpToolsPauseForConfirmationWhenThisIsOn":
     "Write plugin tools pause for confirmation when this is on",
-  "hints.yourAgentSelectionIsSavedAndUsedForSubsequentMessagesInCodingMode":
-    "Your agent selection is saved and used for subsequent messages in Coding mode",
   "hints.yourQuickPhrasesClickOneToInsertItIntoChat":
     "Your quick phrases; click one to insert it into chat",
   "common.acp": "ACP",
@@ -2052,6 +1711,9 @@ export const EN = {
   "billing.window.total": "Total",
   "billing.ledgerStatus.billed": "Billed",
   "billing.ledgerStatus.providerCost": "Provider cost only",
+  "billing.usageSource.message": "Conversation message",
+  "billing.usageSource.promptPolish": "Prompt polish",
+  "billing.usageSource.visionOcr": "Vision OCR",
   "billing.ledgerStatus.unpriced": "Unpriced",
   "billing.transactionType.recharge": "Recharge",
   "billing.transactionType.consume": "Consume",

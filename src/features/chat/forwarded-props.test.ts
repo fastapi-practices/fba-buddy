@@ -179,36 +179,23 @@ describe("buildForwardedProps", () => {
     expect(payload.mcp_approve_writes).toBeUndefined()
     expect(payload.deferred_approvals).toBeUndefined()
     expect(payload.agent_mode).toBe("work")
-    expect(payload.permission_mode).toBeUndefined()
-    expect(payload.acp_runner).toBeUndefined()
-    expect(payload.acp_runner_name).toBeUndefined()
   })
 
-  it("forwards coding mode with permission and acp_runner", () => {
-    const payload = buildForwardedProps({
-      provider_id: 1,
-      model_id: "m",
-      agent_mode: "coding",
-      permission_mode: "full",
-      acp_runner: true,
-      acp_runner_name: "opencode",
-    })
-    expect(payload.agent_mode).toBe("coding")
-    expect(payload.permission_mode).toBe("full")
-    expect(payload.acp_runner).toBe(true)
-    expect(payload.acp_runner_name).toBe("opencode")
-  })
-
-  it("sends acp_runner false without a runner name", () => {
-    const payload = buildForwardedProps({
-      provider_id: 1,
-      model_id: "m",
-      agent_mode: "coding",
-      acp_runner: false,
-      acp_runner_name: "pi",
-    })
-    expect(payload.acp_runner).toBe(false)
-    expect(payload.acp_runner_name).toBeUndefined()
+  it("forwards the selected conversation mode", () => {
+    expect(
+      buildForwardedProps({
+        provider_id: 1,
+        model_id: "m",
+        agent_mode: "chat",
+      }).agent_mode
+    ).toBe("chat")
+    expect(
+      buildForwardedProps({
+        provider_id: 1,
+        model_id: "m",
+        agent_mode: "work",
+      }).agent_mode
+    ).toBe("work")
   })
 
   it("forwards advisor and write approval", () => {

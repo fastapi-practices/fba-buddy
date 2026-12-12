@@ -47,6 +47,7 @@ import { getLocale } from "@/lib/runtime"
 import type {
   BillingBudgetWindow,
   BillingCurrency,
+  BillingLedgerItem,
   BillingLedgerStatus,
   BillingTransactionType,
 } from "@/lib/types"
@@ -54,6 +55,11 @@ import type {
 const RANGE_DAYS = 30
 const DAY_MS = 24 * 60 * 60 * 1000
 const RECENT_LIMIT = 10
+const USAGE_SOURCE_KEYS: Record<BillingLedgerItem["usage_source"], TranslationKey> = {
+  message: "billing.usageSource.message",
+  prompt_polish: "billing.usageSource.promptPolish",
+  vision_ocr: "billing.usageSource.visionOcr",
+}
 
 function rangeStart(days: number) {
   return new Date(Date.now() - days * DAY_MS).toISOString()
@@ -274,6 +280,7 @@ export function BillingSettings({ currency }: { currency: BillingCurrency }) {
                   <FieldDescription>
                     {[
                       time(item.usage_time),
+                      t(USAGE_SOURCE_KEYS[item.usage_source]),
                       `${formatBillingTokens(item.input_tokens)} → ${formatBillingTokens(item.output_tokens)}`,
                       ledgerStatusLabel(t, item.status),
                     ]

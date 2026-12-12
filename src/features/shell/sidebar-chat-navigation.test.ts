@@ -125,17 +125,6 @@ it("collapsing the sidebar keeps the main conversation and the side chat availab
   expect(useSelectionStore.getState().sidebarConversationId).toBe("right-chat")
 })
 
-it("a Diff tab never receives conversation search navigation intended for a hidden side chat", () => {
-  useComposerStore.getState().setAgentMode("coding")
-  openSidebarChat()
-  selectChatPane("right")
-  useRightSidebarStore
-    .getState()
-    .addPanel(useSelectionStore.getState().chatPaneKey, "diff")
-  openConversationInChatTarget("main-result", target)
-  expect(openConversation).toHaveBeenCalledWith("main-result", target)
-})
-
 it("does not retain a right-pane query when transient selection is reset for another data source", () => {
   openSidebarChat()
   selectChatPane("right")

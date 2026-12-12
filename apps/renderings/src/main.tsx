@@ -38,7 +38,6 @@ await initializeAccountSource()
 useComposerStore.setState({
   provider_id: 1,
   model_id: "gpt-5",
-  enabledAcpRunners: ["claude_code", "codex"],
 })
 // 上下文用量默认关闭，预览页打开才看得到输入框上的用量指示
 usePrefsStore.setState({ showContextUsage: true })

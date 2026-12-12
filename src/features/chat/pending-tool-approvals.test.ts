@@ -48,7 +48,7 @@ describe("composer pending tool approvals", () => {
       approval: { id: "a", approved: false },
     })
     const terminal = (
-      ["complete", "error", "stopped", "declined"] as const
+      ["complete", "error", "stopped", "declined", "skipped"] as const
     ).map((status) =>
       tool(status, { providerMetadata: { buddy: { status } } })
     )

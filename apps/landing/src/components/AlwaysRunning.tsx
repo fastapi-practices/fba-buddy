@@ -9,7 +9,7 @@ export function AlwaysRunning() {
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
             主工作区保留当前判断，侧栏对话同步推进调研、评审与验证；每项任务在独立
-            Worktree 与分支中运行，探索不打断主线，成熟方案再从容合入——探索因此可以并行，
+            独立会话中运行，探索不打断主线，成熟结果再从容汇入——探索因此可以并行，
             交付依然有序
           </p>
         </div>

@@ -11,10 +11,7 @@ const saved = vi.hoisted(() => {
 })
 
 import { sourceStorageKey, useAccountSourceStore } from "@/lib/account-source"
-import {
-  rightSidebarForMode,
-  useRightSidebarStore,
-} from "./right-sidebar-store"
+import { useRightSidebarStore } from "./right-sidebar-store"
 
 beforeEach(() => {
   saved.clear()
@@ -26,58 +23,31 @@ afterAll(() => vi.unstubAllGlobals())
 it("reopening an existing panel selects it without duplicating its tab", () => {
   const store = useRightSidebarStore.getState()
   store.addPanel("chat-a", "chat")
-  store.addPanel("chat-a", "diff", "right")
   store.addPanel("chat-a", "chat")
   expect(useRightSidebarStore.getState().layouts["chat-a"]).toMatchObject({
-    panels: ["chat", "diff"],
+    panels: ["chat"],
     activePanel: "chat",
-    diffPane: "right",
-  })
-})
-
-it("Work and Chat expose side chat while preserving Coding's Diff selection", () => {
-  const store = useRightSidebarStore.getState()
-  store.addPanel("chat-a", "chat")
-  store.addPanel("chat-a", "diff", "right")
-  const layout = useRightSidebarStore.getState().layouts["chat-a"]
-  for (const mode of ["chat", "work"] as const)
-    expect(rightSidebarForMode(layout, mode)).toMatchObject({
-      panels: ["chat"],
-      activePanel: "chat",
-    })
-  expect(rightSidebarForMode(layout, "coding")).toMatchObject({
-    panels: ["chat", "diff"],
-    activePanel: "diff",
-    diffPane: "right",
   })
 })
 
 it("collapsing preserves tabs and selection but exits maximized mode", () => {
   const store = useRightSidebarStore.getState()
   store.addPanel("chat-a", "chat")
-  store.addPanel("chat-a", "diff")
   store.setMaximized("chat-a", true)
   store.setOpen("chat-a", false)
   store.setOpen("chat-a", true)
   expect(useRightSidebarStore.getState().layouts["chat-a"]).toMatchObject({
     open: true,
     maximized: false,
-    panels: ["chat", "diff"],
-    activePanel: "diff",
+    panels: ["chat"],
+    activePanel: "chat",
   })
 })
 
-it("closing the side chat returns its Diff target to the main chat", () => {
+it("closing the side chat leaves an empty sidebar", () => {
   const store = useRightSidebarStore.getState()
   store.addPanel("chat-a", "chat")
-  store.addPanel("chat-a", "diff", "right")
   store.closePanel("chat-a", "chat")
-  expect(useRightSidebarStore.getState().layouts["chat-a"]).toMatchObject({
-    panels: ["diff"],
-    activePanel: "diff",
-    diffPane: "left",
-  })
-  store.closePanel("chat-a", "diff")
   expect(useRightSidebarStore.getState().layouts["chat-a"]).toMatchObject({
     open: true,
     panels: [],
@@ -85,26 +55,10 @@ it("closing the side chat returns its Diff target to the main chat", () => {
   })
 })
 
-it("reordering tabs preserves the active panel and other conversations", () => {
-  const store = useRightSidebarStore.getState()
-  store.addPanel("chat-a", "chat")
-  store.addPanel("chat-a", "diff")
-  store.addPanel("chat-b", "chat")
-  store.movePanel("chat-a", "diff", "chat")
-  expect(useRightSidebarStore.getState().layouts["chat-a"]).toMatchObject({
-    panels: ["diff", "chat"],
-    activePanel: "diff",
-  })
-  expect(useRightSidebarStore.getState().layouts["chat-b"]).toMatchObject({
-    panels: ["chat"],
-    activePanel: "chat",
-  })
-})
-
 it("restores each conversation's panels from account storage without restoring maximization", async () => {
   const store = useRightSidebarStore.getState()
   store.addPanel("chat-a", "chat")
-  store.addPanel("chat-b", "diff")
+  store.addPanel("chat-b", "chat")
   store.setMaximized("chat-b", true)
   const key = sourceStorageKey("fba-buddy.right-sidebar")
   const persisted = saved.get(key)!
@@ -115,7 +69,7 @@ it("restores each conversation's panels from account storage without restoring m
     "chat"
   )
   expect(useRightSidebarStore.getState().layouts["chat-b"]).toMatchObject({
-    activePanel: "diff",
+    activePanel: "chat",
     maximized: false,
   })
   useAccountSourceStore.setState({ account: "another-account" })

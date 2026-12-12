@@ -6,16 +6,12 @@ import { artifactCardsFromMessages } from "@/features/chat/artifact-cards"
 
 import { ComposerAttachments, UserMessageAttachments } from "./attachment"
 import { ConversationMapAui } from "./conversation-map-runtime"
-import { AssistantFileChanges, ComposerFileChanges } from "./file-changes"
-import { WorkspaceActionsContext } from "@/features/chat/workspace-actions"
-import type { WorkspaceBackend } from "@/shared/workspace"
+import { ConversationIdContext } from "@/features/chat/conversation-context"
 import {
   MessageVersionsButton,
   MessageBranchButton,
   MessageActionsProvider,
-  MessageRollbackButton,
   type BranchMessage,
-  type RollbackMessage,
 } from "./message-branch"
 import type { TranscriptQuoteAnchor } from "@/features/chat/transcript-state"
 import { ComposerSlash } from "@/features/chat/composer-slash"
@@ -143,7 +139,6 @@ import {
 } from "react"
 
 export type ThreadComponents = {
-  onRollbackMessage?: RollbackMessage
   onBranchMessage?: BranchMessage
   onNavigateQuote?: (anchor: TranscriptQuoteAnchor) => void | Promise<void>
   AssistantMessage?: ComponentType | undefined
@@ -151,7 +146,6 @@ export type ThreadComponents = {
   ComposerLayout?: ComponentType<ComposerLayoutProps> | undefined
   showComposer?: boolean | undefined
   conversationId?: string | null | undefined
-  workspaceBackend?: WorkspaceBackend | null | undefined
   composerPlaceholder?: string | undefined
   onComposerKeyDown?:
     ((event: KeyboardEvent<HTMLTextAreaElement>) => void) | undefined
@@ -184,20 +178,13 @@ export const Thread: FC<ThreadProps> = ({
   components = EMPTY_COMPONENTS,
   autoFocus = true,
 }) => {
-  const workspaceActions = useMemo(
-    () => ({
-      conversationId: components.conversationId ?? null,
-      backend: components.workspaceBackend ?? null,
-    }),
-    [components.conversationId, components.workspaceBackend]
-  )
+  const conversationId = components.conversationId ?? null
   return (
     <ThreadComponentsContext.Provider value={components}>
-      <WorkspaceActionsContext value={workspaceActions}>
+      <ConversationIdContext value={conversationId}>
         <MessageActionsProvider
           key={components.conversationId ?? "new"}
           branch={components.onBranchMessage}
-          rollback={components.onRollbackMessage}
         >
           <TranscriptScopeProvider
             conversationId={components.conversationId}
@@ -208,7 +195,7 @@ export const Thread: FC<ThreadProps> = ({
             </ToolApprovalResponderContext>
           </TranscriptScopeProvider>
         </MessageActionsProvider>
-      </WorkspaceActionsContext>
+      </ConversationIdContext>
     </ThreadComponentsContext.Provider>
   )
 }
@@ -499,7 +486,6 @@ const Composer: FC<{ autoFocus: boolean }> = ({ autoFocus }) => {
     >
       {pendingApproval ? null : <PendingInputRequests />}
       <QuotaRecovery />
-      <ComposerFileChanges />
       <ComposerQuotePreview />
       <ComposerQueueList />
       <ComposerLayout
@@ -698,7 +684,6 @@ const AssistantMessage: FC = () => {
           {mode !== "approval" && mode !== "approval-denied" ? (
             <>
               {replying ? null : <MessageSources raw={sources} />}
-              <AssistantFileChanges />
               {turnMessages ? (
                 <>
                   {!isTurnRunning ? (
@@ -1214,7 +1199,6 @@ const UserActionBar: FC = () => {
       )}
       <MessageDeleteButton />
       <MessageBranchButton />
-      <MessageRollbackButton />
     </div>
   )
 }

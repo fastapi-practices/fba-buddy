@@ -9,7 +9,6 @@ import type { DefaultModel, ProviderOption } from "@/lib/types"
 import type { ReactNode } from "react"
 import { ChatComposerTools } from "./chat-composer-tools"
 import { ComposerBillingNotice } from "./composer-billing-notice"
-import { ComposerAcpSelector } from "./composer-acp-selector"
 
 export function ChatComposer({
   input,
@@ -18,16 +17,12 @@ export function ChatComposer({
   defaultModel,
   conversationId,
   project,
-  codingContext,
-  workLocation,
   usage,
 }: ComposerLayoutProps & {
   providers: ProviderOption[]
   defaultModel?: DefaultModel | null
   conversationId: string | null
   project: ReactNode
-  codingContext: ReactNode
-  workLocation: ReactNode
   usage: ReactNode
 }) {
   const runtime = useChatRuntime()
@@ -36,9 +31,6 @@ export function ChatComposer({
     (state) => state.thread.messages.length > 0
   )
   const started = Boolean(conversationId) || hasMessages
-  const coding = mode === "coding"
-  const codingInMenu = coding && started
-  const contextInMenu = mode !== "chat" && started
   const toolsInMenu = mode === "chat" || started
   const text = useChatRuntimeState((state) => state.composer.text)
   const attachmentCount = useChatRuntimeState(
@@ -85,13 +77,12 @@ export function ChatComposer({
       conversationId={conversationId}
       toolsInMenu={toolsInMenu}
     >
-      {({ attach, assistant, permission, model, options }) => (
+      {({ attach, assistant, model, options }) => (
         <div
           data-mode={mode}
           data-expanded={expanded}
           className="composer-shell relative flex w-full flex-col"
         >
-          {!started ? codingContext : null}
           <ComposerBillingNotice />
           <div
             data-slot="composer-shell"
@@ -117,18 +108,8 @@ export function ChatComposer({
               {input}
             </div>
             <div className="chat-composer-leading flex min-w-0 items-center gap-1">
-              {attach(
-                toolsInMenu ? (
-                  <>
-                    {contextInMenu ? codingContext : null}
-                    {options}
-                  </>
-                ) : undefined
-              )}
-              {!codingInMenu ? assistant : null}
-              {permission}
-              {coding && !started ? options : null}
-              {codingInMenu ? <ComposerAcpSelector /> : null}
+              {attach(toolsInMenu ? options : undefined)}
+              {assistant}
             </div>
             <div className="chat-composer-trailing flex min-w-0 items-center justify-end gap-1">
               {model}
@@ -143,7 +124,6 @@ export function ChatComposer({
             >
               {project}
               {options}
-              <div className="ml-auto shrink-0">{workLocation}</div>
             </div>
           ) : null}
         </div>

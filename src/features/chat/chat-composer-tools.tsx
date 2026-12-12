@@ -49,7 +49,6 @@ import { listMcps, listQuickPhrases, listWebSearchOptions } from "@/api"
 import { ApiError, apiErrorMessage, isAbortError } from "@/api/http"
 import { getMcpOauth } from "@/api/mcp-oauth"
 import { queryKeys } from "@/api/query-keys"
-import { ComposerCodingPermissionMenu } from "@/features/chat/composer-agent-mode"
 import { ComposerAttachMenu } from "@/features/chat/composer-attach-menu"
 import { ComposerAssistantChip } from "@/features/chat/composer-assistant-chip"
 import { ConversationSettingsButton } from "@/features/chat/conversation-settings"
@@ -101,7 +100,7 @@ function ComposerRailMenuTrigger({
   children: ReactNode
   submenu?: boolean
 }) {
-  const labelled = useAgentMode() !== "coding"
+  const labelled = true
   if (submenu)
     return (
       <DropdownMenuSubTrigger>
@@ -212,7 +211,6 @@ function SelectedMcpConnectionGate({ mcp }: { mcp: McpItem }) {
 export type ChatComposerToolsParts = {
   attach: (children?: ReactNode) => ReactNode
   assistant: ReactNode
-  permission: ReactNode
   model: ReactNode
   options: ReactNode
 }
@@ -732,7 +730,6 @@ export function ChatComposerTools({
           <ComposerAttachMenu>{children}</ComposerAttachMenu>
         ),
         assistant: <ComposerAssistantChip />,
-        permission: <ComposerCodingPermissionMenu />,
         model,
         options,
       })}

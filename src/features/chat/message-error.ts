@@ -1,5 +1,4 @@
 import { translateCurrent } from "@/lib/i18n"
-import { codingRuntimeInstallHint } from "@/lib/execution-runtime"
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value)
 }
@@ -8,11 +7,9 @@ function errorTextFromMessage(message: {
   error?: string
   content?: string
 }): string {
-  const text =
-    message.error ||
-    message.content ||
-    translateCurrent("common.generationFailed")
-  return codingRuntimeInstallHint(text) ?? text
+  return (
+    message.error || message.content || translateCurrent("common.generationFailed")
+  )
 }
 
 export function visibleAssistantContent(message: {
@@ -45,14 +42,14 @@ export function threadErrorPayload(message: {
 
 export function errorMessageFromStatus(error: unknown): string {
   if (typeof error === "string" && error.trim()) {
-    return codingRuntimeInstallHint(error) ?? error
+    return error
   }
   if (
     isRecord(error) &&
     typeof error.message === "string" &&
     error.message.trim()
   ) {
-    return codingRuntimeInstallHint(error.message) ?? error.message
+    return error.message
   }
   return translateCurrent("common.generationFailed")
 }

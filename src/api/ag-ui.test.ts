@@ -24,7 +24,7 @@ describe("AG-UI protocol contracts", () => {
     ).toThrow()
   })
 
-  it("requires a complete RunAgentInput identity and container fields", () => {
+  it("requires a run identity and defaults absent tool and context lists", () => {
     expect(() =>
       parseRunAgentInput({
         runId: "run",
@@ -40,11 +40,7 @@ describe("AG-UI protocol contracts", () => {
         threadId: "thread",
         runId: "run",
         messages: [],
-        tools: [],
-        context: [],
-        state: {},
-        forwardedProps: {},
       })
-    ).toMatchObject({ threadId: "thread", runId: "run" })
+    ).toMatchObject({ tools: [], context: [] })
   })
 })

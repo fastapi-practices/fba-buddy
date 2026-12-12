@@ -128,7 +128,7 @@ export function snapshotContent(message: SnapshotMessage) {
         typeof part.is_error === "boolean"
           ? { isError: part.isError === true || part.is_error === true }
           : {}),
-        ...(["running", "complete", "error", "stopped", "declined"].includes(
+        ...(["running", "complete", "error", "stopped", "declined", "skipped"].includes(
           status
         )
           ? { status: status as ChatToolCall["status"] }

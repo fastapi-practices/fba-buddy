@@ -1,6 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest"
-import { codingRuntimeFromMessage } from "@/lib/execution-runtime"
-import { setRuntime } from "@/lib/runtime"
+import { describe, expect, it } from "vitest"
 
 import {
   errorMessageFromStatus,
@@ -9,45 +7,6 @@ import {
   threadErrorPayload,
   visibleAssistantContent,
 } from "@/features/chat/message-error"
-
-afterEach(() => setRuntime({ locale: "zh-CN" }))
-
-it("shows a manual runtime installation hint for IPC and local execution errors", () => {
-  const message =
-    "Error invoking remote method 'desktop:execution-prepare': Error: Install the managed node runtime before local execution"
-  const hint = "请在设置 → 运行环境 → 运行组件中安装 Node.js"
-  expect(errorMessageFromStatus({ message })).toBe(hint)
-  expect(threadErrorPayload({ error: message })).toBe(hint)
-  expect(
-    visibleAssistantContent({
-      status: "error",
-      content: message,
-      error: message,
-    })
-  ).toBe("")
-  expect(
-    errorMessageFromStatus(
-      "Install the managed python runtime before local execution"
-    )
-  ).toContain("运行组件中安装 Python")
-  setRuntime({ locale: "en-US" })
-  expect(errorMessageFromStatus(message)).toContain(
-    "Install Node.js in Settings → Runtime environment → Runtime components"
-  )
-})
-
-it("recognizes the runtime from a translated installation hint", () => {
-  expect(
-    codingRuntimeFromMessage(
-      "请在设置 → 运行环境 → 运行组件中安装 Node.js"
-    )
-  ).toBe("node")
-  expect(
-    codingRuntimeFromMessage(
-      "Install Python in Settings → Runtime environment → Runtime components"
-    )
-  ).toBe("python")
-})
 
 describe("visibleAssistantContent", () => {
   it("keeps partial stream text next to a separate error", () => {

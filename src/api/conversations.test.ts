@@ -97,23 +97,7 @@ describe("listConversations", () => {
     expect(request).toHaveBeenCalledExactlyOnceWith("/conversations", {})
   })
 
-  it.each(["chat", "work", "coding"] as const)(
-    "requests the %s list view without applying an exact mode filter",
-    async (view) => {
-      const request = vi
-        .spyOn(http, "apiRequest")
-        .mockResolvedValue({ items: [] })
-
-      await listConversations({ view })
-
-      expect(request).toHaveBeenCalledExactlyOnceWith(
-        `/conversations?view=${view}`,
-        {}
-      )
-    }
-  )
-
-  it("combines list view and exact mode with project, assistant, archive and pagination filters", async () => {
+  it("combines exact mode with project, assistant, archive and pagination filters", async () => {
     const request = vi
       .spyOn(http, "apiRequest")
       .mockResolvedValue({ items: [] })
@@ -126,7 +110,6 @@ describe("listConversations", () => {
         q: "launch plan",
         archived: true,
         surface: "chat",
-        view: "coding",
         agent_mode: "work",
         cursor: "next+page/2",
         size: 30,
@@ -135,7 +118,7 @@ describe("listConversations", () => {
     )
 
     expect(request).toHaveBeenCalledExactlyOnceWith(
-      "/conversations?project_id=7&assistant_id=3&q=launch+plan&archived=true&surface=chat&view=coding&agent_mode=work&cursor=next%2Bpage%2F2&size=30",
+      "/conversations?project_id=7&assistant_id=3&q=launch+plan&archived=true&surface=chat&agent_mode=work&cursor=next%2Bpage%2F2&size=30",
       { signal }
     )
   })
@@ -145,7 +128,7 @@ describe("listConversations", () => {
       id: 1,
       conversationId: "existing-chat",
       title: "Existing conversation",
-      agentMode: "coding",
+      agentMode: "work",
       projectId: 2,
       assistantId: 3,
       origin: "web",
@@ -172,7 +155,7 @@ describe("listConversations", () => {
           id: 1,
           conversation_id: "existing-chat",
           title: "Existing conversation",
-          agent_mode: "coding",
+          agent_mode: "work",
           project_id: 2,
           assistant_id: 3,
           origin: "web",
@@ -191,7 +174,7 @@ describe("listConversations", () => {
       has_more: true,
       next_cursor: "next-page",
     })
-    expect(conversationAgentMode("existing-chat")).toBe("coding")
+    expect(conversationAgentMode("existing-chat")).toBe("work")
   })
 })
 

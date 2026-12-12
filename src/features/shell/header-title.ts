@@ -5,10 +5,7 @@ import { getWorkspaceNavItem } from "@/features/workspace/workspace-nav"
 export function isStandalonePage(
   location: Pick<AppLocation, "route" | "workspaceKind">
 ): boolean {
-  return (
-    location.route === "channels" ||
-    (location.route === "workspace" && location.workspaceKind === "acp")
-  )
+  return location.route === "channels"
 }
 
 export function workspaceHeaderTitle(

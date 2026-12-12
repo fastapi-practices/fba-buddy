@@ -14,8 +14,6 @@ describe("settings-nav", () => {
     expect(normalizeSettingsSection("phrases")).toBe("general")
     expect(normalizeSettingsSection("providers")).toBe("general")
     expect(normalizeSettingsSection("archived")).toBe("archived")
-    expect(normalizeSettingsSection("environment")).toBe("environment")
-    expect(normalizeSettingsSection("worktrees")).toBe("worktrees")
     expect(normalizeSettingsSection("storage")).toBe("general")
   })
 
@@ -25,10 +23,6 @@ describe("settings-nav", () => {
     expect(getSettingsNavItem("assistant").label).toBe("common.aiSettings")
     expect(getSettingsNavItem("models").label).toBe("models.providerManagement")
     expect(getSettingsNavItem("general").id).toBe("general")
-    expect(getSettingsNavItem("environment").label).toBe(
-      "common.runtimeEnvironment"
-    )
-    expect(getSettingsNavItem("worktrees").label).toBe("common.worktrees")
   })
 
   it("filters sidebar entries by label or description", () => {
@@ -52,14 +46,10 @@ describe("settings-nav", () => {
       "general",
     ])
     for (const query of ["编码执行", "工具运行时", "tool runtimes"]) {
-      expect(filterSettingsNavItems(query).map((item) => item.id)).toEqual([
-        "environment",
-      ])
+      expect(filterSettingsNavItems(query)).toEqual([])
     }
     for (const query of ["Worktree", "独立 Git 工作区"]) {
-      expect(filterSettingsNavItems(query).map((item) => item.id)).toEqual([
-        "worktrees",
-      ])
+      expect(filterSettingsNavItems(query)).toEqual([])
     }
     expect(filterSettingsNavItems("快捷键").map((item) => item.id)).toEqual([
       "shortcuts",
@@ -80,8 +70,6 @@ describe("settings-nav", () => {
       "models",
       "assistant",
       "billing",
-      "environment",
-      "worktrees",
       "memories",
       "archived",
     ])

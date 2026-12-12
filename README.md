@@ -1,6 +1,6 @@
 # FbaBuddy
 
-基于 Electron、React 和 TypeScript 的桌面 AI 工作台，支持 Chat、Work、Coding 三种会话模式。渲染层使用 Vite，包管理器为 pnpm。
+基于 Electron、React 和 TypeScript 的桌面 AI 工作台，支持 Chat 与 Work 两种会话模式。渲染层使用 Vite，包管理器为 pnpm。
 
 ## 部署前置条件
 
@@ -19,7 +19,7 @@ VITE_GLOB_API_URL=http://127.0.0.1:8000
 
 在 FBA 插件管理中安装并启用以下插件：
 
-- `ai_buddy`：提供对话、工作、编码、生图、知识库、技能、MCP 与 IM 通道等核心能力
+- `ai_buddy`：提供对话、工作、生图、知识库、技能、MCP 与 IM 通道等核心能力
 - `config`、`s3`：`ai_buddy` 声明的依赖插件，必须同时安装并启用
 
 `ai_buddy` 与基础 `ai` 插件互斥，不能同时启用。插件配置项和部署细节见 [AI Buddy 插件说明](https://github.com/fastapi-practices/fastapi-best-architecture/tree/master/backend/plugin/ai_buddy)。

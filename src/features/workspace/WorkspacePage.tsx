@@ -25,7 +25,6 @@ import { deleteMemory, getMemory, listMemories } from "@/api"
 import { queryKeys } from "@/api/query-keys"
 import { useAppLocation } from "@/app/use-app-location"
 import { usePrefsStore } from "@/features/shell/prefs-store"
-import { AcpLibrary } from "@/features/workspace/acp-library"
 import { CronLibrary } from "@/features/workspace/cron-library"
 import { KnowledgeLibrary } from "@/features/workspace/knowledge-library"
 import { McpLibrary } from "@/features/workspace/mcp-library"
@@ -47,9 +46,6 @@ export function WorkspacePage() {
   }
   if (workspaceKind === "skill" || workspaceKind === "artifact") {
     return <WorkspaceLibrary kind={workspaceKind} />
-  }
-  if (workspaceKind === "acp") {
-    return <AcpLibrary />
   }
   if (workspaceKind === "mcp") {
     return <McpLibrary />

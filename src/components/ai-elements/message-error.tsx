@@ -1,9 +1,8 @@
 "use client"
 
 import type { FC } from "react"
-import { DownloadIcon, RefreshCwIcon } from "lucide-react"
+import { RefreshCwIcon } from "lucide-react"
 
-import { openSettings } from "@/app/navigation"
 import { ErrorState } from "@/components/ai-elements/error-state"
 import {
   errorMessageFromStatus,
@@ -17,7 +16,6 @@ import {
 } from "@/features/chat/chat-runtime"
 import { canRegenerateReply } from "@/features/chat/use-chat"
 import { useT } from "@/hooks/use-t"
-import { codingRuntimeFromMessage } from "@/lib/execution-runtime"
 
 export const MessageError: FC = () => {
   const t = useT()
@@ -38,7 +36,6 @@ export const MessageError: FC = () => {
   )
   if (rawError === undefined) return null
   const message = errorMessageFromStatus(rawError)
-  const runtimeToInstall = codingRuntimeFromMessage(message)
   return (
     <div className="message-error-root mt-2 w-full">
       <ErrorState
@@ -47,20 +44,6 @@ export const MessageError: FC = () => {
           hasErrorDetail(rawError)
             ? (formatErrorDetail(rawError) ?? undefined)
             : undefined
-        }
-        action={
-          runtimeToInstall ? (
-            <button
-              type="button"
-              className="flex items-center gap-1.5 rounded-full border border-red-500/20 px-3 py-1 text-xs font-medium text-red-600 transition-colors hover:bg-red-500/10 dark:border-red-400/20 dark:text-red-400"
-              onClick={() => openSettings("environment")}
-            >
-              <DownloadIcon className="size-3" />
-              {t("common.goToInstallRuntime", {
-                name: runtimeToInstall === "node" ? "Node.js" : "Python",
-              })}
-            </button>
-          ) : null
         }
         retry={
           retryable ? (

@@ -8,15 +8,13 @@ const SETTINGS_SECTION_IDS = [
   "models",
   "assistant",
   "billing",
-  "environment",
-  "worktrees",
   "memories",
   "archived",
 ] as const
 
 export type SettingsSectionId = (typeof SETTINGS_SECTION_IDS)[number]
 
-export type SettingsNavGroupId = "application" | "ai" | "coding" | "data"
+export type SettingsNavGroupId = "application" | "ai" | "data"
 
 export type SettingsNavItem = {
   id: SettingsSectionId
@@ -36,7 +34,6 @@ export const SETTINGS_NAV_GROUPS: ReadonlyArray<{
 }> = [
   { id: "application", label: "settings.group.application" },
   { id: "ai", label: "settings.group.ai" },
-  { id: "coding", label: "settings.group.coding" },
   { id: "data", label: "settings.group.data" },
 ]
 
@@ -76,18 +73,6 @@ const SETTINGS_NAV_ITEMS: readonly SettingsNavItem[] = [
     group: "ai",
     label: "common.usageAndBilling",
     description: "common.usageBillingDescription",
-  },
-  {
-    id: "environment",
-    group: "coding",
-    label: "common.runtimeEnvironment",
-    description: "common.runtimeEnvironmentDescription",
-  },
-  {
-    id: "worktrees",
-    group: "coding",
-    label: "common.worktrees",
-    description: "common.worktreeManagerDescription",
   },
   {
     id: "memories",

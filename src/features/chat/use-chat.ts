@@ -5,16 +5,11 @@ import {
   type WorkTimingCache,
 } from "@/features/chat/work-timing-cache"
 import { API_V1 } from "@/lib/config"
-import {
-  currentAccountSource,
-  dataSourceKey,
-  useAccountSourceStore,
-} from "@/lib/account-source"
+import { dataSourceKey, useAccountSourceStore } from "@/lib/account-source"
 import { useSessionStore } from "@/lib/session"
 import { ensureAuthenticatedSession } from "@/features/auth/require-session"
 import { ensureConversationOnline } from "@/features/chat/require-online"
 import { translateCurrent } from "@/lib/i18n"
-import { codingRuntimeFromMessage } from "@/lib/execution-runtime"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import {
@@ -23,7 +18,6 @@ import {
   getConversationMessages,
   promoteAttachment,
   regenerateMessage,
-  resolveCodingApproval,
   stopConversation,
   streamCompletion,
   subscribeConversationEvents,
@@ -74,7 +68,6 @@ import { notifyDesktop } from "@/lib/desktop-notify"
 import { ApiError, isAbortError } from "@/api/http"
 import type { ChatAttachment, ChatMessage } from "@/lib/types"
 import type { TranscriptQuoteAnchor } from "@/features/chat/transcript-state"
-import type { WorkspaceBackend } from "@/shared/workspace"
 
 function echoConversationAssistant(detail: { assistant_id: number | null }) {
   useSelectionStore.getState().setSelectedAssistantId(detail.assistant_id)
@@ -404,18 +397,14 @@ export function conversationDetailIsGenerating(detail: {
 export function useChat({
   conversationId,
   draftKey,
-  draftConversationId,
   projectId,
-  workspaceBackend,
   onConversationId,
   onSettled,
   onRunActiveChange,
 }: {
   conversationId: string | null
   draftKey?: string
-  draftConversationId?: string
   projectId?: number | null
-  workspaceBackend?: WorkspaceBackend | null
   onConversationId: (conversationId: string) => void
   onSettled?: () => void
   onRunActiveChange?: (active: boolean) => void
@@ -816,8 +805,7 @@ export function useChat({
                   : "common.couldNotLoadTheConversation"
               )
         setError(message)
-        if (!codingRuntimeFromMessage(message))
-          setConnectionPhase("dropped")
+        setConnectionPhase("dropped")
         if (loaded) {
           setMessages((current) => {
             const settled = settleStreamingMessages(
@@ -913,7 +901,6 @@ export function useChat({
         ? crypto.randomUUID()
         : (pendingNewIdRef.current ??
           conversationId ??
-          draftConversationId ??
           localIdRef.current ??
           crypto.randomUUID())
       const mode =
@@ -1001,21 +988,6 @@ export function useChat({
       let streamedMessages = streamStartMessages
       let conversationReady = !isNewConversation
       let requestSent = false
-      const markWorktreeActive = () => {
-        if (
-          workspaceBackend !== "local" ||
-          draftConversationId !== nextId ||
-          typeof window === "undefined"
-        )
-          return
-        void window.buddyDesktop
-          ?.workspace({
-            action: "mark-worktree-active",
-            conversationId: nextId,
-            source: currentAccountSource() ?? undefined,
-          })
-          .catch(() => {})
-      }
       try {
         const response = await streamCompletion(payload, controller.signal, {
           onRequest: () => {
@@ -1025,18 +997,10 @@ export function useChat({
         if (!isCurrentSource()) return
         conversationReady = true
         pendingNewIdRef.current = null
-        if (typeof window !== "undefined")
-          await window.buddyDesktop?.workspace({
-            action: "lock-environment",
-            conversationId: nextId,
-            projectId: projectId ?? undefined,
-            source: currentAccountSource() ?? undefined,
-          })
         if (nextId !== conversationId && showingRun()) {
           // 服务端提交对话事务后才返回成功响应，此时再导航并启用详情查询
           skipNextLoadRef.current = true
           setLoadedConversationId(nextId)
-          markWorktreeActive()
           onConversationId(nextId)
         }
         if (!response.body) {
@@ -1129,7 +1093,6 @@ export function useChat({
             recovered = true
             pendingNewIdRef.current = null
             skipNextLoadRef.current = false
-            markWorktreeActive()
             onConversationId(nextId)
           } catch {
             if (!isCurrentSource() || controller.signal.aborted) return
@@ -1143,7 +1106,6 @@ export function useChat({
           setError(message)
           if (
             conversationReady &&
-            !codingRuntimeFromMessage(message) &&
             (!(err instanceof ApiError) || err.code >= 500)
           )
             setConnectionPhase("dropped")
@@ -1187,7 +1149,6 @@ export function useChat({
       composer,
       status,
       conversationId,
-      draftConversationId,
       draftKey,
       mountedSource,
       isCurrentSource,
@@ -1199,7 +1160,6 @@ export function useChat({
       setRunActive,
       setGenerating,
       workCache,
-      workspaceBackend,
     ]
   )
 
@@ -1242,12 +1202,9 @@ export function useChat({
       ) {
         return
       }
-      if (conversationAgentMode(conversationId) === "coding") return
       const nextContent = content?.trim()
       const targetPk = regenerateTargetPk(messagesRef.current, pk)
       if (targetPk == null) return
-      const target = messagesRef.current.find((item) => item.pk === targetPk)
-      if (target?.turnContext?.agent_mode === "coding") return
       if (
         !canRegenerateMessage(
           messagesRef.current,
@@ -1612,23 +1569,6 @@ export function useChat({
       const pending = pendingApprovalTools(messagesRef.current)
       const chosen = pending.find((tool) => tool.id === toolCallId)
       if (!chosen) return false
-      if (chosen?.approvalRequestId) {
-        const id = localIdRef.current
-        if (!id) return false
-        try {
-          await resolveCodingApproval(id, chosen.approvalRequestId, approved)
-          if (isCurrentSource() && localIdRef.current === id) {
-            setMessages((current) =>
-              markToolsResolved(current, { [toolCallId]: approved })
-            )
-          }
-          return true
-        } catch (cause) {
-          if (isCurrentSource())
-            setError(cause instanceof Error ? cause.message : String(cause))
-          return false
-        }
-      }
       const applied = applyApprovalChoice({
         draft: approvalDraftRef.current,
         pending,

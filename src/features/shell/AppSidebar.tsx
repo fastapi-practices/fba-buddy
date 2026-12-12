@@ -9,13 +9,13 @@ import { MessageCirclePlusIcon, PlusIcon } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 
 import {
+  createProject,
   deleteProject,
   listConversations,
   listProjects,
   toProjectWriteBody,
   updateProject,
 } from "@/api"
-import { createProjectWithDirectory } from "@/api/project-workspace"
 import { queryKeys } from "@/api/query-keys"
 import { openSettings, startDraftChat } from "@/app/navigation"
 import type { ConversationMessageTarget } from "@/app/conversation-message-location"
@@ -33,7 +33,6 @@ import {
 import { TooltipHint } from "@/components/ui/tooltip"
 import { toast } from "@/components/ui/toast"
 import { conversationAssistantId } from "@/lib/conversation-workspace"
-import { setProjectDirectory } from "@/lib/project-workspace"
 import { notifyError } from "@/lib/notify"
 import { dataSourceKey } from "@/lib/account-source"
 import { ImageRecordsSidebar } from "@/features/image/image-records-sidebar"
@@ -55,7 +54,6 @@ import type { ConversationListItem, CursorPage, ProjectItem } from "@/lib/types"
 import { CronRecordsSidebar } from "@/features/workspace/cron-library"
 import { KnowledgeBasesSidebar } from "@/features/workspace/knowledge-bases-sidebar"
 import { ArtifactCategoriesSidebar } from "@/features/workspace/workspace-library"
-import { useComposerStore } from "@/features/chat/composer-store"
 import { isCustomWorkspaceKind } from "@/features/workspace/workspace-nav"
 import { useT } from "@/hooks/use-t"
 
@@ -96,12 +94,8 @@ export function AppSidebar({
       : sidebarChatFocused
         ? sidebarConversationId
         : selectedConversationId
-  const view = useComposerStore((state) => state.agent_mode ?? "work")
   const [creatingProject, setCreatingProject] = useState(false)
   const [projectName, setProjectName] = useState("")
-  const [projectDirectory, setProjectDirectoryState] = useState<string | null>(
-    null
-  )
   const [collapsedProjectIds, setCollapsedProjectIds] = useState<number[]>([])
   const [pinnedOpen, setPinnedOpen] = useState(true)
   const [projectsOpen, setProjectsOpen] = useState(true)
@@ -115,8 +109,8 @@ export function AppSidebar({
     refetchInterval: (query) => (query.state.error ? 30_000 : false),
   })
   const conversationsQuery = useQuery({
-    queryKey: queryKeys.conversationList(view),
-    queryFn: () => listConversations({ view }),
+    queryKey: queryKeys.conversationList(),
+    queryFn: () => listConversations(),
     placeholderData: keepPreviousData,
     refetchOnWindowFocus: true,
     refetchInterval: (query) => (query.state.error ? 30_000 : false),
@@ -172,24 +166,22 @@ export function AppSidebar({
   }
 
   const createProjectMutation = useMutation({
-    mutationFn: createProjectWithDirectory,
+    mutationFn: createProject,
     onMutate: async () => {
       const source = dataSourceKey()
       await queryClient.cancelQueries({ queryKey: queryKeys.projects() })
       return source
     },
-    onSuccess: async ({ project, directoryError }, _variables, source) => {
+    onSuccess: async (_result, name, source) => {
       if (source !== dataSourceKey()) return
       await refreshProjects()
       if (source !== dataSourceKey()) return
-      if (project) setSelectedProjectId(project.id)
-      if (directoryError)
-        notifyError(
-          `${t("common.projectFolderBindingFailed")}：${directoryError instanceof Error ? directoryError.message : String(directoryError)}`
-        )
-      else toast.add({ title: t("common.projectCreated"), type: "success" })
+      const created = (
+        queryClient.getQueryData<ProjectItem[]>(queryKeys.projects()) ?? []
+      ).find((item) => item.name === name)
+      if (created) setSelectedProjectId(created.id)
+      toast.add({ title: t("common.projectCreated"), type: "success" })
       setProjectName("")
-      setProjectDirectoryState(null)
       setCreatingProject(false)
     },
     onError: (error, _variables, source) => {
@@ -391,19 +383,6 @@ export function AppSidebar({
                       })
                       void refreshProjects()
                       refreshConversations()
-                      void setProjectDirectory(project.id, null).catch(
-                        (error: unknown) => {
-                          if (source !== dataSourceKey()) return
-                          toast.add({
-                            title: t("common.projectFolderUnbindingFailed"),
-                            description:
-                              error instanceof Error
-                                ? error.message
-                                : String(error),
-                            type: "warning",
-                          })
-                        }
-                      )
                     }}
                     projects={projects}
                     onSelect={selectConversation}
@@ -460,28 +439,12 @@ export function AppSidebar({
         open={creatingProject}
         name={projectName}
         pending={createProjectMutation.isPending}
-        directory={projectDirectory}
         onOpenChange={(open) => {
           setCreatingProject(open)
-          if (!open) {
-            setProjectName("")
-            setProjectDirectoryState(null)
-          }
+          if (!open) setProjectName("")
         }}
         onNameChange={setProjectName}
-        onDirectoryChange={(directory) => {
-          setProjectDirectoryState(directory)
-          if (!projectName.trim() && directory) {
-            const folderName = directory
-              .replace(/[\\/]+$/, "")
-              .split(/[\\/]/)
-              .at(-1)
-            if (folderName) setProjectName(folderName)
-          }
-        }}
-        onSubmit={(name) =>
-          createProjectMutation.mutate({ name, directory: projectDirectory })
-        }
+        onSubmit={(name) => createProjectMutation.mutate(name)}
       />
       <SidebarRail />
     </Sidebar>

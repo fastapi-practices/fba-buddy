@@ -30,7 +30,6 @@ describe("workspace-nav", () => {
       "knowledge",
       "skill",
       "mcp",
-      "acp",
       "phrase",
       "cron",
     ])
@@ -51,7 +50,6 @@ describe("workspace-nav", () => {
       "knowledge",
       "skill",
       "mcp",
-      "acp",
       "phrase",
       "cron",
       "artifact",
@@ -62,7 +60,6 @@ describe("workspace-nav", () => {
     expect(isCustomWorkspaceKind("mcp")).toBe(true)
     expect(isCustomWorkspaceKind("phrase")).toBe(true)
     expect(isCustomWorkspaceKind("artifact")).toBe(false)
-    expect(isCustomWorkspaceKind("acp")).toBe(false)
     expect(isCustomWorkspaceKind("cron")).toBe(false)
   })
 

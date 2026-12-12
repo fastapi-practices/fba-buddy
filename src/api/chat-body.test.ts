@@ -79,74 +79,21 @@ describe("toForwardedPropsApi", () => {
     ).toBe("high")
   })
 
-  it("sends coding mode, permission, and acp_runner", () => {
+  it("sends the conversation agent mode", () => {
     expect(
       toForwardedPropsApi({
         provider_id: 1,
         model_id: "m",
-        agent_mode: "coding",
-        permission_mode: "auto",
-        acp_runner: true,
-        acp_runner_name: "opencode",
+        agent_mode: "chat",
       })
-    ).toMatchObject({
-      agentMode: "coding",
-      permissionMode: "auto",
-      acpRunner: true,
-      acpRunnerName: "opencode",
-    })
-    expect(
-      toForwardedPropsApi({
-        provider_id: 1,
-        model_id: "m",
-        agent_mode: "coding",
-        permission_mode: "ask",
-        acp_runner: false,
-      })
-    ).toMatchObject({
-      agentMode: "coding",
-      permissionMode: "ask",
-      acpRunner: false,
-    })
-    expect(
-      toForwardedPropsApi({
-        provider_id: 1,
-        model_id: "m",
-        agent_mode: "coding",
-        acp_runner: false,
-        acp_runner_name: "pi",
-      })
-    ).not.toHaveProperty("acpRunnerName")
+    ).toMatchObject({ agentMode: "chat" })
     expect(
       toForwardedPropsApi({
         provider_id: 1,
         model_id: "m",
         agent_mode: "work",
-        permission_mode: "auto",
-        acp_runner: true,
-        acp_runner_name: "pi",
       })
-    ).toMatchObject({
-      agentMode: "work",
-    })
-    expect(
-      toForwardedPropsApi({
-        provider_id: 1,
-        model_id: "m",
-        agent_mode: "work",
-        permission_mode: "auto",
-        acp_runner: true,
-        acp_runner_name: "pi",
-      })
-    ).not.toHaveProperty("permissionMode")
-    expect(
-      toForwardedPropsApi({
-        provider_id: 1,
-        model_id: "m",
-        agent_mode: "work",
-        acp_runner: true,
-      })
-    ).not.toHaveProperty("acpRunner")
+    ).toMatchObject({ agentMode: "work" })
   })
 
   it("does not send image generation fields on chat completions", () => {
@@ -177,17 +124,6 @@ describe("toForwardedPropsApi", () => {
     expect(payload).not.toHaveProperty("workspace_ref")
   })
 
-  it("sends workspaceId for coding workspace binding", () => {
-    const payload = toForwardedPropsApi({
-      provider_id: 1,
-      model_id: "m",
-      agent_mode: "coding",
-      workspace_id: "task_123",
-    })
-
-    expect(payload.workspaceId).toBe("task_123")
-    expect(payload).not.toHaveProperty("workspace_id")
-  })
 })
 
 describe("toChatRegenerateBody", () => {
@@ -200,6 +136,7 @@ describe("toChatRegenerateBody", () => {
     ).toEqual({
       threadId: "conv-1",
       runId: expect.any(String),
+      protocolVersion: "1.0",
       messages: [],
       tools: [],
       context: [],
@@ -222,6 +159,7 @@ describe("toChatRegenerateBody", () => {
     ).toEqual({
       threadId: "conv-1",
       runId: expect.any(String),
+      protocolVersion: "1.0",
       messages: [
         { id: expect.any(String), role: "user", content: "改过的问题" },
       ],
@@ -248,6 +186,7 @@ describe("toChatCompletionBody", () => {
       },
     })
     expect(body.threadId).toBe("conv-1")
+    expect(body.protocolVersion).toBe("1.0")
     expect(typeof body.runId).toBe("string")
     expect(body.messages).toEqual([{ id: "m1", role: "user", content: "hi" }])
     expect(body.tools).toEqual([])

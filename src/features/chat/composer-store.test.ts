@@ -18,45 +18,36 @@ beforeEach(() => {
 })
 
 describe("composer preferences", () => {
-  it("persists the selected draft mode and keeps the draft across all three modes", async () => {
+  it("persists the selected draft mode and keeps the draft across both modes", async () => {
     const state = useComposerStore.getState()
     state.setDraft("Keep this draft")
     state.setAgentMode("chat")
-    state.setAgentMode("coding")
     expect(useComposerStore.getState()).toMatchObject({
-      agent_mode: "coding",
+      agent_mode: "chat",
       draft: "Keep this draft",
     })
     const persisted = saved.get("fba-buddy.composer")!
     useComposerStore.setState(useComposerStore.getInitialState(), true)
     saved.set("fba-buddy.composer", persisted)
     await useComposerStore.persist.rehydrate()
-    expect(useComposerStore.getState().agent_mode).toBe("coding")
-    useComposerStore.getState().setAgentMode("work")
-    useComposerStore.getState().setAgentMode("chat")
     expect(useComposerStore.getState().agent_mode).toBe("chat")
+    useComposerStore.getState().setAgentMode("work")
+    expect(useComposerStore.getState().agent_mode).toBe("work")
     expect(useComposerStore.getState().draft).toBe("")
   })
-  it("starts with the built-in agent and no enabled external runners", () => {
+
+  it("starts in work mode with no always-allowed tools", () => {
     expect(useComposerStore.getState()).toMatchObject({
       agent_mode: "work",
-      permission_mode: "ask",
-      acp_runner: false,
-      acp_runner_name: null,
-      enabledAcpRunners: [],
       alwaysAllowedTools: [],
     })
   })
 
-  it("restores the selected runner, available agents and model settings", async () => {
+  it("restores the selected model settings and always-allowed tools", async () => {
     const state = useComposerStore.getState()
     state.setModel(3, "chat-model")
     state.setThinkingMode("high")
-    state.setPermissionMode("auto")
-    state.setAcpRunnerEnabled("pi", true)
-    state.setAcpRunnerEnabled("codex", true)
-    state.setAcpRunnerName("pi")
-    state.grantAlwaysAllowedTool("read_file")
+    state.grantAlwaysAllowedTool("write_artifact")
     const persisted = saved.get("fba-buddy.composer")!
     useComposerStore.setState(useComposerStore.getInitialState(), true)
     saved.set("fba-buddy.composer", persisted)
@@ -67,24 +58,7 @@ describe("composer preferences", () => {
       provider_id: 3,
       model_id: "chat-model",
       thinking: "high",
-      permission_mode: "auto",
-      acp_runner: true,
-      acp_runner_name: "pi",
-      enabledAcpRunners: ["pi", "codex"],
-      alwaysAllowedTools: ["read_file"],
-    })
-  })
-
-  it("returns to the built-in agent when the selected runner is disabled", () => {
-    const state = useComposerStore.getState()
-    state.setAcpRunnerEnabled("pi", true)
-    state.setAcpRunnerName("pi")
-    state.setAcpRunnerEnabled("pi", false)
-
-    expect(useComposerStore.getState()).toMatchObject({
-      acp_runner: false,
-      acp_runner_name: null,
-      enabledAcpRunners: [],
+      alwaysAllowedTools: ["write_artifact"],
     })
   })
 

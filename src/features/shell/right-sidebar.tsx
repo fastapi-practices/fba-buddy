@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query"
 import { listConversations } from "@/api"
 import { queryKeys } from "@/api/query-keys"
 import {
-  FileDiffIcon,
   ChevronDownIcon,
   MessageSquareIcon,
   PlusIcon,
@@ -23,14 +22,12 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { TooltipHint } from "@/components/ui/tooltip"
-import { WorkspaceGitPanel } from "@/features/chat/workspace-git-panel"
 import { useT } from "@/hooks/use-t"
 import { cn } from "@/lib/utils"
 import { useSelectionStore } from "./selection-store"
 import { RightSidebarChromeContext } from "./right-sidebar-chrome-context"
 import { RightSidebarToggle } from "./right-sidebar-toggle"
 import { NAVBAR_ICON_CLASS } from "./sidebar-style"
-import { useAgentMode } from "@/features/chat/conversation-mode"
 import {
   useRightSidebar,
   useRightSidebarStore,
@@ -49,18 +46,9 @@ export function RightSidebar({
   active: boolean
 }) {
   const t = useT()
-  const coding = useAgentMode() === "coding"
   const state = useRightSidebar(hostKey)
   const store = useRightSidebarStore()
   const chrome = useContext(RightSidebarChromeContext)
-  const focusedChatPane = useSelectionStore(
-    (selection) => selection.focusedChatPane
-  )
-  const diffAvailability = chrome?.diffAvailability[hostKey]
-  const diffPane = diffAvailability?.[focusedChatPane]
-    ? focusedChatPane
-    : "left"
-  const diffAvailable = !!diffAvailability?.[diffPane]
   const headerTarget = chrome?.target
   const setHeaderBounds = chrome?.setBounds
   const sidebarConversationId = useSelectionStore(
@@ -190,15 +178,7 @@ export function RightSidebar({
       Icon: MessageSquareIcon,
       available: !!chat,
     },
-    {
-      kind: "diff" as const,
-      label: t("common.gitDiffPanel"),
-      Icon: FileDiffIcon,
-      available: diffAvailable,
-    },
-  ].filter((option) =>
-    option.kind === "chat" ? !!chat : coding || diffAvailable
-  )
+  ]
 
   return (
     <aside
@@ -262,8 +242,7 @@ export function RightSidebar({
       <Tabs
         value={state.activePanel}
         onValueChange={(value) => {
-          if (value === "diff") store.addPanel(hostKey, "diff", diffPane)
-          else if (value === "chat") store.selectPanel(hostKey, value)
+          if (value === "chat") store.selectPanel(hostKey, value)
         }}
         className="h-full min-h-0 gap-0"
       >
@@ -304,22 +283,6 @@ export function RightSidebar({
                         state.activePanel === panel ? "true" : undefined
                       }
                       className="electron-no-drag right-sidebar-tab group flex h-8 w-[18em] min-w-[min(12em,100%)] shrink grow-0 basis-[18em] items-center rounded-md text-sm"
-                      draggable
-                      onDragStart={(event) =>
-                        event.dataTransfer.setData(
-                          "application/x-fba-sidebar-panel",
-                          panel
-                        )
-                      }
-                      onDragOver={(event) => event.preventDefault()}
-                      onDrop={(event) => {
-                        event.preventDefault()
-                        const moved = event.dataTransfer.getData(
-                          "application/x-fba-sidebar-panel"
-                        )
-                        if (moved === "chat" || moved === "diff")
-                          store.movePanel(hostKey, moved, panel)
-                      }}
                       onAuxClick={(event) => {
                         if (event.button === 1) {
                           event.preventDefault()
@@ -411,9 +374,7 @@ export function RightSidebar({
                         <DropdownMenuItem
                           key={kind}
                           disabled={!available}
-                          onClick={() =>
-                            store.addPanel(hostKey, kind, diffPane)
-                          }
+                          onClick={() => store.addPanel(hostKey, kind)}
                         >
                           <Icon />
                           {label}
@@ -465,7 +426,7 @@ export function RightSidebar({
                 size="lg"
                 className="w-full justify-start"
                 disabled={!available}
-                onClick={() => store.addPanel(hostKey, kind, diffPane)}
+                onClick={() => store.addPanel(hostKey, kind)}
               >
                 <Icon data-icon="inline-start" />
                 {label}
@@ -475,24 +436,11 @@ export function RightSidebar({
         )}
         {chat && state.panels.includes("chat") && (
           <TabsContent
-            value={
-              state.activePanel === "diff" && state.diffPane === "right"
-                ? "diff"
-                : "chat"
-            }
+            value="chat"
             keepMounted
             className="flex min-h-0 flex-1 flex-col overflow-hidden data-hidden:hidden"
           >
             {chat}
-          </TabsContent>
-        )}
-        {state.panels.includes("diff") && state.diffPane === "left" && (
-          <TabsContent
-            value="diff"
-            keepMounted
-            className="flex min-h-0 flex-1 flex-col overflow-hidden data-hidden:hidden"
-          >
-            <WorkspaceGitPanel />
           </TabsContent>
         )}
       </Tabs>

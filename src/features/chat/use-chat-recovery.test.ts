@@ -131,12 +131,10 @@ const onConversationId = vi.fn()
 
 function ChatProbe(
   conversationId: string | null = "conv-recovery",
-  projectId?: number,
-  draftConversationId?: string
+  projectId?: number
 ) {
   return useChat({
     conversationId,
-    draftConversationId,
     projectId,
     onConversationId,
     onRunActiveChange,
@@ -146,21 +144,19 @@ function ChatProbe(
 
 function renderChatProbe(
   conversationId: string | null = "conv-recovery",
-  projectId?: number,
-  draftConversationId?: string
+  projectId?: number
 ) {
   hooks.stateIndex = 0
   hooks.refIndex = 0
   hooks.effects = []
-  return ChatProbe(conversationId, projectId, draftConversationId)
+  return ChatProbe(conversationId, projectId)
 }
 
 function mount(
   conversationId: string | null = "conv-recovery",
-  projectId?: number,
-  draftConversationId?: string
+  projectId?: number
 ) {
-  renderChatProbe(conversationId, projectId, draftConversationId)
+  renderChatProbe(conversationId, projectId)
   return hooks.effects.map((effect) => effect())
 }
 
@@ -324,21 +320,19 @@ describe("useChat history stream recovery", () => {
     }
   )
 
-  it.each([undefined, "prebound-worktree"])(
-    "waits for server creation before adopting draft %s and blocks duplicate sends",
-    async (draftId) => {
+  it("waits for server creation before adopting a draft and blocks duplicate sends", async () => {
       const pending = deferred<Response>()
       vi.mocked(streamCompletion).mockReturnValueOnce(pending.promise)
       useComposerStore.getState().setModel(1, "test")
-      mount(null, undefined, draftId)
-      const chat = renderChatProbe(null, undefined, draftId)
+      mount(null)
+      const chat = renderChatProbe(null)
       const sending = chat.send("immediate local message")
       expect(listMcps).not.toHaveBeenCalled()
       expect(onConversationId).not.toHaveBeenCalled()
       expect(getConversation).not.toHaveBeenCalled()
-      expect(
-        renderChatProbe(null, undefined, draftId).messages[0]?.content
-      ).toBe("immediate local message")
+      expect(renderChatProbe(null).messages[0]?.content).toBe(
+        "immediate local message"
+      )
       await chat.send("duplicate")
       expect(streamCompletion).toHaveBeenCalledTimes(1)
       const id = vi.mocked(streamCompletion).mock.calls[0]![0].conversation_id!
@@ -349,21 +343,18 @@ describe("useChat history stream recovery", () => {
       )
       await sending
       expect(onConversationId).toHaveBeenCalledExactlyOnceWith(id)
-    }
-  )
+  })
 
-  it.each([undefined, "prebound-worktree"])(
-    "retries an uncreated draft %s with the same ID without querying missing history",
-    async (draftId) => {
+  it("retries an uncreated draft with the same ID without querying missing history", async () => {
       vi.mocked(streamCompletion).mockRejectedValueOnce(
         new Error("Preparation failed")
       )
       useComposerStore.getState().setModel(1, "test")
-      mount(null, undefined, draftId)
-      await renderChatProbe(null, undefined, draftId).send("first attempt")
+      mount(null)
+      await renderChatProbe(null).send("first attempt")
       expect(onConversationId).not.toHaveBeenCalled()
       expect(getConversation).not.toHaveBeenCalled()
-      expect(renderChatProbe(null, undefined, draftId)).toMatchObject({
+      expect(renderChatProbe(null)).toMatchObject({
         status: "idle",
         connectionPhase: "online",
         error: "Preparation failed",
@@ -375,36 +366,11 @@ describe("useChat history stream recovery", () => {
           `data: ${JSON.stringify({ type: "RUN_FINISHED", threadId: firstId, runId: "retry" })}\n\n`
         )
       )
-      await renderChatProbe(null, undefined, draftId).send("retry")
+      await renderChatProbe(null).send("retry")
       expect(
         vi.mocked(streamCompletion).mock.calls[1]![0].conversation_id
       ).toBe(firstId)
       expect(onConversationId).toHaveBeenCalledExactlyOnceWith(firstId)
-    }
-  )
-
-  it("keeps a prebound worktree chat as a blank draft and reuses its ID for the first message", async () => {
-    useComposerStore.getState().setModel(1, "test")
-    vi.mocked(streamCompletion).mockResolvedValueOnce(new Response(""))
-    mount(null, undefined, "worktree-draft")
-    expect(getConversation).not.toHaveBeenCalled()
-    expect(renderChatProbe(null, undefined, "worktree-draft").messages).toEqual(
-      []
-    )
-    await renderChatProbe(null, undefined, "worktree-draft").send(
-      "first worktree message"
-    )
-    expect(streamCompletion).toHaveBeenCalledWith(
-      expect.objectContaining({
-        conversation_id: "worktree-draft",
-        messages: [
-          expect.objectContaining({ content: "first worktree message" }),
-        ],
-      }),
-      expect.any(AbortSignal),
-      expect.objectContaining({ onRequest: expect.any(Function) })
-    )
-    expect(onConversationId).toHaveBeenCalledExactlyOnceWith("worktree-draft")
   })
 
   it.each([0, 503])(
@@ -427,22 +393,23 @@ describe("useChat history stream recovery", () => {
         )
       )
       useComposerStore.getState().setModel(1, "test")
-      mount(null, undefined, "bound-chat")
-      await renderChatProbe(null, undefined, "bound-chat").send("first attempt")
+      mount(null)
+      await renderChatProbe(null).send("first attempt")
+      const id = vi.mocked(streamCompletion).mock.calls[0]![0].conversation_id!
 
-      expect(getConversation).toHaveBeenCalledExactlyOnceWith("bound-chat", {
+      expect(getConversation).toHaveBeenCalledExactlyOnceWith(id, {
         messageLimit: 50,
         refresh: true,
         silent: true,
         signal: expect.any(AbortSignal),
       })
-      expect(onConversationId).toHaveBeenCalledExactlyOnceWith("bound-chat")
-      const cleanups = mount("bound-chat")
+      expect(onConversationId).toHaveBeenCalledExactlyOnceWith(id)
+      const cleanups = mount(id)
       await vi.waitFor(() =>
         expect(subscribeConversationEvents).toHaveBeenCalledTimes(1)
       )
       expect(
-        renderChatProbe("bound-chat").messages.map((message) => message.content)
+        renderChatProbe(id).messages.map((message) => message.content)
       ).toEqual(["continue", "partial reply"])
       expect(streamCompletion).toHaveBeenCalledTimes(1)
       for (const cleanup of cleanups) cleanup?.()
@@ -482,7 +449,7 @@ describe("useChat history stream recovery", () => {
     expect(onConversationId).not.toHaveBeenCalled()
   })
 
-  it("keeps an unknown request as a draft when the silent probe returns 404 and retries its bound ID", async () => {
+  it("keeps an unknown request as a draft when the silent probe returns 404 and retries its draft ID", async () => {
     vi.mocked(streamCompletion).mockImplementationOnce(
       async (_body, _signal, options) => {
         options?.onRequest?.()
@@ -493,20 +460,19 @@ describe("useChat history stream recovery", () => {
       new ApiError(404, "Missing")
     )
     useComposerStore.getState().setModel(1, "test")
-    mount(null, undefined, "bound-chat")
-    await renderChatProbe(null, undefined, "bound-chat").send("first attempt")
+    mount(null)
+    await renderChatProbe(null).send("first attempt")
+    const id = vi.mocked(streamCompletion).mock.calls[0]![0].conversation_id!
     expect(onConversationId).not.toHaveBeenCalled()
-    expect(renderChatProbe(null, undefined, "bound-chat").connectionPhase).toBe(
-      "online"
-    )
+    expect(renderChatProbe(null).connectionPhase).toBe("online")
     vi.mocked(streamCompletion).mockResolvedValueOnce(new Response(""))
-    await renderChatProbe(null, undefined, "bound-chat").send("retry")
+    await renderChatProbe(null).send("retry")
     expect(
       vi
         .mocked(streamCompletion)
         .mock.calls.map(([body]) => body.conversation_id)
-    ).toEqual(["bound-chat", "bound-chat"])
-    expect(onConversationId).toHaveBeenCalledExactlyOnceWith("bound-chat")
+    ).toEqual([id, id])
+    expect(onConversationId).toHaveBeenCalledExactlyOnceWith(id)
   })
 
   it("recovers the existing run on a manual retry conflict after the initial request and probe lose their connection", async () => {
@@ -524,58 +490,29 @@ describe("useChat history stream recovery", () => {
       new ApiError(0, "Still offline")
     )
     useComposerStore.getState().setModel(1, "test")
-    mount(null, undefined, "bound-chat")
-    await renderChatProbe(null, undefined, "bound-chat").send("first attempt")
+    mount(null)
+    await renderChatProbe(null).send("first attempt")
+    const id = completion.mock.calls[0]![0].conversation_id!
     expect(onConversationId).not.toHaveBeenCalled()
-    await renderChatProbe(null, undefined, "bound-chat").send("manual retry")
+    await renderChatProbe(null).send("manual retry")
     expect(completion.mock.calls.map(([body]) => body.conversation_id)).toEqual(
-      ["bound-chat", "bound-chat"]
+      [id, id]
     )
     expect(getConversation).toHaveBeenCalledTimes(2)
-    expect(onConversationId).toHaveBeenCalledExactlyOnceWith("bound-chat")
+    expect(onConversationId).toHaveBeenCalledExactlyOnceWith(id)
   })
 
-  it("does not reuse a draft worktree ID for a separate explicit new conversation", async () => {
+  it("does not reuse a draft ID for a separate explicit new conversation", async () => {
     useComposerStore.getState().setModel(1, "test")
-    vi.mocked(streamCompletion).mockResolvedValueOnce(new Response(""))
-    mount(null, undefined, "worktree-draft")
-    await renderChatProbe(null, undefined, "worktree-draft").send(
-      "separate chat",
-      [],
-      undefined,
-      true
-    )
-    expect(
+    vi.mocked(streamCompletion).mockResolvedValue(new Response(""))
+    mount(null)
+    await renderChatProbe(null).send("first chat")
+    const firstId =
       vi.mocked(streamCompletion).mock.calls[0]![0].conversation_id
-    ).not.toBe("worktree-draft")
-  })
-
-  it("keeps the connection online when local runtime setup needs attention", async () => {
-    vi.mocked(getConversation).mockResolvedValueOnce(
-      conversationDetailFixture({
-        id: 1,
-        title: "Runtime setup conversation",
-        is_generating: false,
-        messages_snapshot: { messages: [] },
-      })
-    )
-    useComposerStore.getState().setModel(1, "test")
-    mount("conv-recovery")
-    await vi.waitFor(() =>
-      expect(renderChatProbe("conv-recovery").status).toBe("idle")
-    )
-    const error = "Install the managed node runtime before local execution"
-    vi.mocked(streamCompletion).mockRejectedValueOnce(new Error(error))
-
-    await renderChatProbe("conv-recovery").send("run locally")
-
-    expect(renderChatProbe("conv-recovery").error).toBe(error)
-    expect(renderChatProbe("conv-recovery").connectionPhase).toBe("online")
-    expect(renderChatProbe("conv-recovery").messages.at(-1)).toMatchObject({
-      role: "assistant",
-      status: "error",
-      error,
-    })
+    await renderChatProbe(null).send("separate chat", [], undefined, true)
+    expect(
+      vi.mocked(streamCompletion).mock.calls[1]![0].conversation_id
+    ).not.toBe(firstId)
   })
 
   it("retries an explicit new conversation from existing history with its pending ID and new assistant binding", async () => {
@@ -649,10 +586,10 @@ describe("useChat history stream recovery", () => {
     }
   )
 
-  it("ignores a prebound draft after its account source changes", async () => {
+  it("ignores a draft after its account source changes", async () => {
     useComposerStore.getState().setModel(1, "test")
-    mount(null, undefined, "worktree-draft")
-    const chat = renderChatProbe(null, undefined, "worktree-draft")
+    mount(null)
+    const chat = renderChatProbe(null)
     beginDataSourceChange()
     useAccountSourceStore.setState({ ready: true })
     await chat.send("stale draft")

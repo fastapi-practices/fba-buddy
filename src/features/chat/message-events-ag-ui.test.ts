@@ -18,6 +18,35 @@ const replay = (events: Record<string, unknown>[]) =>
   )
 
 describe("official AG-UI event projection", () => {
+  it("attaches an unverified coding activity to the assistant message", () => {
+    const messages = replay([
+      { type: "TEXT_MESSAGE_START", messageId: "assistant", role: "assistant" },
+      {
+        type: "ACTIVITY_SNAPSHOT",
+        messageId: "run:verification",
+        activityType: "coding_verification",
+        content: { status: "unverified" },
+      },
+    ])
+    expect(messages).toMatchObject([
+      {
+        id: "assistant",
+        turnContext: {
+          lifecycle_events: [
+            {
+              name: "buddy.activity",
+              value: {
+                id: "run:verification",
+                activityType: "coding_verification",
+                status: "unverified",
+              },
+            },
+          ],
+        },
+      },
+    ])
+  })
+
   it("restores activity ownership and state before applying later deltas and sending the next request", () => {
     const history = snapshotToChatMessages([
       {

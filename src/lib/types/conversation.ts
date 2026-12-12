@@ -18,15 +18,10 @@ export type TurnContext = {
   model_id?: string | null
   generation_type?: string | null
   agent_mode?: string | null
-  execution_backend?: string | null
   thinking?: string | boolean | null
   web_search?: string | null
   mcp_ids?: number[] | null
   workspace_ref?: { kind?: string; id?: number } | null
-  workspace_id?: string | null
-  permission_mode?: string | null
-  acp_runner?: boolean | null
-  acp_runner_name?: string | null
   agent_state?: unknown
   ag_ui_activities?: import("@ag-ui/core").ActivityMessage[]
   agent_state_delta?: unknown[]

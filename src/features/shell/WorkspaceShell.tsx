@@ -25,7 +25,6 @@ import { AssistantsPage } from "@/features/assistants/AssistantsPage"
 import { ChatPane } from "@/features/chat/ChatPane"
 import { resolveChatPaneConversationId } from "@/features/chat/use-chat"
 import { useComposerStore } from "@/features/chat/composer-store"
-import { useWorktreeDraft } from "@/features/chat/worktree-draft"
 import { resolveChatDefaultModel } from "@/features/chat/model-option"
 import { filterChatProviders } from "@/features/image/image-models"
 import { ImagePage } from "@/features/image/ImagePage"
@@ -52,7 +51,6 @@ import { dataSourceKey, useAccountSourceStore } from "@/lib/account-source"
 import {
   RightSidebarChromeContext,
   type RightSidebarHeaderBounds,
-  type RightSidebarDiffAvailability,
 } from "./right-sidebar-chrome-context"
 
 export function WorkspaceShell() {
@@ -69,18 +67,14 @@ export function WorkspaceShell() {
     useState<HTMLDivElement | null>(null)
   const [sidebarHeaderBounds, setSidebarHeaderBounds] =
     useState<RightSidebarHeaderBounds | null>(null)
-  const [diffAvailability, setDiffAvailability] =
-    useState<RightSidebarDiffAvailability>({})
   const sidebarChrome = useMemo(
     () => ({
       target: sidebarHeaderTarget,
       setTarget: setSidebarHeaderTarget,
       bounds: sidebarHeaderBounds,
       setBounds: setSidebarHeaderBounds,
-      diffAvailability,
-      setDiffAvailability,
     }),
-    [sidebarHeaderTarget, sidebarHeaderBounds, diffAvailability]
+    [sidebarHeaderTarget, sidebarHeaderBounds]
   )
 
   useSyncLocationToSelection()
@@ -333,7 +327,6 @@ function ChatRoute({
   )
   const projectId = useSelectionStore((state) => state.selectedProjectId)
   const setProjectId = useSelectionStore((state) => state.setSelectedProjectId)
-  const worktreeDraft = useWorktreeDraft(chatPaneKey)
   const source = useAccountSourceStore(dataSourceKey)
   const ready = useAccountSourceStore((state) => state.ready)
   useLayoutEffect(() => {
@@ -347,7 +340,6 @@ function ChatRoute({
       active={active}
       sidebarChat={sidebarChat}
       conversationId={conversationId}
-      worktreeDraft={!conversationId ? worktreeDraft : null}
       paneKey={chatPaneKey}
       projectId={projectId}
       onProjectChange={setProjectId}

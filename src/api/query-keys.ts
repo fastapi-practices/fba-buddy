@@ -1,10 +1,8 @@
-import type { AgentMode } from "@/lib/types"
 
 export const queryKeys = {
   projects: () => ["projects"] as const,
   conversations: () => ["conversations"] as const,
-  conversationList: (view: AgentMode) =>
-    ["conversations", "list", view] as const,
+  conversationList: () => ["conversations", "list"] as const,
   conversationFollowUps: (conversationId: string | null) =>
     ["conversations", conversationId, "follow-ups"] as const,
   conversationPlan: (conversationId: string) =>

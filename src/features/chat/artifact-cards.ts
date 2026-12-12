@@ -134,7 +134,9 @@ export function artifactCardsFromMessages(
       const status = statusType(part.status)
       if (
         part.isError ||
-        ["error", "declined", "stopped"].includes(status ?? "")
+        ["error", "declined", "stopped", "skipped", "incomplete"].includes(
+          status ?? ""
+        )
       )
         continue
 

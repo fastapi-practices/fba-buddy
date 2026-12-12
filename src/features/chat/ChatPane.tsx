@@ -42,11 +42,7 @@ import {
   type ChatPaneSide,
 } from "@/features/shell/right-sidebar-store"
 import { selectChatPane } from "@/features/shell/sidebar-chat-navigation"
-import { WorkspaceGitPanel } from "@/features/chat/workspace-git-panel"
-import { WorkspaceGitProvider } from "@/features/chat/workspace-git-provider"
-import { useWorkspaceGitPanel } from "@/features/chat/use-workspace-git-panel"
 import { ChatPaneHostContext } from "@/features/chat/chat-pane-host-context"
-import type { WorktreeDraft } from "@/features/chat/worktree-draft"
 import { ensureConversationOnline } from "@/features/chat/require-online"
 import { useHistoryCacheStatusStore } from "@/lib/history-cache-status"
 import {
@@ -67,11 +63,8 @@ import {
 import { resolveChatForwardedProps } from "@/features/chat/forwarded-props"
 import {
   ConversationModeContext,
-  conversationAgentMode,
   useConversationAgentMode,
 } from "@/features/chat/conversation-mode"
-import { buildChatSendPayload } from "@/features/chat/send-payload"
-import { streamCompletion } from "@/api/chat"
 import {
   snapshotToChatMessages,
   latestAgentState,
@@ -105,7 +98,6 @@ import { useT } from "@/hooks/use-t"
 import { ensureAuthenticatedSession } from "@/features/auth/require-session"
 import {
   dataSourceKey,
-  currentAccountSource,
   useAccountSourceStore,
 } from "@/lib/account-source"
 import type { DefaultModel, ProviderOption } from "@/lib/types"
@@ -122,7 +114,6 @@ type ChatPaneProps = {
   sidebarPane?: ChatPaneSide
   sidebarChat?: ReactNode
   conversationId: string | null
-  worktreeDraft?: WorktreeDraft | null
   projectId?: number | null
   onProjectChange?: (projectId: number | null) => void
   providers: ProviderOption[]
@@ -149,7 +140,6 @@ function ChatPaneContent({
   sidebarPane = "left",
   sidebarChat,
   conversationId,
-  worktreeDraft,
   projectId,
   onProjectChange,
   providers,
@@ -162,19 +152,14 @@ function ChatPaneContent({
 }: ChatPaneProps) {
   const t = useT()
   const environmentPaneId = useId()
-  const paneKey = providedPaneKey ?? worktreeDraft?.paneKey ?? environmentPaneId
+  const paneKey = providedPaneKey ?? environmentPaneId
   const offline = useHistoryCacheStatusStore((state) => state.offline)
   const searchSource = useAccountSourceStore(dataSourceKey)
   const hostKey = sidebarHostKey ?? paneKey
   const sidebar = useRightSidebar(hostKey)
   const focusedChatPane = useSelectionStore((state) => state.focusedChatPane)
   const gitPanelId = `right-sidebar-${encodeURIComponent(hostKey)}`
-  const embeddedDiff =
-    sidebarPane === "right" &&
-    sidebar.activePanel === "diff" &&
-    sidebar.diffPane === "right"
-  const transcriptHidden =
-    sidebarPane === "right" ? embeddedDiff : sidebar.open && sidebar.maximized
+  const transcriptHidden = sidebar.open && sidebar.maximized
   const [paneDraftProject, setPaneDraftProject] = useState(() => ({
     source: searchSource,
     projectId: projectId ?? null,
@@ -184,18 +169,6 @@ function ChatPaneContent({
     : paneDraftProject.source === searchSource
       ? paneDraftProject.projectId
       : null
-  const {
-    workspaceConversationId,
-    workspaceProjectId,
-    workspaceBackend,
-    open: gitPanelOpen,
-  } = useWorkspaceGitPanel(
-    hostKey,
-    conversationId,
-    worktreeDraft,
-    sidebarPane,
-    draftProjectId
-  )
   const changeDraftProject = useCallback(
     (nextProjectId: number | null) => {
       if (onProjectChange) onProjectChange(nextProjectId)
@@ -239,9 +212,7 @@ function ChatPaneContent({
   } = useChat({
     conversationId,
     draftKey: paneKey,
-    draftConversationId: worktreeDraft?.conversationId,
     projectId: draftProjectId,
-    workspaceBackend,
     onConversationId,
     onSettled,
   })
@@ -518,27 +489,10 @@ function ChatPaneContent({
         const { source, boundaryPk } = plan
         // 重生成时要在新分支里重跑的那条提问，历史回复会落到它前面那条提问上
         const user = plan.user ?? source
-        const turn = user
         if (options?.content !== undefined && !isEditableChatMessage(source)) {
           throw new Error(t("common.historicalEditUnavailable"))
         }
-        const resend =
-          options?.regenerate &&
-          (conversationAgentMode(conversationId) === "coding" ||
-            turn.turnContext?.agent_mode === "coding" ||
-            source.turnContext?.agent_mode === "coding")
-        const newId = await forkConversation(
-          conversationId,
-          boundaryPk,
-          !resend
-        )
-        if (workspaceBackend === "local" && window.buddyDesktop?.workspace)
-          await window.buddyDesktop.workspace({
-            source: currentAccountSource() ?? undefined,
-            action: "fork-profile",
-            conversationId,
-            targetConversationId: newId,
-          })
+        const newId = await forkConversation(conversationId, boundaryPk)
         if (options?.regenerate) {
           const detail = await getConversation(newId)
           const history = snapshotToChatMessages(
@@ -548,37 +502,19 @@ function ChatPaneContent({
             .reverse()
             .find((item) => item.role === "user")
           const regenerateUser = lastUser ?? user
-          const resendUser = user ?? lastUser
           const regeneratePk = lastUser?.pk
-          if (
-            (!resend && !regenerateUser) ||
-            (resend && !resendUser) ||
-            (!resend && !isPersistedMessagePk(regeneratePk))
-          )
+          if (!regenerateUser || !isPersistedMessagePk(regeneratePk))
             throw new Error(t("common.quoteNavigationFailed"))
-          const response = resend
-            ? await streamCompletion(
-                buildChatSendPayload({
-                  conversationId: newId,
-                  state: latestAgentState(history),
-                  messageId: crypto.randomUUID(),
-                  text: options.content ?? resendUser!.content,
-                  attachments: resendUser!.attachments ?? [],
-                  composer: useComposerStore.getState(),
-                  assistantId: detail.assistant_id,
-                  quote: resendUser!.turnContext?.quote ?? undefined,
-                })
-              )
-            : await regenerateMessage(newId, regeneratePk!, {
-                state: latestAgentState(history),
-                forwarded_props: resolveChatForwardedProps(
-                  useComposerStore.getState(),
-                  { conversationId: newId }
-                ),
-                ...(options.content !== undefined
-                  ? { content: options.content }
-                  : {}),
-              })
+          const response = await regenerateMessage(newId, regeneratePk!, {
+            state: latestAgentState(history),
+            forwarded_props: resolveChatForwardedProps(
+              useComposerStore.getState(),
+              { conversationId: newId }
+            ),
+            ...(options.content !== undefined
+              ? { content: options.content }
+              : {}),
+          })
           if (visibleConversation.current === conversationId)
             onConversationId(newId)
           if (response.body)
@@ -595,15 +531,7 @@ function ChatPaneContent({
         branchLock.current = false
       }
     },
-    [
-      conversationId,
-      messages,
-      status,
-      workspaceBackend,
-      onConversationId,
-      onSettled,
-      t,
-    ]
+    [conversationId, messages, status, onConversationId, onSettled, t]
   )
 
   useEffect(() => () => cancelComposerPolish(), [active, conversationId])
@@ -636,13 +564,8 @@ function ChatPaneContent({
         const editingId = useComposerStore.getState().editingMessageId
         const editingConversationId =
           useComposerStore.getState().editingConversationId
-        const source = messages.find((item) => item.pk === action.pk)
-        const coding =
-          conversationAgentMode(conversationId) === "coding" ||
-          source?.turnContext?.agent_mode === "coding"
         if (
-          composerEditRoute(messages, action.pk, action.text, { coding }) ===
-          "in-place"
+          composerEditRoute(messages, action.pk, action.text) === "in-place"
         ) {
           await regenerate(action.pk, action.text)
         } else {
@@ -661,7 +584,7 @@ function ChatPaneContent({
       }
       await send(text, attachments, message.quote)
     },
-    [messages, branchMessage, conversationId, regenerate, send]
+    [messages, branchMessage, regenerate, send]
   )
 
   const { queue, failures, saveQueuedMessage } = useConversationFollowUps({
@@ -688,16 +611,13 @@ function ChatPaneContent({
       }
       // 后端重生成只接受最后一条用户消息：
       // 当前回合的最新回复原地重生成，历史回复先分叉出新分支再重生成
-      const coding =
-        conversationAgentMode(conversationId) === "coding" ||
-        target.turnContext?.agent_mode === "coding"
-      if (!coding && regenerateRoute(messages, parentId) === "in-place") {
+      if (regenerateRoute(messages, parentId) === "in-place") {
         await regenerate(target.pk)
         return
       }
       await branchMessage(target.pk, { regenerate: true })
     },
-    [messages, branchMessage, conversationId, regenerate]
+    [messages, branchMessage, regenerate]
   )
 
   const onResumeToolCall = useCallback(
@@ -728,7 +648,6 @@ function ChatPaneContent({
       defaultModel,
       conversationId,
       projectId: draftProjectId,
-      worktreeDraft,
       onProjectChange: changeDraftProject,
       projectDisabled:
         offline ||
@@ -743,7 +662,6 @@ function ChatPaneContent({
       conversationId,
       draftProjectId,
       changeDraftProject,
-      worktreeDraft,
       status,
       offline,
     ]
@@ -753,7 +671,6 @@ function ChatPaneContent({
       Welcome: ChatWelcome,
       ComposerLayout: ChatComposerLayoutSlot,
       conversationId,
-      workspaceBackend,
       onComposerKeyDown: handleComposerShortcutKeyDown,
       onDeleteMessage: setPendingDeletePk,
       onQueueEdit: saveQueuedMessage,
@@ -765,7 +682,6 @@ function ChatPaneContent({
     [
       transcriptHidden,
       conversationId,
-      workspaceBackend,
       saveQueuedMessage,
       branchMessage,
       navigateQuote,
@@ -774,14 +690,7 @@ function ChatPaneContent({
   )
 
   return (
-    <WorkspaceGitProvider
-      conversationId={workspaceConversationId}
-      projectId={conversationId ? undefined : workspaceProjectId}
-      backend={workspaceBackend}
-      chatRunning={status === "streaming"}
-      panelOpen={gitPanelOpen}
-    >
-      <ChatPaneSlotsContext.Provider value={paneSlots}>
+    <ChatPaneSlotsContext.Provider value={paneSlots}>
         <ConversationAuxiliaryProvider value={conversationAuxiliary}>
           <ChatRuntimeProvider
             messages={threadMessages}
@@ -892,8 +801,6 @@ function ChatPaneContent({
                       id={gitPanelId}
                       chat={sidebarChat}
                     />
-                  ) : embeddedDiff ? (
-                    <WorkspaceGitPanel />
                   ) : null}
                 </div>
                 <MessageDeleteDialog
@@ -913,9 +820,8 @@ function ChatPaneContent({
               </PlanActionsContext>
             </QueueComposerProvider>
           </ChatRuntimeProvider>
-        </ConversationAuxiliaryProvider>
-      </ChatPaneSlotsContext.Provider>
-    </WorkspaceGitProvider>
+      </ConversationAuxiliaryProvider>
+    </ChatPaneSlotsContext.Provider>
   )
 }
 

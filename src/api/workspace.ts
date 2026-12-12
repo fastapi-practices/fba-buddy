@@ -9,15 +9,9 @@ import type {
   WorkspaceArtifactKind,
   WorkspaceArtifactListItem,
   WorkspaceArtifactPage,
-  WorkspaceArtifactReferenceBody,
-  WorkspaceFileItem,
-  WorkspaceFileWriteBody,
   WorkspaceKnowledgeItem,
   WorkspaceSkillItem,
   WorkspaceSkillSearchHit,
-  WorkspaceItem,
-  WorkspaceUpdateBody,
-  WorkspaceWriteBody,
 } from "@/lib/types"
 
 export function listSkills() {
@@ -183,92 +177,6 @@ export function getArtifact(id: number | string) {
 
 export function downloadArtifact(id: number, signal?: AbortSignal) {
   return apiBlobRequest(`/artifacts/${id}/content`, { signal, silent: true })
-}
-
-export function registerWorkspaceArtifact(
-  body: WorkspaceArtifactReferenceBody
-) {
-  return apiRequest<WorkspaceArtifactItem>("/artifacts/workspace-reference", {
-    method: "POST",
-    body: JSON.stringify(body),
-  })
-}
-
-export function listWorkspaces() {
-  return apiRequest<WorkspaceItem[]>("/workspaces/all")
-}
-
-export function createWorkspace(body: WorkspaceWriteBody) {
-  return apiRequest<WorkspaceItem>("/workspaces", {
-    method: "POST",
-    body: JSON.stringify(body),
-  })
-}
-
-export function getWorkspace(workspaceId: string) {
-  return apiRequest<WorkspaceItem>(
-    `/workspaces/${encodeURIComponent(workspaceId)}`
-  )
-}
-
-export function updateWorkspace(
-  workspaceId: string,
-  body: WorkspaceUpdateBody
-) {
-  return apiRequest<null>(`/workspaces/${encodeURIComponent(workspaceId)}`, {
-    method: "PUT",
-    body: JSON.stringify(body),
-  })
-}
-
-export function listWorkspaceFiles(workspaceId: string) {
-  return apiRequest<WorkspaceFileItem[]>(
-    `/workspaces/${encodeURIComponent(workspaceId)}/files`
-  )
-}
-
-export function upsertWorkspaceFile(
-  workspaceId: string,
-  body: WorkspaceFileWriteBody
-) {
-  return apiRequest<WorkspaceFileItem>(
-    `/workspaces/${encodeURIComponent(workspaceId)}/files`,
-    {
-      method: "PUT",
-      body: JSON.stringify(body),
-    }
-  )
-}
-
-export function uploadWorkspaceFile(
-  workspaceId: string,
-  relativePath: string,
-  file: File,
-  options: { revision?: number; size?: number; sha256?: string } = {}
-) {
-  const query = new URLSearchParams({ relative_path: relativePath })
-  if (options.revision !== undefined)
-    query.set("revision", String(options.revision))
-  if (options.size !== undefined) query.set("size", String(options.size))
-  if (options.sha256 !== undefined) query.set("sha256", options.sha256)
-  const body = new FormData()
-  body.append("file", file)
-  return apiRequest<WorkspaceFileItem>(
-    `/workspaces/${encodeURIComponent(workspaceId)}/files/content?${query}`,
-    { method: "POST", body }
-  )
-}
-
-export function downloadWorkspaceFile(
-  workspaceId: string,
-  relativePath: string,
-  revision?: number
-) {
-  const query = new URLSearchParams({ relative_path: relativePath })
-  if (revision !== undefined) query.set("revision", String(revision))
-  return apiBlobRequest(
-    `/workspaces/${encodeURIComponent(workspaceId)}/files/content?${query}`
-  )
 }
 
 function memoryPath(path: string) {

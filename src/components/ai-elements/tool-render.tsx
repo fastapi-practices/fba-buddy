@@ -18,12 +18,6 @@ import {
 } from "@/features/chat/research-sources"
 import { useT } from "@/hooks/use-t"
 import { TurnContentContext, useTranscriptFind } from "./transcript"
-import { parseTestReport } from "@/features/chat/test-report"
-import {
-  CHANGE_TOOL_NAMES,
-  changeStatsFromResult,
-} from "@/features/chat/file-changes"
-import { TestRunTool } from "./test-run-tool"
 import { ToolGroup } from "./tool-group"
 import { StackTrace } from "./stack-trace"
 import { TOOL_STEP_META, toolTarget } from "./tool-presentation"
@@ -92,13 +86,20 @@ export const AssistantToolCall = (part: ToolCallMessagePart) => {
   const setOpen = (nextOpen: boolean) =>
     setOpenByPhase((previous) => ({ ...previous, [phase]: nextOpen }))
   const finding = Boolean(useTranscriptFind())
-  const testReport =
-    part.toolName === "run_tests" ? parseTestReport(part.result) : null
 
-  if (lifecycle === "declined" || (lifecycle === "stopped" && !testReport)) {
+  if (
+    lifecycle === "declined" ||
+    lifecycle === "stopped" ||
+    lifecycle === "skipped"
+  ) {
+    const labels = {
+      declined: "common.denied",
+      stopped: "common.stopped",
+      skipped: "common.skipped",
+    } as const
     return (
       <ToolCall
-        label={t(lifecycle === "declined" ? "common.denied" : "common.stopped")}
+        label={t(labels[lifecycle])}
         activeLabel={t("common.working")}
         query={toolTarget(part.args, "")}
         request={part.argsText || stringifyToolValue(part.args)}
@@ -107,20 +108,6 @@ export const AssistantToolCall = (part: ToolCallMessagePart) => {
         outcome={lifecycle}
         icon={TOOL_STEP_META[part.toolName]?.icon}
         open={open}
-        onOpenChange={setOpen}
-      />
-    )
-  }
-
-  if (part.toolName === "run_tests" && !toolNeedsApproval(part)) {
-    return (
-      <TestRunTool
-        report={testReport}
-        request={part.argsText || stringifyToolValue(part.args)}
-        rawResult={stringifyToolValue(part.result)}
-        query={toolTarget(part.args, "")}
-        running={part.status?.type === "running" && part.result == null}
-        open={open || finding}
         onOpenChange={setOpen}
       />
     )
@@ -195,13 +182,6 @@ export const AssistantToolCall = (part: ToolCallMessagePart) => {
 
   const meta = TOOL_STEP_META[part.toolName]
   const query = toolTarget(part.args, "")
-  const stats = CHANGE_TOOL_NAMES.has(part.toolName)
-    ? changeStatsFromResult(part.result)
-    : undefined
-  const changeStats =
-    stats && (stats.additions || stats.deletions)
-      ? { additions: stats.additions ?? 0, deletions: stats.deletions ?? 0 }
-      : undefined
   return (
     <ToolCall
       label={meta ? t(meta.verb) : `${t("common.usedTool")} ${part.toolName}`}
@@ -210,7 +190,6 @@ export const AssistantToolCall = (part: ToolCallMessagePart) => {
       request={part.argsText || stringifyToolValue(part.args)}
       result={stringifyToolValue(part.result)}
       running={part.status?.type === "running" || lifecycle === "running"}
-      changeStats={changeStats}
       open={open}
       onOpenChange={setOpen}
       icon={meta?.icon}

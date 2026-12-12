@@ -1,7 +1,5 @@
-import type { ExecutionBackend } from "@/shared/execution"
 import type { TurnContext } from "@/lib/types/conversation"
 import type { WorkspaceRef } from "@/lib/types/workspace"
-import type { AcpLaunchConfig } from "@/lib/types/acp"
 
 type ToolApprovalOption = {
   id: string
@@ -26,18 +24,7 @@ export type ThinkingMode =
 export type ChatThinkingEffort =
   "off" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max"
 
-export type AgentMode = "chat" | "work" | "coding"
-
-export type PermissionMode = "ask" | "auto" | "full"
-
-export type AcpRunnerName =
-  | "opencode"
-  | "codebuddy"
-  | "claude_code"
-  | "codex"
-  | "kimi_code"
-  | "cursor_cli"
-  | "pi"
+export type AgentMode = "chat" | "work"
 
 export type ForwardedProps = {
   quote?: import("@/features/chat/transcript-state").TranscriptQuoteAnchor
@@ -48,10 +35,8 @@ export type ForwardedProps = {
   web_search?: "off" | "builtin" | "exa" | "tavily" | "duckduckgo"
   generation_type?: "text" | "image"
   workspace_ref?: WorkspaceRef | null
-  workspace_id?: string | null
   advisor_model?: string | null
   file_understanding_model?: string | null
-  smart_search_model?: string | null
   cache_enabled?: boolean | null
   background_subagents_enabled?: boolean | null
   request_timeout?: number | null
@@ -65,14 +50,6 @@ export type ForwardedProps = {
   tool_policies?: Record<string, "allow" | "ask" | "deny"> | null
   deferred_approvals?: Record<string, boolean> | null
   agent_mode?: AgentMode
-  permission_mode?: PermissionMode
-  execution_backend?: ExecutionBackend
-  execution_bridge_id?: string
-  acp_runner?: boolean | null
-  acp_runner_name?: AcpRunnerName | null
-  acp_runner_config?: AcpLaunchConfig | null
-  acp_imported_attachment_hashes?: string[]
-  acp_bridge_id?: string
   max_tokens?: number | null
   temperature?: number | null
   top_p?: number | null
@@ -119,7 +96,7 @@ export type ChatToolCall = {
   args: string
   result?: string
   isError?: boolean
-  status?: "running" | "complete" | "error" | "stopped" | "declined"
+  status?: "running" | "complete" | "error" | "stopped" | "declined" | "skipped"
   approvalRequestId?: string
   interruptId?: string
   resultMessageId?: string

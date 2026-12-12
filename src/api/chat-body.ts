@@ -19,7 +19,6 @@ export function toForwardedPropsApi(
   props: ForwardedProps
 ): Record<string, unknown> {
   const thinking = thinkingForApi(props.thinking)
-  const coding = props.agent_mode === "coding"
   return omitUndefined({
     quote: props.quote,
     providerId: props.provider_id,
@@ -29,10 +28,8 @@ export function toForwardedPropsApi(
     webSearch: props.web_search,
     generationType: "text",
     workspaceRef: props.workspace_ref ?? undefined,
-    workspaceId: props.workspace_id ?? undefined,
     advisorModel: props.advisor_model,
     fileUnderstandingModel: props.file_understanding_model ?? undefined,
-    smartSearchModel: coding ? props.smart_search_model ?? undefined : undefined,
     cacheEnabled: props.cache_enabled ?? undefined,
     backgroundSubagentsEnabled: props.background_subagents_enabled ?? undefined,
     requestTimeout: props.request_timeout ?? undefined,
@@ -45,21 +42,7 @@ export function toForwardedPropsApi(
     memoryEnabled: props.memory_enabled,
     toolPolicies: props.tool_policies,
     agentMode: props.agent_mode,
-    permissionMode: coding ? props.permission_mode : undefined,
-    executionBackend: props.execution_backend,
-    executionBridgeId:
-      coding && !props.acp_runner ? props.execution_bridge_id : undefined,
-    acpRunner: coding ? (props.acp_runner ?? false) : undefined,
-    acpRunnerName:
-      coding && props.acp_runner
-        ? (props.acp_runner_name ?? undefined)
-        : undefined,
     maxTokens: props.max_tokens,
-    acpImportedAttachmentHashes:
-      coding && props.acp_runner
-        ? props.acp_imported_attachment_hashes
-        : undefined,
-    acpBridgeId: coding && props.acp_runner ? props.acp_bridge_id : undefined,
     temperature: props.temperature,
     topP: props.top_p,
     timeout: props.timeout,

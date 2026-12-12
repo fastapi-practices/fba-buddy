@@ -8,7 +8,6 @@ import {
 const LABELS = {
   chat: "对话",
   work: "工作",
-  coding: "编码",
   mcp: "Plugin",
   search: "搜索",
   originIm: "即时消息",
@@ -27,20 +26,17 @@ describe("turnContextTags", () => {
         {
           origin: "web",
           model_id: "gpt-5",
-          agent_mode: "coding",
+          agent_mode: "work",
           mcp_ids: [1, 2],
           web_search: "tavily",
-          acp_runner: true,
-          acp_runner_name: "opencode",
         },
         LABELS
       )
     ).toEqual([
-      { key: "mode", label: "编码" },
+      { key: "mode", label: "工作" },
       { key: "model", label: "gpt-5" },
       { key: "mcp", label: "Plugin 2" },
       { key: "search", label: "搜索 tavily" },
-      { key: "acp", label: "opencode" },
     ])
   })
 

@@ -1,13 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 
 import { streamCompletion } from "@/api/chat"
-import { withExecutionStream } from "@/api/local-execution"
 import { beginDataSourceChange } from "@/lib/account-source"
 import { useHistoryCacheStatusStore } from "@/lib/history-cache-status"
 import { useSessionStore } from "@/lib/session"
 import type { ChatSendPayload } from "@/lib/types"
 
-vi.mock("@/api/local-execution", () => ({ withExecutionStream: vi.fn() }))
 vi.mock("@/lib/notify", () => ({ notifyError: vi.fn() }))
 
 const fetchMock = vi.fn<typeof fetch>()
@@ -17,7 +15,7 @@ const body: ChatSendPayload = {
   forwarded_props: {
     provider_id: 1,
     model_id: "test-model",
-    agent_mode: "coding",
+    agent_mode: "work",
   },
 }
 
@@ -26,9 +24,6 @@ beforeEach(() => {
   beginDataSourceChange()
   useHistoryCacheStatusStore.setState({ offline: false, cachedAt: null })
   useSessionStore.setState({ accessToken: "test-token", user: null })
-  vi.mocked(withExecutionStream).mockImplementation((_id, props, request) =>
-    request(props)
-  )
   vi.stubGlobal("fetch", fetchMock)
 })
 
@@ -60,38 +55,6 @@ it("announces the request immediately before the actual completion fetch", async
   )
   expect(onRequest).toHaveBeenCalledOnce()
 })
-
-it("passes the selected project into desktop execution preparation", async () => {
-  fetchMock.mockResolvedValueOnce(
-    new Response("data: {}\n\n", {
-      headers: { "content-type": "text/event-stream" },
-    })
-  )
-  await streamCompletion({ ...body, project_id: 7 })
-  expect(withExecutionStream).toHaveBeenCalledWith(
-    body.conversation_id,
-    body.forwarded_props,
-    expect.any(Function),
-    undefined,
-    expect.any(Function),
-    7
-  )
-})
-
-it.each(["工作目录绑定已失效", "账号数据源不匹配"])(
-  "does not announce a request when local preparation rejects: %s",
-  async (message) => {
-    const onRequest = vi.fn()
-    vi.mocked(withExecutionStream).mockRejectedValueOnce(new Error(message))
-
-    await expect(
-      streamCompletion(body, undefined, { onRequest })
-    ).rejects.toThrow(message)
-
-    expect(onRequest).not.toHaveBeenCalled()
-    expect(fetchMock).not.toHaveBeenCalled()
-  }
-)
 
 it.each(["network", "http-503"])(
   "keeps the attempted request visible after a %s failure",
@@ -157,22 +120,5 @@ it("does not announce or fetch a completion while cached history is offline", as
   ).rejects.toMatchObject({ code: 0 })
 
   expect(onRequest).not.toHaveBeenCalled()
-  expect(fetchMock).not.toHaveBeenCalled()
-})
-
-it("does not import old message attachments after the account changed during ACP preparation", async () => {
-  vi.mocked(withExecutionStream).mockImplementationOnce(
-    async (_id, _props, _request, _signal, beforeStart) => {
-      beginDataSourceChange()
-      await beforeStart?.()
-      throw new Error("unexpected completion")
-    }
-  )
-  await expect(
-    streamCompletion({
-      ...body,
-      forwarded_props: { ...body.forwarded_props, acp_runner: true },
-    })
-  ).rejects.toThrow("账号已切换")
   expect(fetchMock).not.toHaveBeenCalled()
 })

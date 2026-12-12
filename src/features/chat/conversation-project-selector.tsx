@@ -2,8 +2,7 @@ import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { FolderIcon, FolderPlusIcon, FolderXIcon } from "lucide-react"
 
-import { getConversation, listConversations, listProjects } from "@/api"
-import { createProjectWithDirectory } from "@/api/project-workspace"
+import { createProject, getConversation, listConversations, listProjects } from "@/api"
 import { queryKeys } from "@/api/query-keys"
 import { Button } from "@/components/ui/button"
 import {
@@ -25,7 +24,6 @@ import { useT } from "@/hooks/use-t"
 import { conversationProjectId } from "@/lib/conversation-workspace"
 import { dataSourceKey, useAccountSourceStore } from "@/lib/account-source"
 import { notifyError } from "@/lib/notify"
-import { projectDirectoryName } from "@/lib/project-workspace"
 import type { ProjectItem } from "@/lib/types"
 
 export function ConversationProjectSelector({
@@ -46,7 +44,6 @@ export function ConversationProjectSelector({
   const [query, setQuery] = useState("")
   const [creatingProject, setCreatingProject] = useState(false)
   const [projectName, setProjectName] = useState("")
-  const [projectDirectory, setProjectDirectory] = useState<string | null>(null)
   const projectsQuery = useQuery({
     queryKey: queryKeys.projects(),
     queryFn: listProjects,
@@ -81,7 +78,7 @@ export function ConversationProjectSelector({
   )
   const project = projects.find((item) => item.id === projectId)
   const createProjectMutation = useMutation({
-    mutationFn: createProjectWithDirectory,
+    mutationFn: createProject,
     onMutate: async () => {
       const source = dataSourceKey()
       await queryClient.cancelQueries({ queryKey: queryKeys.projects() })
@@ -96,26 +93,19 @@ export function ConversationProjectSelector({
         ),
       }
     },
-    onSuccess: async ({ project, directoryError }, { name }, context) => {
+    onSuccess: async (_result, name, context) => {
       if (context.source !== dataSourceKey()) return
       await queryClient.invalidateQueries({ queryKey: queryKeys.projects() })
       if (context.source !== dataSourceKey()) return
-      const created = project
-        ? [project]
-        : (
-            queryClient.getQueryData<ProjectItem[]>(queryKeys.projects()) ?? []
-          ).filter(
-            (item) => !context.existingIds.has(item.id) && item.name === name
-          )
+      const created = (
+        queryClient.getQueryData<ProjectItem[]>(queryKeys.projects()) ?? []
+      ).filter(
+        (item) => !context.existingIds.has(item.id) && item.name === name
+      )
       if (created.length === 1) onDraftProjectChange(created[0]!.id)
-      if (directoryError)
-        notifyError(
-          `${t("common.projectFolderBindingFailed")}：${directoryError instanceof Error ? directoryError.message : String(directoryError)}`
-        )
-      else toast.add({ title: t("common.projectCreated"), type: "success" })
+      toast.add({ title: t("common.projectCreated"), type: "success" })
       setCreatingProject(false)
       setProjectName("")
-      setProjectDirectory(null)
     },
     onError: (error, _variables, context) => {
       if (context?.source !== dataSourceKey() || error.name === "AbortError")
@@ -226,24 +216,10 @@ export function ConversationProjectSelector({
       <CreateProjectDialog
         open={creatingProject}
         name={projectName}
-        directory={projectDirectory}
         pending={createProjectMutation.isPending}
-        onOpenChange={(open) => {
-          setCreatingProject(open)
-          if (!open) {
-            setProjectName("")
-            setProjectDirectory(null)
-          }
-        }}
+        onOpenChange={setCreatingProject}
         onNameChange={setProjectName}
-        onDirectoryChange={(directory) => {
-          setProjectDirectory(directory)
-          if (!projectName.trim() && directory)
-            setProjectName(projectDirectoryName(directory))
-        }}
-        onSubmit={(name) =>
-          createProjectMutation.mutate({ name, directory: projectDirectory })
-        }
+        onSubmit={(name) => createProjectMutation.mutate(name)}
       />
     </>
   )

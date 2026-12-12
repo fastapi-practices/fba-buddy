@@ -30,7 +30,7 @@ export function Hero() {
           让智能，在真实的工程里发生
         </h1>
         <p className="animate-rise mx-auto mt-5 max-w-xl text-balance text-base leading-relaxed text-muted-foreground sm:text-lg">
-          FbaBuddy 是基于 FBA 构建的企业级开源 AI Agent 工作台——它将需求理解、任务执行、代码变更与验证交付连接成一条清晰的工作流，让 AI 不止给出答案，更以可评审、可验证的方式进入真实工程
+          FbaBuddy 是基于 FBA 构建的企业级开源 AI Agent 工作台——它将需求理解、任务执行与产物交付连接成一条清晰的工作流，让 AI 不止给出答案，更以可评审、可验证的方式进入真实业务
         </p>
         <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <a
@@ -69,7 +69,7 @@ export function Hero() {
 
       <div className="mx-auto mt-2 flex max-w-4xl flex-col items-center gap-5 px-6 pb-16">
         <span className="text-sm font-medium text-muted-foreground">
-          从对话到代码，从执行到交付
+          从对话到任务，从执行到交付
         </span>
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm text-foreground">
           <span className="inline-flex items-center gap-2">

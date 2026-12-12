@@ -20,7 +20,6 @@ import {
 import { CsvPreview } from "./csv-preview"
 import { MediaPreview } from "./media-preview"
 import { Image } from "./image"
-import { MarkdownBaseDirContext } from "./markdown-media"
 
 export function FilePreview({
   name,
@@ -31,7 +30,6 @@ export function FilePreview({
   line,
   column,
   toolbar,
-  baseDir,
 }: {
   name: string
   mimeType: string
@@ -41,7 +39,6 @@ export function FilePreview({
   line?: number
   column?: number
   toolbar?: ReactNode
-  baseDir?: string
 }) {
   const t = useT()
   const [source, setSource] = useState(line !== undefined)
@@ -189,16 +186,14 @@ export function FilePreview({
           ) : csv && !source ? (
             <CsvPreview key={`${src}:${revision}`} rows={rows} />
           ) : (
-            <MarkdownBaseDirContext value={baseDir}>
-              <TextPreview
-                key={`${src}:${revision}`}
-                text={text}
-                language={language}
-                markdown={markdown && !source}
-                line={source || !markdown ? line : undefined}
-                column={column}
-              />
-            </MarkdownBaseDirContext>
+            <TextPreview
+              key={`${src}:${revision}`}
+              text={text}
+              language={language}
+              markdown={markdown && !source}
+              line={source || !markdown ? line : undefined}
+              column={column}
+            />
           )}
         </div>
       </DialogContent>

@@ -9,8 +9,6 @@ import { BillingSettings } from "@/features/settings/billing-settings"
 import { ModelSettings } from "@/features/settings/model-settings"
 import { DisplaySettings } from "@/features/settings/display-settings"
 import { GeneralSettings } from "@/features/settings/general-settings"
-import { RuntimeEnvironmentSettings } from "@/features/settings/runtime-environment-settings"
-import { WorktreeSettings } from "@/features/settings/worktree-settings"
 import { ShortcutSettings } from "@/features/settings/shortcut-settings"
 import type { SettingsSectionId } from "@/features/settings/settings-nav"
 import { MemorySettings } from "@/features/settings/memory-settings"
@@ -61,8 +59,6 @@ function SettingsSection({
   billingCurrency?: BillingCurrency
   section: SettingsSectionId
 }) {
-  if (section === "environment") return <RuntimeEnvironmentSettings />
-  if (section === "worktrees") return <WorktreeSettings />
   if (section === "display") {
     return <DisplaySettings />
   }

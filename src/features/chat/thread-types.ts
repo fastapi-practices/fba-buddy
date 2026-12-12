@@ -3,6 +3,7 @@ import type {
   ChatMessageTiming,
   ChatMessageUsage,
   ChatPartTiming,
+  ChatToolCall,
 } from "@/lib/types"
 import type { TranscriptQuoteAnchor } from "@/features/chat/transcript-state"
 
@@ -46,7 +47,7 @@ export type ToolCallMessagePart = {
   timing?: ChatPartTiming
   providerMetadata?: {
     buddy?: {
-      status?: "running" | "complete" | "error" | "stopped" | "declined"
+      status?: ChatToolCall["status"]
     }
   }
   hadApproval?: boolean

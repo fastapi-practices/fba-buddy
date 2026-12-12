@@ -70,7 +70,7 @@ it.each([undefined, null, "", "   "])(
   }
 )
 
-it.each<AgentMode>(["chat", "work", "coding"])(
+it.each<AgentMode>(["chat", "work"])(
   "new conversations inherit the manually selected %s mode after opening another conversation",
   (mode) => {
     const navigate = vi.fn()
@@ -97,7 +97,7 @@ it.each<AgentMode>(["chat", "work", "coding"])(
   }
 )
 
-it.each<AgentMode>(["chat", "work", "coding"])(
+it.each<AgentMode>(["chat", "work"])(
   "repeated new conversations keep the application's %s mode",
   (mode) => {
     useComposerStore.getState().setAgentMode(mode)
@@ -111,38 +111,36 @@ it.each<AgentMode>(["chat", "work", "coding"])(
 )
 
 it("uses the application mode when starting a new draft from a locked draft", () => {
-  useComposerStore.getState().setAgentMode("coding")
+  useComposerStore.getState().setAgentMode("work")
   useConversationModeStore
     .getState()
     .lockDraft(dataSourceKey(), "draft-0", "chat")
 
   startDraftChat()
 
-  expect(useComposerStore.getState().agent_mode).toBe("coding")
+  expect(useComposerStore.getState().agent_mode).toBe("work")
   expect(useConversationModeStore.getState().drafts).not.toHaveProperty(
     `${dataSourceKey()}:draft-1`
   )
 })
 
 it.each([
-  { open: true, panel: "chat", focused: "right" },
-  { open: true, panel: "chat", focused: "left" },
-  { open: false, panel: "chat", focused: "right" },
-  { open: true, panel: "diff", focused: "right" },
+  { open: true, focused: "right" },
+  { open: true, focused: "left" },
+  { open: false, focused: "right" },
 ] as const)(
-  "new conversations keep the application mode with a $panel sidebar (open=$open, focus=$focused)",
-  ({ open, panel, focused }) => {
+  "new conversations keep the application mode with a side chat (open=$open, focus=$focused)",
+  ({ open, focused }) => {
     useComposerStore.getState().setAgentMode("work")
     const modes = useConversationModeStore.getState()
     modes.remember(dataSourceKey(), "main-chat", "chat")
-    modes.remember(dataSourceKey(), "side-chat", "coding")
+    modes.remember(dataSourceKey(), "side-chat", "chat")
     openConversation("main-chat")
     const selection = useSelectionStore.getState()
     selection.setSidebarConversationId("side-chat")
     selection.setFocusedChatPane(focused)
     const sidebar = useRightSidebarStore.getState()
     sidebar.addPanel(selection.chatPaneKey, "chat")
-    if (panel === "diff") sidebar.addPanel(selection.chatPaneKey, "diff")
     sidebar.setOpen(selection.chatPaneKey, open)
 
     startDraftChat()

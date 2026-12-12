@@ -40,7 +40,11 @@ function toolPartStatus(tool: ChatToolCall): ToolCallMessagePartStatus {
   if (tool.status === "running") return { type: "running" }
   if (tool.status === "error" || tool.isError)
     return { type: "incomplete", reason: "error", error: tool.result }
-  if (tool.status === "stopped" || tool.status === "declined")
+  if (
+    tool.status === "stopped" ||
+    tool.status === "declined" ||
+    tool.status === "skipped"
+  )
     return { type: "incomplete", reason: "cancelled" }
   if (tool.status === "complete") return { type: "complete" }
   return tool.result != null ? { type: "complete" } : { type: "running" }

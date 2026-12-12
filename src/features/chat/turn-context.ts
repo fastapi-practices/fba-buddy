@@ -34,7 +34,6 @@ export function turnContextTags(
   labels: {
     chat: string
     work: string
-    coding: string
     mcp: string
     search: string
     originIm: string
@@ -52,9 +51,7 @@ export function turnContextTags(
     tags.push({ key: "origin", label: labels.originCron })
   }
   const agentMode = stringValue(context.agent_mode)
-  if (agentMode === "coding") {
-    tags.push({ key: "mode", label: labels.coding })
-  } else if (agentMode === "chat") {
+  if (agentMode === "chat") {
     tags.push({ key: "mode", label: labels.chat })
   } else if (agentMode === "work") {
     tags.push({ key: "mode", label: labels.work })
@@ -70,11 +67,6 @@ export function turnContextTags(
   const search = stringValue(context.web_search)
   if (search && search !== "off") {
     tags.push({ key: "search", label: `${labels.search} ${search}` })
-  }
-  const acpRunner = context.acp_runner
-  const acpRunnerName = stringValue(context.acp_runner_name)
-  if (agentMode === "coding" && acpRunner && acpRunnerName) {
-    tags.push({ key: "acp", label: acpRunnerName })
   }
   return tags
 }

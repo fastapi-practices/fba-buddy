@@ -11,6 +11,8 @@ export function toolOutcome(encryptedValue: unknown): Partial<ChatToolCall> {
         return { isError: true, status: "error" }
       case "denied":
         return { isError: false, status: "declined" }
+      case "skipped":
+        return { isError: false, status: "skipped" }
       case "interrupted":
         return { isError: false, status: "stopped" }
       default:

@@ -143,6 +143,16 @@ describe("turn stream", () => {
     expect(stream.finalId).toBeUndefined()
   })
 
+  it("keeps the final answer when the model skips a trailing call", () => {
+    const stream = turnStream([
+      message("answer", [
+        text("Done"),
+        tool("unused", { providerMetadata: { buddy: { status: "skipped" } } }),
+      ]),
+    ])
+    expect(stream.finalParts).toEqual({ answer: [0] })
+  })
+
   it("treats a declined approval as an outcome instead of work", () => {
     const stream = turnStream(
       [

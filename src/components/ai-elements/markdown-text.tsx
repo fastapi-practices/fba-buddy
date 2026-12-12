@@ -1,15 +1,7 @@
 "use client"
 
 import "katex/dist/katex.min.css"
-import {
-  type FC,
-  createContext,
-  memo,
-  useContext,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-} from "react"
+import { type FC, memo, useLayoutEffect, useMemo, useRef } from "react"
 import {
   CheckIcon,
   CopyIcon,
@@ -20,11 +12,6 @@ import {
 } from "lucide-react"
 import { selectedMarkdown } from "@/features/chat/markdown-enhancements"
 import { useCodeWrapPreference } from "@/features/chat/render-preferences"
-import {
-  RunCodeButton,
-  WorkspaceLink,
-  parseWorkspaceLink,
-} from "@/features/chat/workspace-actions"
 import { DirectiveTextChip } from "./directive-text"
 import {
   DIRECTIVE_FALLBACK_ICON,
@@ -68,7 +55,6 @@ type CodeHeaderProps = {
   node?: { properties?: Record<string, unknown> }
 }
 const memoizeMarkdownComponents = <T,>(components: T): T => components
-const MarkdownAnchorContext = createContext(false)
 
 const useShallowStable = <T extends Record<string, unknown> | undefined>(
   value: T
@@ -194,7 +180,6 @@ const CodeHeader: FC<CodeHeaderProps> = ({ language, code, node }) => {
         {title || language}
       </span>
       <div className="flex shrink-0 items-center gap-1">
-        <RunCodeButton code={code} language={language} />
         <TooltipIconButton
           tooltip={t(wrapped ? "common.disableLineWrap" : "common.wrapLines")}
           aria-pressed={wrapped}
@@ -289,7 +274,7 @@ const defaultComponents: Components & {
       />
     ),
     a: ({ className, href, children, ...props }) => (
-      <MarkdownAnchorContext value={true}>
+      <>
         {href && parseInlineQuote(href) ? (
           <InlineQuote anchor={parseInlineQuote(href)!} />
         ) : href && /^(?:fba|t3)-thread:\/\/[a-zA-Z\d_-]{1,128}$/.test(href) ? (
@@ -312,8 +297,6 @@ const defaultComponents: Components & {
               />
             )
           })()
-        ) : href && !href.startsWith("//") && parseWorkspaceLink(href) ? (
-          <WorkspaceLink href={href}>{children}</WorkspaceLink>
         ) : href && /^(https?:)?\/\//i.test(href) ? (
           <MarkdownExternalLink
             {...props}
@@ -374,7 +357,7 @@ const defaultComponents: Components & {
             {children}
           </a>
         )}
-      </MarkdownAnchorContext>
+      </>
     ),
     blockquote: ({ className, ...props }) => (
       <blockquote
@@ -463,8 +446,6 @@ const defaultComponents: Components & {
     code: function Code({ className, ...props }) {
       const isCodeBlock =
         typeof className === "string" && /(?:^|\s)language-/.test(className)
-      const inLink = useContext(MarkdownAnchorContext)
-      const value = typeof props.children === "string" ? props.children : ""
       return (
         <code
           className={cn(
@@ -473,13 +454,7 @@ const defaultComponents: Components & {
             className
           )}
           {...props}
-        >
-          {!isCodeBlock && !inLink && parseWorkspaceLink(value) ? (
-            <WorkspaceLink href={value}>{props.children}</WorkspaceLink>
-          ) : (
-            props.children
-          )}
-        </code>
+        />
       )
     },
   }),

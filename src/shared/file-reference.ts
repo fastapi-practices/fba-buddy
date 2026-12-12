@@ -53,11 +53,6 @@ export function parseFileReference(value?: string): FileReference | null {
   }
 }
 
-export function resolveReferencePath(path: string, baseDir?: string) {
-  if (!baseDir || /^(?:[A-Za-z]:[\\/]|[\\/])/.test(path)) return path
-  return `${baseDir.replace(/[\\/]+$/, "")}/${path}`
-}
-
 export function fileMimeType(path: string) {
   const extension =
     path.split(/[?#]/)[0]!.split(".").at(-1)?.toLowerCase() ?? ""

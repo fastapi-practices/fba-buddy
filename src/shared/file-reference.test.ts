@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest"
-import {
-  parseFileReference,
-  resolveReferencePath,
-  mediaKind,
-} from "./file-reference"
+import { parseFileReference, mediaKind } from "./file-reference"
 
 describe("workspace references", () => {
   it.each([
@@ -40,13 +36,7 @@ describe("workspace references", () => {
     "README.md\nother",
     "%E0%A4%A",
   ])("rejects %s", (value) => expect(parseFileReference(value)).toBeNull())
-  it("resolves Markdown assets relative to the document and classifies query-bearing media", () => {
-    expect(resolveReferencePath("../images/chart.png", "docs/guide")).toBe(
-      "docs/guide/../images/chart.png"
-    )
-    expect(resolveReferencePath("/workspace/chart.png", "docs")).toBe(
-      "/workspace/chart.png"
-    )
+  it("classifies query-bearing media", () => {
     expect(mediaKind("https://example.com/clip.MP4?token=1#t=3")).toBe("video")
   })
 })

@@ -34,7 +34,6 @@ export function ToolCall({
   resultContent,
   running,
   waitingForUser,
-  changeStats,
   outcome,
   open,
   onOpenChange,
@@ -50,9 +49,7 @@ export function ToolCall({
   running: boolean
   /** 等待用户处理，计时不受整轮运行状态影响 */
   waitingForUser?: boolean
-  /** 编辑操作的增删行数，显示在轨迹描述里 */
-  changeStats?: { additions: number; deletions: number }
-  outcome?: "declined" | "stopped" | "failed" | "unknown"
+  outcome?: "declined" | "stopped" | "skipped" | "failed" | "unknown"
   open: boolean
   onOpenChange: (open: boolean) => void
   className?: string
@@ -82,41 +79,18 @@ export function ToolCall({
   const failed = outcome === "failed"
   const hasOutput = Boolean(resultContent || result.trim())
   const title = `${label}${query ? ` ${query}` : ""}`
-  const changes = changeStats
-    ? `${changeStats.additions ? `+${changeStats.additions} ` : ""}${
-        changeStats.deletions ? `−${changeStats.deletions}` : ""
-      }`.trim()
-    : ""
   const line = (
     <TraceLine status={running ? "running" : failed ? "error" : undefined}>
       <TraceIcon>{Icon ? <Icon /> : <WrenchIcon />}</TraceIcon>
       <TraceTitle>{running ? `${activeLabel} ${query}` : title}</TraceTitle>
-      {changes || duration ? (
-        <TraceDescription>
-          {changes ? (
-            <span className="font-mono tabular-nums">
-              {changeStats!.additions ? (
-                <span className="text-[var(--diff-added)]">
-                  +{changeStats!.additions}
-                </span>
-              ) : null}{" "}
-              {changeStats!.deletions ? (
-                <span className="text-[var(--diff-removed)]">
-                  −{changeStats!.deletions}
-                </span>
-              ) : null}
-            </span>
-          ) : null}
-          {changes && duration ? " · " : null}
-          {duration}
-        </TraceDescription>
-      ) : null}
+      {duration ? <TraceDescription>{duration}</TraceDescription> : null}
     </TraceLine>
   )
 
   if (
     running ||
     !hasOutput ||
+    outcome === "skipped" ||
     outcome === "declined" ||
     outcome === "stopped"
   )

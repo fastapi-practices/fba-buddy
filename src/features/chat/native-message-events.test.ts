@@ -70,6 +70,7 @@ describe("native AG-UI event sequences", () => {
   it.each([
     ["failed", "error", true],
     ["denied", "declined", false],
+    ["skipped", "skipped", false],
     ["interrupted", "stopped", false],
   ])(
     "keeps tool %s outcomes independent of overall run success",

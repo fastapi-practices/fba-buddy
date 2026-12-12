@@ -35,7 +35,7 @@ import type {
   SnapshotMessage,
 } from "@/lib/types"
 import jsonpatch, { type Operation } from "fast-json-patch"
-import { ActivityMessageSchema } from "@ag-ui/core"
+import { ActivityMessageSchema } from "@ag-ui/core/schemas"
 
 export function latestAgentState(messages: readonly ChatMessage[]): unknown {
   return (

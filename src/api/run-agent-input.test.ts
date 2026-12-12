@@ -13,6 +13,7 @@ describe("createRunAgentInput", () => {
     expect(body).toEqual({
       threadId: "conv-1",
       runId: expect.any(String),
+      protocolVersion: "1.0",
       messages: [{ id: "m1", role: "user", content: "hi" }],
       tools: [],
       context: [],

@@ -6,7 +6,6 @@ import {
   dataSourceSignal,
 } from "@/lib/account-source"
 import { invalidateHistoryCache } from "@/api/history-cache"
-import { withExecutionStream } from "@/api/local-execution"
 import { apiRequest, apiStream } from "@/api/http"
 import { throwIfStreamFailed } from "@/api/stream"
 import { toChatRegenerateBody } from "@/api/chat-body"
@@ -93,7 +92,6 @@ export function listConversations(
     q?: string
     archived?: boolean
     surface?: ConversationSurface
-    view?: AgentMode
     agent_mode?: AgentMode
     cursor?: string | null
     size?: number
@@ -116,9 +114,6 @@ export function listConversations(
   }
   if (params.surface) {
     search.set("surface", params.surface)
-  }
-  if (params.view) {
-    search.set("view", params.view)
   }
   if (params.agent_mode) {
     search.set("agent_mode", params.agent_mode)
@@ -385,47 +380,22 @@ export async function regenerateMessage(
   },
   signal?: AbortSignal
 ) {
-  return withExecutionStream(
-    conversationId,
-    body.forwarded_props,
-    async (props) => {
-      const response = await apiStream(
-        `/conversations/${conversationId}/messages/${pk}/regenerate`,
-        {
-          method: "POST",
-          body: JSON.stringify(
-            toChatRegenerateBody({
-              ...body,
-              threadId: conversationId,
-              forwarded_props: props,
-            })
-          ),
-          signal,
-          headers: {
-            Accept: "text/event-stream",
-          },
-        }
-      )
-      await throwIfStreamFailed(
-        response,
-        translateCurrent("common.regenerateFailed")
-      )
-      return response
-    },
-    signal
-  )
-}
-
-export function resolveCodingApproval(
-  conversationId: string,
-  requestId: string,
-  approved: boolean
-) {
-  return apiRequest<null>(
-    `/conversations/${conversationId}/approvals/${requestId}`,
+  const response = await apiStream(
+    `/conversations/${conversationId}/messages/${pk}/regenerate`,
     {
       method: "POST",
-      body: JSON.stringify({ approved }),
+      body: JSON.stringify(
+        toChatRegenerateBody({ ...body, threadId: conversationId })
+      ),
+      signal,
+      headers: {
+        Accept: "text/event-stream",
+      },
     }
   )
+  await throwIfStreamFailed(
+    response,
+    translateCurrent("common.regenerateFailed")
+  )
+  return response
 }
