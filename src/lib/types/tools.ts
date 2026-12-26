@@ -9,6 +9,10 @@ export type WebSearchOption = {
 
 export type McpItem = {
   id: number
+  category?: string | null
+  icon?: string | null
+  can_clone?: boolean
+  sort?: number
   name: string
   description: string | null
   type: number

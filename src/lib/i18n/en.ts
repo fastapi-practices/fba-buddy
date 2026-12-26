@@ -28,6 +28,11 @@ export const EN = {
   "common.composerHasDraft":
     "The composer contains a draft. Send or save it first.",
   "common.mcpApp": "Plugin app",
+  "common.mcpCatalog": "Tools, resources and prompts",
+  "common.inspectMcp": "Test connection and list capabilities",
+  "common.mcpReadOnly": "Read only",
+  "common.mcpMayWrite": "May write",
+  "common.mcpPreview": "Preview content",
   "common.mcpAppRequest": "App requests approval",
   "common.mcpAppLoading": "Loading app",
   "common.mcpAppUnavailable": "Could not load app. Retry",
@@ -129,14 +134,11 @@ export const EN = {
   "common.resources": "Resources",
   "common.artifactLocalFile":
     "Open this file in its original local or sandbox workspace",
-  "oauth.description":
-    "Sign in and authorize in your browser, then return to AI Buddy to confirm the connection.",
+  "oauth.account": "Account connection",
   "oauth.connected": "Connected",
   "oauth.notConnected": "Not connected",
-  "oauth.notConfigured":
-    "OAuth is not enabled for this plugin. Please contact an administrator.",
-  "oauth.connect": "Connect account",
-  "oauth.reconnect": "Reconnect account",
+  "oauth.connect": "Connect",
+  "oauth.reconnect": "Reconnect",
   "oauth.checkConnection": "Check plugin connection",
   "oauth.checkFailed":
     "Couldn't verify the plugin connection. Check it and try again.",
@@ -144,15 +146,12 @@ export const EN = {
     "This run failed. You can check the account connections for the selected plugins.",
   "oauth.disconnect": "Disconnect",
   "oauth.openBrowser": "Authorize in browser",
-  "oauth.waiting":
-    "Return to the app after authorization and click “I've completed authorization” to confirm. You can also reopen the current authorization page.",
-  "oauth.completed": "I've completed authorization",
+  "oauth.waiting": "Return to AI Buddy after authorizing in your browser.",
   "oauth.refresh": "Refresh connection status",
   "oauth.expired":
     "This authorization link has expired. Please connect your account again.",
   "oauth.browserFailed":
     "Unable to open the authorization page. Please retry “Authorize in browser”.",
-  "oauth.expires": "Access token expires: {time}",
   "oauth.connectionRequired": "Connect your account before using this plugin.",
   "oauth.invalidUrl": "The authorization URL must use HTTPS",
   "audit.title": "Tool approval history",
@@ -1197,8 +1196,6 @@ export const EN = {
   "common.startTheMcpServerAsALocalProcess":
     "Start the plugin as a local process",
   "common.status": "Status",
-  "common.stdioIsAvailableToSuperusersOnly":
-    "stdio is available to superusers only",
   "common.localMcpUnavailable":
     "Local MCP unavailable. Connect on the original device.",
   "common.localMcpStart": "Start on this device",
@@ -1433,8 +1430,6 @@ export const EN = {
     "Fill in the bot token and set the inbound URL as the webhook",
   "hints.fillInTheEnterpriseAppCredentialsAndSetTheInboundUrlAsTheCallback":
     "Fill in the enterprise app credentials and set the inbound URL as the callback",
-  "hints.fillInTheNameAndConnectionStdioIsForSuperusersOnly":
-    "Fill in the name and connection. stdio is for superusers only",
   "hints.forExampleEveryDayAt90009": "For example every day at 9:00: 0 9 * * *",
   "hints.generateOrEditOpenaiResponsesOnlyDefaultIsAuto":
     "Generate or edit. OpenAI Responses only; default is Auto",
@@ -1632,29 +1627,6 @@ export const EN = {
   "models.deleteModelConfirmation": "Delete model “{name}”?",
   "models.modelUpdated": "Model updated",
   "models.remoteModelsLoading": "Loading provider models",
-  "oauth.configuration": "OAuth configuration",
-  "oauth.configurationDescription":
-    "Configure the platform OAuth client. Saving invalidates all current user authorizations.",
-  "oauth.redirectUri": "Server redirect URI",
-  "oauth.redirectUriHint":
-    "Register this URI with the MCP provider's OAuth client",
-  "oauth.enabled": "Enable OAuth",
-  "oauth.authorizationUrl": "Authorization endpoint",
-  "oauth.tokenUrl": "Token endpoint",
-  "oauth.clientId": "Client ID",
-  "oauth.clientSecret": "Client secret",
-  "oauth.clientSecretKeep": "Leave blank to keep the current secret",
-  "oauth.clientSecretConfigured": "A client secret is saved",
-  "oauth.scope": "Scope",
-  "oauth.scopeHint": "Space-separated scopes; may be empty",
-  "oauth.tokenEndpointAuthMethod": "Token endpoint authentication",
-  "oauth.authMethodNone": "No client authentication",
-  "oauth.authMethodPost": "client_secret_post",
-  "oauth.authMethodBasic": "client_secret_basic",
-  "oauth.configSaved": "OAuth configuration saved",
-  "oauth.configFailed": "Could not load OAuth configuration",
-  "oauth.clientSecretRequired":
-    "This authentication method requires a client secret",
   "common.tryTheseCommonTasks": "Try these common tasks",
   "cronExample.aiNewsTitle": "Daily AI news digest",
   "cronExample.aiNewsDescription":

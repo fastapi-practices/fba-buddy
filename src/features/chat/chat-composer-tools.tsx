@@ -1,3 +1,4 @@
+import { manageLocalMcp, useLocalMcps } from "@/features/mcp/local-mcp"
 import { useAgentMode } from "@/features/chat/conversation-mode"
 import {
   useCallback,
@@ -47,7 +48,7 @@ import { TooltipHint } from "@/components/ui/tooltip"
 import { Spinner } from "@/components/ui/spinner"
 import { listMcps, listQuickPhrases, listWebSearchOptions } from "@/api"
 import { ApiError, apiErrorMessage, isAbortError } from "@/api/http"
-import { getMcpOauth } from "@/api/mcp-oauth"
+import { getMcpOauth, type McpOauthStatus } from "@/api/mcp-oauth"
 import { queryKeys } from "@/api/query-keys"
 import { ComposerAttachMenu } from "@/features/chat/composer-attach-menu"
 import { ComposerAssistantChip } from "@/features/chat/composer-assistant-chip"
@@ -65,6 +66,10 @@ import { useChatRuntimeState } from "@/features/chat/chat-runtime"
 import { filterChatProviders } from "@/features/image/image-models"
 import { getModelThinking, normalizeModelId } from "@/features/chat/model-meta"
 import { useModelCatalog } from "@/features/chat/modelpedia-client"
+import {
+  findPendingMcp,
+  type PendingMcpConnection,
+} from "@/features/chat/mcp-connections"
 import { McpOauth } from "@/features/mcp/mcp-oauth"
 import {
   isMcpOauthEligible,
@@ -236,17 +241,16 @@ export function ChatComposerTools({
   const paneSlots = useContext(ChatPaneSlotsContext)
   // 对话中途换模型要留检查点，得知道当前已有多少条用户消息
   const userMessageCount = useChatRuntimeState(
-    (state) => state.thread.messages.filter((item) => item.role === "user").length
+    (state) =>
+      state.thread.messages.filter((item) => item.role === "user").length
   )
   const selectionRequest = useRef<AbortController | null>(null)
   const [pendingMcp, setPendingMcp] = useState<{
     id: number
     epoch: number
   } | null>(null)
-  const [connectionMcp, setConnectionMcp] = useState<{
-    id: number
-    epoch: number
-  } | null>(null)
+  const [connectionMcp, setConnectionMcp] =
+    useState<PendingMcpConnection | null>(null)
   const mcpsQuery = useQuery({
     queryKey: queryKeys.mcps(),
     queryFn: listMcps,
@@ -259,13 +263,14 @@ export function ChatComposerTools({
     queryKey: queryKeys.webSearchOptions(),
     queryFn: listWebSearchOptions,
   })
-  const mcps = mcpsQuery.data ?? []
+  const localMcps = useLocalMcps()
+  const mcps: McpItem[] = [...localMcps, ...(mcpsQuery.data ?? [])]
   const phrases = phrasesQuery.data ?? []
-  const selectedMcps = composer.mcp_ids ?? []
-  const connectingMcp =
-    connectionMcp?.epoch === epoch
-      ? mcps.find((mcp) => mcp.id === connectionMcp.id)
-      : undefined
+  const selectedMcps = [
+    ...(composer.mcp_ids ?? []),
+    ...localMcps.filter((item) => item.connected).map((item) => item.id),
+  ]
+  const connectingMcp = findPendingMcp(mcpsQuery.data, connectionMcp, epoch)
   const checkingMcpId = pendingMcp?.epoch === epoch ? pendingMcp.id : null
   const modelIds = useMemo(
     () =>
@@ -352,7 +357,41 @@ export function ChatComposerTools({
     if (next.length !== selected.length) state.setMcpIds(next)
   }, [mcpsQuery.data, mcpsQuery.isSuccess])
 
+  function finishSelection(
+    pending: PendingMcpConnection,
+    status: McpOauthStatus
+  ) {
+    const current = findPendingMcp(
+      queryClient.getQueryData<McpItem[]>(queryKeys.mcps()),
+      pending,
+      useAccountSourceStore.getState().epoch
+    )
+    if (!current) return
+    if (status.configured && !status.connected) {
+      setConnectionMcp(pending)
+      return
+    }
+    const state = useComposerStore.getState()
+    const selected = state.mcp_ids ?? []
+    if (!selected.includes(current.id))
+      state.setMcpIds([...selected, current.id])
+  }
+
   async function toggleMcp(mcp: McpItem) {
+    if (mcp.type === 0) {
+      setPendingMcp({ id: mcp.id, epoch })
+      try {
+        await manageLocalMcp({
+          action: selectedMcps.includes(mcp.id) ? "stop" : "start",
+          id: mcp.id,
+        })
+      } catch (error) {
+        notifyError(apiErrorMessage(error, t("common.localMcpUnavailable")))
+      } finally {
+        setPendingMcp(null)
+      }
+      return
+    }
     const state = useComposerStore.getState()
     if (state.mcp_ids?.includes(mcp.id)) {
       state.toggleMcp(mcp.id)
@@ -373,28 +412,10 @@ export function ChatComposerTools({
       if (
         controller.signal.aborted ||
         useAccountSourceStore.getState().epoch !== epoch
-      ) {
+      )
         return
-      }
-      const current = queryClient
-        .getQueryData<McpItem[]>(queryKeys.mcps())
-        ?.find((item) => item.id === mcp.id)
-      if (
-        !current ||
-        current.type !== mcp.type ||
-        current.url !== mcp.url ||
-        current.user_id !== mcp.user_id
-      ) {
-        return
-      }
       queryClient.setQueryData(mcpOauthQueryKey(mcp, epoch), status)
-      if (status.configured && !status.connected) {
-        setConnectionMcp({ id: mcp.id, epoch })
-        return
-      }
-      const latest = useComposerStore.getState()
-      const selected = latest.mcp_ids ?? []
-      if (!selected.includes(mcp.id)) latest.setMcpIds([...selected, mcp.id])
+      finishSelection({ mcp, epoch }, status)
     } catch (error) {
       if (
         controller.signal.aborted ||
@@ -665,6 +686,7 @@ export function ChatComposerTools({
                 >
                   {checkingMcpId === mcp.id ? <Spinner /> : <PlugIcon />}
                   {mcp.name}
+                  {mcp.type === 0 ? " · STDIO" : null}
                 </DropdownMenuCheckboxItem>
               ))
             )
@@ -748,7 +770,13 @@ export function ChatComposerTools({
                   {t("oauth.connectionRequired")}
                 </DialogDescription>
               </DialogHeader>
-              <McpOauth mcp={connectingMcp} />
+              <McpOauth
+                mcp={connectingMcp}
+                onConnected={(status) => {
+                  if (connectionMcp) finishSelection(connectionMcp, status)
+                  setConnectionMcp(null)
+                }}
+              />
             </>
           ) : null}
         </DialogContent>

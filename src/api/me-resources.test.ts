@@ -69,8 +69,16 @@ describe("client write resources use JWT /me or user-owned paths", () => {
     await createMyKnowledgeBase({ name: "我的知识库" })
     await updateMyKnowledgeBase(5, { name: "知识库" })
     await deleteMyKnowledgeBase(5)
-    await createMyMcp({ name: "我的 MCP", type: 0, command: "npx" })
-    await updateMyMcp(6, { name: "MCP", type: 0, command: "npx" })
+    await createMyMcp({
+      name: "我的 MCP",
+      type: 2,
+      url: "https://example.com/mcp",
+    })
+    await updateMyMcp(6, {
+      name: "MCP",
+      type: 2,
+      url: "https://example.com/mcp",
+    })
     await deleteMyMcp(6)
     await createMySubagent({
       name: "研究员",
@@ -220,13 +228,32 @@ describe("client write resources use JWT /me or user-owned paths", () => {
     )
   })
 
-  it("creates a user MCP with connection fields only", async () => {
-    await createMyMcp({ name: "stdio", type: 0, command: "npx" })
-    const init = vi.mocked(fetch).mock.calls[0]?.[1] as RequestInit
-    expect(JSON.parse(String(init.body))).toEqual({
-      name: "stdio",
+  it("blocks STDIO credentials at every HTTP write boundary", () => {
+    const local = {
+      name: "local",
       type: 0,
       command: "npx",
+      env: { TOKEN: "private-value" },
+    }
+    expect(() => createMyMcp(local)).toThrow("STDIO")
+    expect(() => updateMyMcp(6, { ...local, type: 2 })).toThrow("STDIO")
+    expect(() =>
+      importMyMcps(JSON.stringify({ mcpServers: { local } }))
+    ).toThrow("STDIO")
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it("creates a remote MCP with connection fields only", async () => {
+    await createMyMcp({
+      name: "remote",
+      type: 2,
+      url: "https://example.com/mcp",
+    })
+    const init = vi.mocked(fetch).mock.calls[0]?.[1] as RequestInit
+    expect(JSON.parse(String(init.body))).toEqual({
+      name: "remote",
+      type: 2,
+      url: "https://example.com/mcp",
     })
     expect(JSON.parse(String(init.body))).not.toHaveProperty("is_preset")
     expect(JSON.parse(String(init.body))).not.toHaveProperty("allowed_tools")

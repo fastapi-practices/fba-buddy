@@ -32,7 +32,20 @@ useSessionStore.persist.setOptions({
   },
 })
 await useSessionStore.persist.rehydrate()
-useSessionStore.setState({ accessToken: "local-rendering-preview", user: null })
+useSessionStore.setState({
+  accessToken: "local-rendering-preview",
+  user: {
+    id: 1,
+    uuid: "preview",
+    username: "preview",
+    nickname: "Preview",
+    avatar: null,
+    email: null,
+    is_superuser: false,
+    is_staff: false,
+    is_multi_login: false,
+  },
+})
 // 预览页按已登录账号处理，接口才会真正发起请求，菜单里才有真实条目
 await initializeAccountSource()
 useComposerStore.setState({

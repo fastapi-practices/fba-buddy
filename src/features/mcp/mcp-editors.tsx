@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo } from "react"
+import { useEffect, useId } from "react"
 import { Controller, type Control } from "react-hook-form"
 
 import { createMyMcp, importMyMcps, updateMyMcp } from "@/api"
@@ -36,13 +36,14 @@ import {
   mcpEditorSchema,
   mcpEditorValuesFromItem,
   mcpImportSchema,
+  splitMcpImport,
   mcpWriteBodyFromEditor,
   type McpEditorValues,
 } from "@/features/mcp/mcp"
 import { useT } from "@/hooks/use-t"
 import { useZodForm } from "@/hooks/use-zod-form"
 import { notifyError } from "@/lib/notify"
-import { useSessionStore } from "@/lib/session"
+import { localConfig, manageLocalMcp } from "./local-mcp"
 import type { McpItem } from "@/lib/types"
 
 export function CreateMcpDialog({
@@ -56,15 +57,9 @@ export function CreateMcpDialog({
 }) {
   const t = useT()
   const formId = useId()
-  const isSuperuser =
-    useSessionStore((state) => state.user?.is_superuser) === true
-  const typeItems = useMemo(
-    () =>
-      isSuperuser
-        ? MCP_TYPE_ITEMS
-        : MCP_TYPE_ITEMS.filter((item) => item.value !== "0"),
-    [isSuperuser]
-  )
+  const typeItems = window.buddyDesktop?.localMcp
+    ? MCP_TYPE_ITEMS
+    : MCP_TYPE_ITEMS.filter((item) => item.value !== "0")
   const form = useZodForm(mcpEditorSchema, {
     defaultValues: EMPTY_MCP_EDITOR,
   })
@@ -78,7 +73,10 @@ export function CreateMcpDialog({
 
   async function onSubmit(values: McpEditorValues) {
     try {
-      await createMyMcp(mcpWriteBodyFromEditor(values))
+      const body = mcpWriteBodyFromEditor(values)
+      if (body.type === 0)
+        await manageLocalMcp({ action: "save", configs: [localConfig(body)] })
+      else await createMyMcp(body)
       await onCreated()
       onOpenChange(false)
       form.reset(EMPTY_MCP_EDITOR)
@@ -200,8 +198,6 @@ export function EditMcpDialog({
 }) {
   const t = useT()
   const formId = useId()
-  const isSuperuser =
-    useSessionStore((state) => state.user?.is_superuser) === true
   const form = useZodForm(mcpEditorSchema, {
     defaultValues: mcp ? mcpEditorValuesFromItem(mcp) : EMPTY_MCP_EDITOR,
   })
@@ -220,22 +216,22 @@ export function EditMcpDialog({
     if (!mcp) {
       return
     }
-    if (mcpType === 0 && !isSuperuser) {
-      notifyError(t("common.stdioIsAvailableToSuperusersOnly"))
-      return
-    }
     try {
-      await updateMyMcp(
-        mcp.id,
-        mcpWriteBodyFromEditor(values, {
-          type: mcpType,
-          description: mcp.description,
-          timeout: mcp.timeout,
-          read_timeout: mcp.read_timeout,
-          tool_prefix: mcp.tool_prefix,
-          include_instructions: mcp.include_instructions,
+      const body = mcpWriteBodyFromEditor(values, {
+        type: mcpType,
+        description: mcp.description,
+        timeout: mcp.timeout,
+        read_timeout: mcp.read_timeout,
+        tool_prefix: mcp.tool_prefix,
+        include_instructions: mcp.include_instructions,
+      })
+      if (mcpType === 0)
+        await manageLocalMcp({
+          action: "save",
+          configs: [localConfig(body)],
+          id: mcp.id,
         })
-      )
+      else await updateMyMcp(mcp.id, body)
       await onSaved()
       onOpenChange(false)
       form.reset(EMPTY_MCP_EDITOR)
@@ -333,11 +329,13 @@ export function ImportMcpJsonDialog({
 
   async function onSubmit(values: { jsonText: string }) {
     try {
-      const result = await importMyMcps(values.jsonText)
+      const { local, remote } = splitMcpImport(values.jsonText)
+      if (local.length) await manageLocalMcp({ action: "save", configs: local })
+      const result = remote ? await importMyMcps(remote) : null
       await onImported()
       onOpenChange(false)
       form.reset({ jsonText: "" })
-      if (result.created === 0 && result.skipped.length > 0) {
+      if (result && result.created === 0 && result.skipped.length > 0) {
         notifyError(t("common.nothingCreatedThoseNamesAlreadyExist"))
       }
     } catch (error) {

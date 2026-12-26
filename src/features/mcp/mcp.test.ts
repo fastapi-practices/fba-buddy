@@ -6,6 +6,7 @@ import {
   mcpMatchesQuery,
   mcpTypeLabel,
   mcpWriteBodyFromEditor,
+  splitMcpImport,
 } from "@/features/mcp/mcp"
 import type { McpItem } from "@/lib/types"
 
@@ -26,16 +27,16 @@ describe("mcp helpers", () => {
     expect(mcpTypeLabel(2)).toBe("HTTP")
   })
 
-  it("prefers url, then command, then description", () => {
+  it("keeps shared service descriptions out of connection details", () => {
     expect(mcpEndpoint(mcp)).toBe("https://example.com/mcp")
-    expect(
-      mcpEndpoint({ url: "", command: "npx demo", description: "x" })
-    ).toBe("npx demo")
+    expect(mcpEndpoint({ url: "", command: "npx demo" })).toBe("npx demo")
+    expect(mcpEndpoint({ ...mcp, url: null })).toBe("")
   })
 
   it("filters by name, endpoint, or type", () => {
     expect(mcpMatchesQuery(mcp, "网页")).toBe(true)
     expect(mcpMatchesQuery(mcp, "HTTP")).toBe(true)
+    expect(mcpMatchesQuery({ ...mcp, category: "调研" }, "调研")).toBe(true)
     expect(mcpMatchesQuery(mcp, "stdio")).toBe(false)
   })
 })
@@ -75,4 +76,22 @@ describe("mcpEditorSchema", () => {
       headers: { Authorization: "Bearer x" },
     })
   })
+})
+
+it("separates desktop commands and credentials before sending a mixed import", () => {
+  const local = {
+    command: "uvx",
+    args: ["--directory", "a b"],
+    env: { TOKEN: "local-only" },
+  }
+  const remote = { url: "https://example.com/mcp" }
+  const result = splitMcpImport(
+    JSON.stringify({ mcpServers: { test: local, docs: remote } })
+  )
+  expect(result.local).toEqual([{ name: "test", ...local }])
+  expect(JSON.parse(result.remote!)).toEqual({ mcpServers: { docs: remote } })
+  expect(splitMcpImport(JSON.stringify(local)).remote).toBeNull()
+  expect(() =>
+    splitMcpImport(JSON.stringify({ ...local, ...remote }))
+  ).toThrow()
 })

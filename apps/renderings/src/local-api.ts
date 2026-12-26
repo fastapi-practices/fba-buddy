@@ -47,6 +47,7 @@ export function askLocalPreviewInput(requestId: string) {
   asked.add(requestId)
 }
 export function installLocalPreviewApi() {
+  let previewMcpConnected = false
   const nativeFetch = window.fetch.bind(window)
   window.fetch = async (input, init) => {
     const raw = input instanceof Request ? input.url : String(input)
@@ -114,7 +115,24 @@ export function installLocalPreviewApi() {
     else if (path === "/model-options") data = previewProviders
     else if (path === "/projects/all") data = previewProjects
     else if (path === "/mcps/all") data = previewMcps
-    else if (path === "/quick-phrases/all") data = previewQuickPhrases
+    else if (path === "/mcps/21/oauth/authorize" && method === "POST") {
+      previewMcpConnected = true
+      data = {
+        authorization_url: "https://mcp.example.com/authorize",
+        expires_seconds: 300,
+      }
+    } else if (/^\/mcps\/\d+\/oauth$/.test(path)) {
+      const configured = path === "/mcps/21/oauth"
+      if (method === "DELETE" && configured) previewMcpConnected = false
+      data =
+        method === "DELETE"
+          ? null
+          : {
+              configured,
+              connected: configured && previewMcpConnected,
+              expires_time: null,
+            }
+    } else if (path === "/quick-phrases/all") data = previewQuickPhrases
     else if (path === "/web-search-options") data = previewWebSearchOptions
     else if (path === "/skills/all") data = previewSkills
     else if (path === "/knowledges/all")

@@ -28,18 +28,24 @@ type Authorization = { url: string; expiresAt: number }
 type AuthorizationAttempt = { invalidated: boolean; disconnected: boolean }
 type Action = "authorize" | "disconnect" | "open" | "refresh"
 
-export function McpOauth({ mcp }: { mcp: McpItem }) {
+type McpOauthProps = {
+  mcp: McpItem
+  onConnected?: (status: McpOauthStatus) => void
+}
+
+export function McpOauth({ mcp, onConnected }: McpOauthProps) {
   const epoch = useAccountSourceStore((state) => state.epoch)
   if (!isMcpOauthEligible(mcp)) return null
   return (
     <McpOauthConnection
       key={`${epoch}:${mcp.id}:${mcp.type}:${mcp.url}`}
       mcp={mcp}
+      onConnected={onConnected}
     />
   )
 }
 
-function McpOauthConnection({ mcp }: { mcp: McpItem }) {
+function McpOauthConnection({ mcp, onConnected }: McpOauthProps) {
   const t = useT()
   const queryClient = useQueryClient()
   const epoch = useAccountSourceStore((state) => state.epoch)
@@ -60,6 +66,17 @@ function McpOauthConnection({ mcp }: { mcp: McpItem }) {
     (inaccessible || (data && (!data.configured || data.connected)))
   )
     setAuthorization(null)
+
+  useEffect(() => {
+    if (
+      status.isSuccess &&
+      !status.isFetching &&
+      data?.configured &&
+      data.connected
+    ) {
+      onConnected?.(data)
+    }
+  }, [data, onConnected, status.isFetching, status.isSuccess])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -199,17 +216,15 @@ function McpOauthConnection({ mcp }: { mcp: McpItem }) {
   return (
     <ResourceSection
       icon={KeyRoundIcon}
-      label="OAuth"
+      label={t("oauth.account")}
       badge={
-        data && !status.isError ? (
+        !status.isError ? (
           <Badge variant={data.connected ? "secondary" : "outline"}>
             {t(data.connected ? "oauth.connected" : "oauth.notConnected")}
           </Badge>
         ) : null
       }
     >
-      <p className="text-sm text-muted-foreground">{t("oauth.description")}</p>
-      {status.isLoading ? <Spinner aria-label={t("common.loading")} /> : null}
       {error || status.isError ? (
         <Alert variant="destructive">
           <AlertDescription>
@@ -217,18 +232,13 @@ function McpOauthConnection({ mcp }: { mcp: McpItem }) {
           </AlertDescription>
         </Alert>
       ) : null}
-      {data?.connected && data.expires_time && !status.isError ? (
-        <p className="text-xs text-muted-foreground">
-          {t("oauth.expires", { time: data.expires_time })}
-        </p>
-      ) : null}
-      {expired && data?.configured && !data.connected ? (
+      {expired && !data.connected ? (
         <p role="status" className="text-sm text-muted-foreground">
           {t("oauth.expired")}
         </p>
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
-        {data?.configured && !status.isError ? (
+        {!waiting && !status.isError ? (
           <>
             <Button
               type="button"
@@ -258,25 +268,21 @@ function McpOauthConnection({ mcp }: { mcp: McpItem }) {
             ) : null}
           </>
         ) : null}
-        <Button
-          type="button"
-          variant="ghost"
-          disabled={busy}
-          onClick={() => void perform("refresh")}
-        >
-          {action === "refresh" ? (
-            <Spinner data-icon="inline-start" />
-          ) : (
-            <RefreshCwIcon data-icon="inline-start" />
-          )}
-          {t(
-            status.isError
-              ? "common.retry"
-              : data?.configured && !data.connected
-                ? "oauth.completed"
-                : "oauth.refresh"
-          )}
-        </Button>
+        {waiting || status.isError ? (
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={busy}
+            onClick={() => void perform("refresh")}
+          >
+            {action === "refresh" ? (
+              <Spinner data-icon="inline-start" />
+            ) : (
+              <RefreshCwIcon data-icon="inline-start" />
+            )}
+            {t(status.isError ? "common.retry" : "oauth.refresh")}
+          </Button>
+        ) : null}
       </div>
       {waiting ? (
         <div className="flex flex-col items-start gap-2">

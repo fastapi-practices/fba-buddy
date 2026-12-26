@@ -10,6 +10,7 @@ import { toast } from "@/components/ui/toast"
 import {
   checkSelectedMcpConnections,
   createMcpFailureRecovery,
+  findPendingMcp,
   isMcpRecoveryEvent,
   notifyMcpConnectionCheck,
   readMcpRunEvents,
@@ -52,6 +53,17 @@ beforeEach(() => {
 })
 
 afterEach(() => queryClient.clear())
+
+it("resumes a pending selection only for the same account and MCP endpoint", () => {
+  const pending = { mcp, epoch: 3 }
+  expect(findPendingMcp([mcp], pending, 3)).toBe(mcp)
+  expect(findPendingMcp([mcp], pending, 4)).toBeUndefined()
+  expect(findPendingMcp([], pending, 3)).toBeUndefined()
+  expect(
+    findPendingMcp([{ ...mcp, url: "https://other.example.com" }], pending, 3)
+  ).toBeUndefined()
+  expect(findPendingMcp([{ ...mcp, user_id: 5 }], pending, 3)).toBeUndefined()
+})
 
 describe("checkSelectedMcpConnections", () => {
   it("skips all requests without selected MCPs", async () => {

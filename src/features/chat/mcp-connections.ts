@@ -15,6 +15,27 @@ import {
 import { translateCurrent } from "@/lib/i18n"
 import type { McpItem } from "@/lib/types"
 
+export type PendingMcpConnection = {
+  mcp: McpItem
+  epoch: number
+}
+
+export function findPendingMcp(
+  mcps: readonly McpItem[] | undefined,
+  pending: PendingMcpConnection | null,
+  epoch: number
+) {
+  if (!pending || pending.epoch !== epoch) return
+  const { mcp } = pending
+  return mcps?.find(
+    (item) =>
+      item.id === mcp.id &&
+      item.type === mcp.type &&
+      item.url === mcp.url &&
+      item.user_id === mcp.user_id
+  )
+}
+
 export type McpConnectionCheck = {
   allowed: boolean
   disconnected?: boolean

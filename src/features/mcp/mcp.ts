@@ -152,10 +152,8 @@ export function mcpTypeLabel(type: number) {
   return "HTTP"
 }
 
-export function mcpEndpoint(
-  mcp: Pick<McpItem, "url" | "command" | "description">
-) {
-  return mcp.url?.trim() || mcp.command?.trim() || mcp.description?.trim() || ""
+export function mcpEndpoint(mcp: Pick<McpItem, "url" | "command">) {
+  return mcp.url?.trim() || mcp.command?.trim() || ""
 }
 
 export function mcpMatchesQuery(mcp: McpItem, query: string): boolean {
@@ -165,10 +163,64 @@ export function mcpMatchesQuery(mcp: McpItem, query: string): boolean {
   }
   return [
     mcp.name,
+    mcp.category,
     mcp.description,
     mcp.url,
     mcp.command,
     mcp.tool_prefix,
     mcpTypeLabel(mcp.type),
   ].some((part) => part?.toLowerCase().includes(needle))
+}
+
+export function splitMcpImport(raw: string) {
+  const parsed: unknown = JSON.parse(raw)
+  const record = z.record(z.string(), z.unknown())
+  const root = record.parse(parsed)
+  const single = ["command", "url", "baseUrl", "type"].some(
+    (key) => typeof root[key] === "string" || typeof root[key] === "number"
+  )
+  const entries = record.parse(
+    root.mcpServers ?? root.servers ?? (single ? { imported: root } : root)
+  )
+  const local = []
+  const remote: Record<string, unknown> = Object.create(null)
+  for (const [key, item] of Object.entries(entries)) {
+    const config = record.parse(item)
+    const type = String(config.type ?? "")
+      .trim()
+      .toLowerCase()
+    if (
+      "command" in config ||
+      "env" in config ||
+      "args" in config ||
+      type === "stdio" ||
+      type === "0"
+    ) {
+      if (
+        !["", "0", "stdio"].includes(type) ||
+        "url" in config ||
+        "baseUrl" in config
+      )
+        throw new Error("Invalid STDIO configuration")
+      local.push({
+        name: z
+          .string()
+          .trim()
+          .min(1)
+          .parse(config.name ?? key),
+        command: z.string().trim().min(1).parse(config.command),
+        args: z.array(z.string()).parse(config.args ?? []),
+        env: z.record(z.string(), z.string()).parse(config.env ?? {}),
+      })
+    } else {
+      remote[key] = config
+    }
+  }
+  if (!Object.keys(entries).length) throw new Error("Empty MCP configuration")
+  return {
+    local,
+    remote: Object.keys(remote).length
+      ? JSON.stringify({ mcpServers: remote })
+      : null,
+  }
 }

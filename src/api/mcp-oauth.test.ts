@@ -1,14 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { useSessionStore } from "@/lib/session"
-import {
-  authorizeMcpOauth,
-  disconnectMcpOauth,
-  getMcpOauth,
-  getMcpOauthConfig,
-  updateMcpOauthConfig,
-  type McpOauthConfigWriteBody,
-} from "./mcp-oauth"
+import { authorizeMcpOauth, disconnectMcpOauth, getMcpOauth } from "./mcp-oauth"
 
 function response(data: unknown, code = 200, status = 200, msg = "ok") {
   return new Response(JSON.stringify({ code, msg, data }), {
@@ -100,52 +93,6 @@ describe("MCP OAuth client contract", () => {
       code: failure.code,
       message: failure.msg,
     })
-  })
-
-  it("reads and updates the administrator OAuth client config", async () => {
-    const config = {
-      configured: true,
-      enabled: true,
-      redirect_uri: "https://buddy.example.test/mcps/42/oauth/callback",
-      authorization_url: "https://oauth.example.test/authorize",
-      token_url: "https://oauth.example.test/token",
-      client_id: "buddy-client",
-      has_client_secret: true,
-      scope: "openid profile",
-      token_endpoint_auth_method: "client_secret_post" as const,
-    }
-    const body: McpOauthConfigWriteBody = {
-      enabled: true,
-      authorization_url: config.authorization_url,
-      token_url: config.token_url,
-      client_id: config.client_id,
-      client_secret: null,
-      scope: config.scope,
-      token_endpoint_auth_method: config.token_endpoint_auth_method,
-    }
-    vi.mocked(fetch)
-      .mockResolvedValueOnce(response(config))
-      .mockResolvedValueOnce(response(null))
-
-    expect(await getMcpOauthConfig(42)).toEqual(config)
-    expect(await updateMcpOauthConfig(42, body)).toBeNull()
-
-    const calls = vi.mocked(fetch).mock.calls
-    expect(calls.map(([url]) => String(url))).toEqual([
-      expect.stringMatching(/\/mcps\/42\/oauth\/config$/),
-      expect.stringMatching(/\/mcps\/42\/oauth\/config$/),
-    ])
-    expect(calls.map(([, init]) => init?.method ?? "GET")).toEqual([
-      "GET",
-      "PUT",
-    ])
-    expect(calls[0]?.[1]?.body).toBeUndefined()
-    expect(calls[1]?.[1]?.body).toBe(JSON.stringify(body))
-    for (const [, init] of calls) {
-      expect(new Headers(init?.headers).get("Authorization")).toBe(
-        "Bearer application-jwt"
-      )
-    }
   })
 
   it("cancels a stale authorization request before sending it", async () => {

@@ -1,4 +1,3 @@
-
 export const queryKeys = {
   projects: () => ["projects"] as const,
   conversations: () => ["conversations"] as const,
@@ -32,7 +31,6 @@ export const queryKeys = {
   artifacts: () => ["artifacts"] as const,
   artifact: (id: number | string) => ["artifacts", id] as const,
   mcps: () => ["mcps"] as const,
-  mcpOauthConfig: (id: number) => ["mcp-oauth-config", id] as const,
   quickPhrases: () => ["quick-phrases"] as const,
   webSearchOptions: () => ["web-search-options"] as const,
   slashCommands: (origin = "web") => ["slash-commands", origin] as const,
