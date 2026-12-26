@@ -1,10 +1,64 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
+import { usePrefsStore } from "@/features/shell/prefs-store"
 
 import {
   toChatCompletionBody,
   toChatRegenerateBody,
   toForwardedPropsApi,
 } from "@/api/chat-body"
+
+it("declares local_shell only as an opted-in desktop work tool", () => {
+  const props = {
+    provider_id: 1,
+    model_id: "demo",
+    agent_mode: "work" as const,
+  }
+  const other = { name: "other", description: "other tool", parameters: {} }
+  const send = () =>
+    toChatCompletionBody({
+      forwarded_props: props,
+      messages: [],
+      tools: [other],
+    })
+  const prefs = usePrefsStore.getState()
+  const getState = vi.spyOn(usePrefsStore, "getState")
+  try {
+    vi.stubGlobal("window", {
+      buddyDesktop: { platform: "darwin", runLocalSandbox: vi.fn() },
+    })
+    expect(send().tools).toEqual([other])
+    getState.mockReturnValue({ ...prefs, localSandbox: true })
+    expect(send().forwardedProps).toEqual({
+      providerId: 1,
+      modelId: "demo",
+      generationType: "text",
+      agentMode: "work",
+    })
+    expect(send().tools).toMatchObject([
+      other,
+      { name: "local_shell", metadata: { shell: "sh" } },
+    ])
+    vi.stubGlobal("window", {
+      buddyDesktop: { platform: "win32", runLocalSandbox: vi.fn() },
+    })
+    expect(
+      toChatRegenerateBody({ threadId: "conv", forwarded_props: props }).tools
+    ).toMatchObject([
+      { name: "local_shell", metadata: { shell: "powershell" } },
+    ])
+    expect(
+      toChatCompletionBody({
+        forwarded_props: { ...props, agent_mode: "chat" },
+        messages: [],
+      }).tools
+    ).toEqual([])
+    vi.stubGlobal("window", {})
+    expect(send().tools).toEqual([other])
+  } finally {
+    getState.mockRestore()
+    vi.unstubAllGlobals()
+  }
+})
 
 describe("toForwardedPropsApi", () => {
   it("emits camelCase keys and leaves HITL approvals off the chat contract", () => {
@@ -123,7 +177,6 @@ describe("toForwardedPropsApi", () => {
     expect(payload.workspaceRef).toEqual({ kind: "skill", id: 17 })
     expect(payload).not.toHaveProperty("workspace_ref")
   })
-
 })
 
 describe("toChatRegenerateBody", () => {

@@ -64,11 +64,19 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - uses: actions/setup-go@v5
+        if: runner.os == 'Windows'
+        with:
+          go-version-file: electron/native/sandbox/go.mod
+          cache-dependency-path: electron/native/sandbox/go.sum
       - run: pnpm install --frozen-lockfile
       - name: Install Linux packaging tools
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install --yes libarchive-tools
       - run: pnpm build
+      - name: Check Windows PowerShell sandbox
+        if: runner.os == 'Windows'
+        run: pnpm exec vitest run electron/local-sandbox.test.ts
       - run: node scripts/pack.mjs ${{ matrix.buildArgs }} --publish never
       - name: List packages
         shell: bash

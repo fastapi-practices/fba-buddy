@@ -29,6 +29,12 @@ const buddyDesktop: BuddyDesktopApi = {
   saveSession: (payload: DesktopSessionPayload) =>
     ipcRenderer.invoke(DESKTOP_CHANNELS.saveSession, payload),
   clearSession: () => ipcRenderer.invoke(DESKTOP_CHANNELS.clearSession),
+  runLocalSandbox: (request) =>
+    ipcRenderer.invoke(DESKTOP_CHANNELS.runLocalSandbox, request),
+  sandboxStatus: (scope) =>
+    ipcRenderer.invoke(DESKTOP_CHANNELS.sandboxStatus, scope),
+  resetSandbox: (scope) =>
+    ipcRenderer.invoke(DESKTOP_CHANNELS.resetSandbox, scope),
   scanLocalSkills: () => ipcRenderer.invoke(DESKTOP_CHANNELS.scanLocalSkills),
   readLocalSkill: (skillPath: string) =>
     ipcRenderer.invoke(DESKTOP_CHANNELS.readLocalSkill, skillPath),

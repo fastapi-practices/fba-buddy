@@ -3,7 +3,7 @@ import { createServer } from "node:net"
 import { fileURLToPath } from "node:url"
 import electronPath from "electron"
 import waitOn from "wait-on"
-import { buildElectron } from "./build-electron.mjs"
+import { buildElectron, buildWindowsSandbox } from "./build-electron.mjs"
 import { buildWindowMaterialAddon } from "./build-window-material.mjs"
 import { buildVisionOcrAddon } from "./build-vision-ocr.mjs"
 import {
@@ -88,6 +88,7 @@ try {
 const origin = `http://${HOST}:${port}`
 
 try {
+  await buildWindowsSandbox({ dev: true })
   await buildElectron()
   await buildWindowMaterialAddon({ quiet: true })
   await buildVisionOcrAddon({ quiet: true })
@@ -119,6 +120,7 @@ function launchElectron() {
 rebuilder = createDesktopRebuilder({
   build: async () => {
     console.info("Electron 源码已更新，正在重新编译")
+    await buildWindowsSandbox({ dev: true })
     await buildElectron()
     await buildWindowMaterialAddon({ quiet: true })
     await buildVisionOcrAddon({ quiet: true })

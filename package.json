@@ -140,6 +140,16 @@
       "minimumSystemVersion": "12.3"
     },
     "win": {
+      "extraResources": [
+        {
+          "from": ".electron-runtime/buddy-sandbox.exe",
+          "to": "buddy-sandbox.exe"
+        },
+        {
+          "from": ".electron-runtime/mxc",
+          "to": "mxc"
+        }
+      ],
       "signAndEditExecutable": true,
       "target": [
         "nsis"

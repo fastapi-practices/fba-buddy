@@ -61,6 +61,11 @@ export const TOOL_STEP_META: Record<
     activeVerb: "common.editing",
     icon: FilePenLineIcon,
   },
+  local_shell: {
+    verb: "common.localSandbox",
+    activeVerb: "common.localSandbox",
+    icon: SquareTerminalIcon,
+  },
   bash: {
     verb: "common.ran",
     activeVerb: "common.running",

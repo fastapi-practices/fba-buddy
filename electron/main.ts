@@ -8,6 +8,7 @@ import {
   type BrowserWindowConstructorOptions,
   type IpcMainInvokeEvent,
 } from "electron"
+import { registerSandboxIpc } from "./sandbox-session"
 import { HistoryCache } from "./history-cache"
 import { registerHistoryCacheIpc } from "./history-cache-ipc"
 import { normalizeAccountSource } from "./account-source"
@@ -234,6 +235,10 @@ function registerIpc() {
       throw new Error("账号数据源不匹配")
     return source
   }
+  const resetSandbox = registerSandboxIpc(
+    assertExecutionFrame,
+    requireAccountSource
+  )
   historyCacheIpc = registerHistoryCacheIpc(
     ipcMain,
     historyCache,
@@ -326,6 +331,7 @@ function registerIpc() {
     }
   )
   ipcMain.handle(DESKTOP_CHANNELS.clearSession, () => {
+    resetSandbox()
     clearSecureSession()
     return true
   })

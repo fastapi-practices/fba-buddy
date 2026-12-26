@@ -65,6 +65,27 @@ it("ignores events without a request id", () => {
   ).toEqual([])
 })
 
+it("preserves a pending sandbox command and never reopens a resolved request", () => {
+  const local = {
+    ...request,
+    kind: "local_sandbox",
+    command: "Write-Output 1\nWrite-Output 2",
+    cloud_available: true,
+    shell: "powershell",
+    expires_at: 1800000000,
+    questions: [],
+  }
+  const pending = normalizeInputRequest(local)!
+  expect(pending).toMatchObject(local)
+  expect(normalizeInputRequest({ ...local, shell: "unknown" })).toBeNull()
+  expect(normalizeInputRequest({ ...local, command: undefined })).toBeNull()
+  const merged = mergeInputRequestLists(
+    [{ ...pending, status: "cancelled" }],
+    [{ request: pending, messageId: "m1" }]
+  )
+  expect(pendingInputRequests(merged)).toEqual([])
+})
+
 it("anchors every request to the message that asked the question", () => {
   const anchors = collectInputRequests([
     assistant("m1", [{ name: "buddy.user_input", value: request }]),
@@ -91,7 +112,11 @@ it("detects a question that is still waiting for an answer", () => {
 it("lists only the requests that still wait for an answer", () => {
   const requests = pendingInputRequests([
     normalizeInputRequest(request)!,
-    normalizeInputRequest({ ...request, request_id: "req-2", status: "answered" })!,
+    normalizeInputRequest({
+      ...request,
+      request_id: "req-2",
+      status: "answered",
+    })!,
   ])
   expect(requests.map((item) => item.request_id)).toEqual(["req-1"])
 })

@@ -12,7 +12,10 @@ export type InputAnswer = {
 }
 export type InputRequest = {
   request_id: string
-  kind: "questions" | "secret"
+  kind: "questions" | "secret" | "local_sandbox"
+  shell?: "powershell" | "sh"
+  cloud_available?: boolean
+  command?: string
   status: "pending" | "answered" | "cancelled"
   title: string | null
   questions: InputQuestion[]

@@ -61,6 +61,14 @@ export function normalizeInputRequest(value: unknown): InputRequest | null {
     row.status === "answered" || row.status === "cancelled"
       ? row.status
       : "pending"
+  if (
+    row.kind === "local_sandbox" &&
+    ((row.shell !== "sh" && row.shell !== "powershell") ||
+      typeof row.command !== "string" ||
+      !row.command.trim() ||
+      typeof row.expires_at !== "number")
+  )
+    return null
   const questions = Array.isArray(row.questions)
     ? row.questions.flatMap((question) => {
         const normalized = questionFromEvent(question)
@@ -73,14 +81,21 @@ export function normalizeInputRequest(value: unknown): InputRequest | null {
       : undefined
   return {
     request_id: requestId,
-    kind: row.kind === "secret" ? "secret" : "questions",
+    kind:
+      row.kind === "local_sandbox" ||
+      row.kind === "secret"
+        ? row.kind
+        : "questions",
+    shell:
+      row.shell === "powershell" || row.shell === "sh" ? row.shell : undefined,
+    cloud_available: row.cloud_available === true || undefined,
+    command: row.kind === "local_sandbox" ? (row.command as string) : undefined,
     status,
     title: typeof row.title === "string" ? row.title : null,
     questions,
     tool_call_id:
       typeof row.tool_call_id === "string" ? row.tool_call_id : null,
-    expires_at:
-      typeof row.expires_at === "number" ? row.expires_at : undefined,
+    expires_at: typeof row.expires_at === "number" ? row.expires_at : undefined,
     secret: secret
       ? {
           label: typeof secret.label === "string" ? secret.label : "",
@@ -108,9 +123,7 @@ function mergeInputRequest(
   }
 }
 
-function inputRequestFromEvent(
-  event: RichEvent
-): InputRequest | null {
+function inputRequestFromEvent(event: RichEvent): InputRequest | null {
   if (event.name !== INPUT_REQUEST_EVENT) return null
   return normalizeInputRequest(event.value)
 }
@@ -154,7 +167,9 @@ export function collectInputRequests(
     for (const request of messageInputRequests(message)) {
       const current = anchors.get(request.request_id)
       anchors.set(request.request_id, {
-        request: current ? mergeInputRequest(current.request, request) : request,
+        request: current
+          ? mergeInputRequest(current.request, request)
+          : request,
         messageId: message.id,
       })
     }
@@ -180,9 +195,7 @@ export function mergeInputRequestLists(
     const current = merged.get(anchor.request.request_id)
     merged.set(
       anchor.request.request_id,
-      current
-        ? mergeInputRequest(current, anchor.request)
-        : anchor.request
+      current ? mergeInputRequest(current, anchor.request) : anchor.request
     )
   }
   return [...merged.values()]

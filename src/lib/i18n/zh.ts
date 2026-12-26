@@ -29,6 +29,30 @@ export const ZH = {
   "common.mcpAppDownload": "下载应用文件",
   "common.mcpAppSendMessage": "发送应用消息",
 
+  "common.localSandbox": "本地沙箱",
+  "common.enableLocalSandbox": "允许工作模式请求本机执行",
+  "hints.localSandbox":
+    "默认离线，工作目录在本会话内复用。可单次执行并预览，或授权本会话自动执行并回传成功输出。关闭后清除授权及临时目录。",
+  "hints.windowsSandbox":
+    "自动检测 MXC，系统不支持时使用 AppContainer。支持多行 PowerShell，无需 WSL2。",
+  "common.sandboxFolder": "读写目录",
+  "common.sandboxTemp": "会话临时目录",
+  "common.sandboxChoose": "选择其他目录",
+  "common.sandboxNetwork": "允许联网",
+  "common.sandboxTools": "扩展 Python、Node、Git 路径",
+  "common.sandboxHeavy": "长任务（180 秒）",
+  "common.sandboxReset": "撤销授权并清空临时目录",
+  "common.sandboxCloud": "请求改用云端（不上传本地文件）",
+  "common.sandboxFailed": "本地执行未成功，输出尚未发送。请检查下方原因。",
+  "common.sandboxShellMismatch":
+    "当前设备不支持此命令语法，请在原设备处理或取消请求",
+  "hints.linuxSandbox": "需要 bubblewrap 和可用的用户命名空间。",
+  "hints.macSandbox": "使用系统自带的 Seatbelt。",
+  "common.reviewCommand": "确认本机执行",
+  "common.sendSandboxOutput": "发送输出给模型",
+  "common.localSandboxDisabled":
+    "请在桌面端的通用设置中开启本地沙箱，或取消请求",
+  "common.sandboxUnavailable": "本次未能在本地沙箱执行。",
   "common.requestExpired": "请求已过期",
   "common.submitting": "正在提交",
   "common.asked": "向用户提问",

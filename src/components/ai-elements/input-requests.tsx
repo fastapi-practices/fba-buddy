@@ -1,4 +1,11 @@
-import { useContext, useEffect, useMemo, useState, type FormEvent } from "react"
+import {
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useState,
+  type FormEvent,
+} from "react"
 import {
   useChatMessage,
   useChatRuntimeState,
@@ -31,13 +38,24 @@ import {
   messageInputRequests,
   pendingInputRequests as pendingInputRequestList,
 } from "@/features/chat/input-requests"
+import { inputQuestionComplete, type InputQuestion } from "@/shared/chat-input"
+import { currentAccountSource } from "@/lib/account-source"
+import type { SandboxStatus } from "@/shared/desktop"
+import { usePrefsStore } from "@/features/shell/prefs-store"
 import {
-  inputQuestionComplete,
-  type InputQuestion,
-} from "@/shared/chat-input"
-import { answerInputRequest, type InputRequest } from "@/api/chat-interactions"
+  answerInputRequest,
+  pendingInputRequests,
+  type InputRequest,
+} from "@/api/chat-interactions"
 import { useConversationAuxiliary } from "@/features/chat/conversation-auxiliary-context"
 import { TurnContentContext } from "./transcript"
+
+const defaultSandbox: SandboxStatus = {
+  approved: false,
+  network: false,
+  tools: false,
+  heavy: false,
+}
 
 function InputRequestPanel({
   request,
@@ -51,6 +69,14 @@ function InputRequestPanel({
   const t = useT()
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({})
+  const localEnabled = usePrefsStore((state) => state.localSandbox)
+  const desktop = window.buddyDesktop
+  const shellMatches =
+    request.shell === (desktop?.platform === "win32" ? "powershell" : "sh")
+  const runLocal = localEnabled && shellMatches && desktop?.runLocalSandbox
+  const [sandbox, setSandbox] = useState(defaultSandbox)
+  const [pickFolder, setPickFolder] = useState(false)
+  const [failed, setFailed] = useState(false)
   const [secret, setSecret] = useState("")
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState("")
@@ -60,8 +86,7 @@ function InputRequestPanel({
     const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(timer)
   }, [request.expires_at])
-  const expired =
-    !!request.expires_at && request.expires_at * 1000 <= now
+  const expired = !!request.expires_at && request.expires_at * 1000 <= now
   const question = request.questions[step]
   const progressLabel = t("common.questionProgress", {
     current: step + 1,
@@ -85,11 +110,71 @@ function InputRequestPanel({
     inputQuestionComplete(item, { answers })
   const valid =
     request.kind === "secret" ? !!secret : request.questions.every(complete)
-  const submit = async (cancelled = false) => {
-    if (submitting) return
+  const submit = async (
+    cancelled = false,
+    useCloud = false,
+    auto?: SandboxStatus
+  ) => {
+    if (disabled) return
     setSubmitting(true)
     setError("")
     try {
+      let reply = useCloud ? { use_cloud: "yes" } : answers
+      if (
+        !cancelled &&
+        !useCloud &&
+        request.kind === "local_sandbox" &&
+        !answers.output
+      ) {
+        const { command, expires_at } = request
+        if (!runLocal || !command || !expires_at) return
+        const source = currentAccountSource()
+        if (!source) throw new Error(t("common.sandboxUnavailable"))
+        const pending = await pendingInputRequests(conversationId)
+        if (
+          !pending.items.some(
+            (item) =>
+              item.request_id === request.request_id &&
+              item.status === "pending" &&
+              item.kind === "local_sandbox" &&
+              item.shell === request.shell &&
+              item.command === command &&
+              item.expires_at === expires_at
+          )
+        ) {
+          onResolved?.("cancelled")
+          return
+        }
+        const { network, tools, heavy } = auto ?? sandbox
+        const result = await runLocal({
+          command,
+          expiresAt: expires_at,
+          requestId: request.request_id,
+          source,
+          conversationId,
+          network,
+          tools,
+          heavy,
+          pickFolder,
+          approvedOnly: !!auto,
+        }).catch((cause: unknown) => {
+          setFailed(true)
+          const detail = cause instanceof Error ? cause.message : String(cause)
+          throw new Error(t("common.sandboxUnavailable") + " " + detail)
+        })
+        if (!result) return
+        reply = { output: result.output }
+        setAnswers(reply)
+        setFailed(result.failed)
+        const current = currentAccountSource()
+        if (
+          !result.share ||
+          !usePrefsStore.getState().localSandbox ||
+          current?.accountId !== source.accountId ||
+          current.backendUrl !== source.backendUrl
+        )
+          return
+      }
       await answerInputRequest(
         conversationId,
         request.request_id,
@@ -97,7 +182,7 @@ function InputRequestPanel({
           ? { cancelled: true }
           : request.kind === "secret"
             ? { secret }
-            : { answers }
+            : { answers: reply }
       )
       setSecret("")
       onResolved?.(cancelled ? "cancelled" : "answered")
@@ -106,6 +191,46 @@ function InputRequestPanel({
     } finally {
       setSubmitting(false)
     }
+  }
+  const resumeSandbox = useEffectEvent((status: SandboxStatus) => {
+    if (disabled || answers.output) return
+    setSandbox(status)
+    if (status.approved) void submit(false, false, status)
+  })
+  useEffect(() => {
+    if (
+      !runLocal ||
+      request.kind !== "local_sandbox" ||
+      request.status !== "pending"
+    )
+      return
+    const source = currentAccountSource()
+    if (!source) return
+    let cancelled = false
+    void desktop
+      ?.sandboxStatus?.({ source, conversationId })
+      .then((status) => {
+        if (!cancelled && status) resumeSandbox(status)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [
+    conversationId,
+    request.kind,
+    request.status,
+    request.request_id,
+    desktop,
+    runLocal,
+  ])
+  const resetSandbox = async () => {
+    const source = currentAccountSource()
+    if (!source) return
+    await desktop?.resetSandbox?.({ source, conversationId })
+    setSandbox(defaultSandbox)
+    setPickFolder(false)
+    setError("")
   }
   const select = (item: InputQuestion, id: string, checked: boolean) => {
     if (disabled) return
@@ -149,7 +274,11 @@ function InputRequestPanel({
       aria-label={request.title ?? request.request_id}
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <strong>{request.title}</strong>
+        <strong>
+          {request.kind === "local_sandbox"
+            ? t("common.localSandbox")
+            : request.title}
+        </strong>
         <div className="flex items-center gap-1">
           <span
             role="status"
@@ -179,7 +308,123 @@ function InputRequestPanel({
       </div>
       {request.status === "pending" ? (
         <>
-          {request.kind === "secret" ? (
+          {request.kind === "local_sandbox" ? (
+            <div className="space-y-3">
+              <code className="text-xs text-muted-foreground">
+                {request.shell === "powershell"
+                  ? "Windows · PowerShell"
+                  : "/bin/sh"}
+              </code>
+              <pre
+                className="max-h-52 overflow-auto rounded-md bg-muted p-3 text-sm break-all whitespace-pre-wrap"
+                dir="ltr"
+              >
+                {request.command}
+              </pre>
+              <FieldDescription>
+                {t(
+                  desktop && !shellMatches
+                    ? "common.sandboxShellMismatch"
+                    : runLocal
+                      ? "hints.localSandbox"
+                      : "common.localSandboxDisabled"
+                )}
+              </FieldDescription>
+              {runLocal && !answers.output && (
+                <fieldset disabled={disabled} className="space-y-2 text-sm">
+                  <legend className="mb-1 break-all">
+                    {t("common.sandboxFolder")} ·{" "}
+                    {sandbox.folder ?? t("common.sandboxTemp")}
+                  </legend>
+                  <div className="flex flex-wrap gap-x-4 gap-y-2">
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={pickFolder}
+                        onChange={(e) => setPickFolder(e.target.checked)}
+                      />
+                      {t("common.sandboxChoose")}
+                    </label>
+                    {(["network", "tools", "heavy"] as const).map((option) => (
+                      <label key={option} className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={sandbox[option]}
+                          onChange={(e) =>
+                            setSandbox({
+                              ...sandbox,
+                              [option]: e.target.checked,
+                            })
+                          }
+                        />
+                        {t(
+                          option === "network"
+                            ? "common.sandboxNetwork"
+                            : option === "tools"
+                              ? "common.sandboxTools"
+                              : "common.sandboxHeavy"
+                        )}
+                      </label>
+                    ))}
+                  </div>
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="sm"
+                    onClick={() =>
+                      void resetSandbox().catch(() =>
+                        setError(t("common.sandboxUnavailable"))
+                      )
+                    }
+                  >
+                    {t("common.sandboxReset")}
+                  </Button>
+                </fieldset>
+              )}
+              {failed && answers.output && (
+                <FieldDescription>{t("common.sandboxFailed")}</FieldDescription>
+              )}
+              {answers.output && (
+                <pre
+                  className="max-h-60 overflow-auto rounded-md bg-muted p-3 text-sm break-all whitespace-pre-wrap"
+                  dir="ltr"
+                >
+                  {answers.output}
+                </pre>
+              )}
+              <div className="flex flex-wrap justify-end gap-2">
+                {request.cloud_available && (failed || !runLocal) && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={disabled}
+                    onClick={() => void submit(false, true)}
+                  >
+                    {t("common.sandboxCloud")}
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={disabled}
+                  onClick={() => void submit(true)}
+                >
+                  {t("common.cancelInputRequest")}
+                </Button>
+                <Button
+                  type="button"
+                  disabled={disabled || !runLocal}
+                  onClick={() => void submit()}
+                >
+                  {t(
+                    answers.output
+                      ? "common.sendSandboxOutput"
+                      : "common.reviewCommand"
+                  )}
+                </Button>
+              </div>
+            </div>
+          ) : request.kind === "secret" ? (
             <form
               className="space-y-3"
               onSubmit={(event) => {

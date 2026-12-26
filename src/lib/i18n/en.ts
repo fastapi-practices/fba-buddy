@@ -34,6 +34,31 @@ export const EN = {
   "common.mcpAppDownload": "Download app files",
   "common.mcpAppSendMessage": "Send app message",
 
+  "common.localSandbox": "Local sandbox",
+  "common.enableLocalSandbox": "Allow local execution requests in work mode",
+  "hints.localSandbox":
+    "Offline by default. Reuse a folder in this conversation. Preview each result or approve automatic runs and sharing of successful output. Turning this off clears grants and temporary folders.",
+  "hints.windowsSandbox":
+    "Uses MXC when supported and AppContainer otherwise. Supports multiline PowerShell without WSL2.",
+  "common.sandboxFolder": "Read/write folder",
+  "common.sandboxTemp": "Temporary conversation folder",
+  "common.sandboxChoose": "Choose another folder",
+  "common.sandboxNetwork": "Allow network",
+  "common.sandboxTools": "Extend Python, Node and Git paths",
+  "common.sandboxHeavy": "Long task (180 seconds)",
+  "common.sandboxReset": "Revoke access and clear temporary folder",
+  "common.sandboxCloud": "Request cloud execution without local files",
+  "common.sandboxFailed":
+    "Local execution failed. Review the details below before sharing any output.",
+  "common.sandboxShellMismatch":
+    "This device uses a different shell. Use the original device or cancel the request.",
+  "hints.linuxSandbox": "Requires bubblewrap and user namespaces.",
+  "hints.macSandbox": "Uses the built-in Seatbelt sandbox.",
+  "common.reviewCommand": "Review local command",
+  "common.sendSandboxOutput": "Send output to model",
+  "common.localSandboxDisabled":
+    "Enable the local sandbox in the desktop app’s general settings or cancel this request.",
+  "common.sandboxUnavailable": "Could not run in the local sandbox.",
   "common.requestExpired": "Request expired",
   "common.submitting": "Submitting",
   "common.asked": "Asked the user",

@@ -59,7 +59,7 @@ function segmentKind(part: ThreadMessagePart): TurnSegmentKind | undefined {
  * 只是向用户提问的工具属于对话而不是执行，
  * 它前面的文本仍然是给用户看的最终答复。
  */
-const INTERACTION_TOOL_NAMES = new Set(["ask_user"])
+const INTERACTION_TOOL_NAMES = new Set(["ask_user", "local_shell"])
 
 function interactionToolIds(messages: readonly ThreadMessage[]) {
   const ids = new Set<string>()

@@ -1,3 +1,4 @@
+import { usePrefsStore } from "@/features/shell/prefs-store"
 import { thinkingForApi } from "@/features/chat/thinking"
 import { createRunAgentInput } from "@/api/run-agent-input"
 import type { ResumeEntry } from "@ag-ui/core"
@@ -55,6 +56,34 @@ export function toForwardedPropsApi(
   })
 }
 
+function chatTools(
+  props: ForwardedProps,
+  tools: ChatSendPayload["tools"] = []
+) {
+  const available = tools.filter(
+    (tool) => tool.name !== "local_shell"
+  )
+  const desktop = typeof window !== "undefined" && window.buddyDesktop
+  if (
+    props.agent_mode === "work" &&
+    desktop &&
+    desktop.runLocalSandbox &&
+    usePrefsStore.getState().localSandbox
+  ) {
+    available.push({
+      name: "local_shell",
+      description: "在桌面端授权的本地沙箱中执行命令",
+      parameters: {
+        type: "object",
+        properties: { command: { type: "string", maxLength: 4096 } },
+        required: ["command"],
+      },
+      metadata: { shell: desktop.platform === "win32" ? "powershell" : "sh" },
+    })
+  }
+  return available
+}
+
 export function toChatCompletionBody(payload: ChatSendPayload) {
   const resume: ResumeEntry[] = Object.entries(
     payload.forwarded_props.deferred_approvals ?? {}
@@ -66,7 +95,7 @@ export function toChatCompletionBody(payload: ChatSendPayload) {
   return createRunAgentInput({
     threadId: payload.conversation_id,
     state: payload.state,
-    tools: payload.tools,
+    tools: chatTools(payload.forwarded_props, payload.tools),
     context: payload.context,
     messages: payload.messages,
     forwardedProps: omitUndefined({
@@ -87,6 +116,7 @@ export function toChatRegenerateBody(body: {
   return createRunAgentInput({
     threadId: body.threadId,
     state: body.state,
+    tools: chatTools(body.forwarded_props),
     messages:
       body.content == null
         ? []

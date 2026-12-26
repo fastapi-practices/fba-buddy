@@ -1,4 +1,5 @@
 import type { HistoryCacheRequest, HistoryCacheSnapshot } from "./history-cache"
+import type { AccountSource } from "./account-source"
 import type { DesktopWindowMaterial } from "./window-material"
 
 export const DESKTOP_CHANNELS = {
@@ -14,6 +15,9 @@ export const DESKTOP_CHANNELS = {
   loadSession: "session:load",
   saveSession: "session:save",
   clearSession: "session:clear",
+  runLocalSandbox: "desktop:run-local-sandbox",
+  sandboxStatus: "desktop:sandbox-status",
+  resetSandbox: "desktop:reset-sandbox",
   scanLocalSkills: "desktop:scan-local-skills",
   readLocalSkill: "desktop:read-local-skill",
   ocrExtractText: "desktop:ocr-extract-text",
@@ -58,6 +62,30 @@ export type DesktopLocalSkillPayload = {
   files: DesktopLocalSkillFile[]
 }
 
+export type SandboxScope = { source: AccountSource; conversationId: string }
+export type SandboxOptions = {
+  network: boolean
+  tools: boolean
+  heavy: boolean
+}
+export type SandboxStatus = SandboxOptions & {
+  folder?: string
+  approved: boolean
+}
+export type SandboxRequest = SandboxScope &
+  SandboxOptions & {
+    command: string
+    requestId: string
+    expiresAt: number
+    pickFolder: boolean
+    approvedOnly: boolean
+  }
+export type SandboxResult = {
+  output: string
+  share: boolean
+  failed: boolean
+}
+
 export type BuddyDesktopApi = {
   openWebPreview: (url: string) => Promise<void>
   openExternal: (url: string) => Promise<void>
@@ -77,6 +105,9 @@ export type BuddyDesktopApi = {
   loadSession: () => Promise<DesktopSessionPayload | null>
   saveSession: (payload: DesktopSessionPayload) => Promise<boolean>
   clearSession: () => Promise<boolean>
+  runLocalSandbox?: (request: SandboxRequest) => Promise<SandboxResult | null>
+  sandboxStatus?: (scope: SandboxScope) => Promise<SandboxStatus | null>
+  resetSandbox?: (scope?: SandboxScope) => Promise<void>
   scanLocalSkills: () => Promise<DesktopLocalSkillHit[]>
   readLocalSkill: (skillPath: string) => Promise<DesktopLocalSkillPayload>
   ocrExtractText: (data: Uint8Array, ext: string) => Promise<string>

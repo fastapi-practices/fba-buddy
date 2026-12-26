@@ -31,6 +31,26 @@ VITE_GLOB_API_URL=http://127.0.0.1:8000
 
 上述插件均属于热插拔能力，安装或停用后应按 FBA 的运行要求刷新插件状态。客户端不依赖插件管理接口，也不会因为可选插件缺失而阻止应用启动。
 
+## 本地沙箱
+
+在「设置 → 通用 → 本地沙箱」开启本机执行请求，进入工作模式并明确要求在本机运行。默认离线，命令在本次会话的临时目录中运行。只在需要时勾选联网、扩展工具路径或长任务。
+
+- 勾选「选择其他目录」可通过系统对话框授权一个项目目录。命令可以读取、修改和删除其中的文件。请先备份重要文件，避免选择含有密钥的目录。更换目录会清除此前的会话临时目录。
+- 选择「仅本次，预览结果」后，检查输出再决定是否发送给模型。选择「本会话执行并发送」后，同一会话按已批准的权限自动运行，成功输出自动发送。命令和已发送的输出可能进入会话历史。
+- 重新选择目录或变更权限需再次确认。执行失败会暂停自动执行。关闭本地沙箱、退出登录或闲置 30 分钟会清除授权与临时目录，用户选定的项目目录会保留。
+
+| 系统 | 依赖 |
+| --- | --- |
+| macOS | 系统自带的 `/usr/bin/sandbox-exec` 和 Seatbelt。该接口已标记弃用，缺失时无法本地执行 |
+| Linux | `/usr/bin/bwrap`，需要支持 `--disable-userns` 的 bubblewrap 和可用的非特权用户命名空间 |
+| Windows 10/11 | 先用 [Microsoft MXC](https://github.com/microsoft/mxc) 探测原生 ProcessContainer 支持，不支持时使用系统 [AppContainer](https://learn.microsoft.com/windows/win32/secauthz/appcontainer-isolation)。无需 WSL2 或虚拟机 |
+
+macOS 和 Linux 使用 `/bin/sh`，Windows 使用 Windows PowerShell，均可运行多行脚本。扩展路径会尝试使用已安装的 Python、Node.js 和 Git，Windows 检查 Program Files 下的常见安装目录。此选项不会安装工具。
+
+常规任务限时 60 秒，长任务 180 秒。Windows 的 Job Object 限制进程树最多 32 个进程，内存上限分别为 1 GiB 和 2 GiB。各平台标准输出和错误输出合计最多回传 16,000 字节。Windows 的 AppContainer 模式会为临时容器身份添加工作目录权限，结束后撤销，需要目录支持 Windows 访问控制列表。
+
+如果隔离环境无法启动，客户端会显示错误。仅在云端可用且工具策略允许时，可主动选择请求模型改用 OpenSandbox + Kata。云端有独立的工作目录和审批策略，本地文件不会自动上传。
+
 ## 开发
 
 ```bash
@@ -38,7 +58,7 @@ pnpm install
 pnpm dev
 ```
 
-需要 Node.js 22+、pnpm 11+，以及配套的 `ai_buddy` 后端。`pnpm dev` 只启动桌面窗口，不自动打开浏览器。
+需要 Node.js 22+、pnpm 11+，以及配套的 `ai_buddy` 后端。Windows 上从源码开发或打包还需 Go 1.26+、Rustup 和 MSVC 构建工具。构建脚本校验 MXC 1.3.0 源码的 SHA-256，按上游锁文件编译执行器并[关闭诊断路由](https://github.com/microsoft/mxc/blob/v1.3.0/docs/telemetry.md)。`pnpm dev` 只启动桌面窗口，不自动打开浏览器。
 
 ## 检查
 
