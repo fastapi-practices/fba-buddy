@@ -63,11 +63,7 @@ export function buildForwardedProps(composer: ForwardedProps): ForwardedProps {
     compaction_strategy: image ? undefined : composer.compaction_strategy ?? undefined,
     compaction_keep_messages: image ? undefined : parseOptionalLimit(composer.compaction_keep_messages),
     compaction_max_messages: image ? undefined : parseOptionalLimit(composer.compaction_max_messages),
-    mcp_approve_writes: image
-      ? undefined
-      : composer.mcp_approve_writes
-        ? true
-        : undefined,
+    mcp_approve_writes: image ? undefined : composer.mcp_approve_writes ?? undefined,
     tool_policies: image
       ? undefined
       : composer.tool_policies && Object.keys(composer.tool_policies).length > 0

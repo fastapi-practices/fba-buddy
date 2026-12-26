@@ -211,7 +211,7 @@ describe("buildForwardedProps", () => {
     expect(payload.deferred_approvals).toEqual({ call_write_1: true })
   })
 
-  it("treats empty advisor and false write approval as omitted", () => {
+  it("omits an empty advisor and sends an explicit write approval opt-out", () => {
     const payload = buildForwardedProps({
       provider_id: 1,
       model_id: "m",
@@ -219,7 +219,7 @@ describe("buildForwardedProps", () => {
       mcp_approve_writes: false,
     })
     expect(payload.advisor_model).toBeUndefined()
-    expect(payload.mcp_approve_writes).toBeUndefined()
+    expect(payload.mcp_approve_writes).toBe(false)
   })
 
   it("merges persisted user prefs into every chat send", () => {
@@ -288,7 +288,7 @@ describe("buildForwardedProps", () => {
       { conversationId: "conv-over" }
     )
     expect(payload.advisor_model).toBe("anthropic/claude-sonnet-4.6")
-    expect(payload.mcp_approve_writes).toBeUndefined()
+    expect(payload.mcp_approve_writes).toBe(false)
   })
 
   it("lets a conversation disable inherited advisor", () => {

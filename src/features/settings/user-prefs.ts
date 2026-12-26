@@ -12,7 +12,7 @@ export type UserChatPrefs = {
 
 const EMPTY_PREFS: UserChatPrefs = {
   advisor_model: null,
-  mcp_approve_writes: false,
+  mcp_approve_writes: true,
   memory_enabled: true,
 }
 

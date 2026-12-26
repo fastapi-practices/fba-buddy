@@ -63,7 +63,7 @@ describe("user chat prefs", () => {
     })
     expect(getUserChatPrefs()).toEqual({
       advisor_model: null,
-      mcp_approve_writes: false,
+      mcp_approve_writes: true,
       memory_enabled: true,
     })
   })
@@ -92,7 +92,7 @@ describe("user chat prefs", () => {
     })
     expect(getUserChatPrefs()).toEqual({
       advisor_model: null,
-      mcp_approve_writes: false,
+      mcp_approve_writes: true,
       memory_enabled: true,
     })
 
