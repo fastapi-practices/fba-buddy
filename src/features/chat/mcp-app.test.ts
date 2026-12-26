@@ -40,6 +40,14 @@ describe("MCP app host", () => {
         })
       )
     ).toEqual({ mcpId: 2, toolName: "chart", resourceUri: "ui://chart" })
+    const id = "2147098509659216105"
+    expect(
+      mcpAppReference({
+        serverId: `mcp_${id}`,
+        resourceUri: "ui://chart",
+        result: { _meta: { "fba/source": { mcpId: id, toolName: "chart" } } },
+      })?.mcpId
+    ).toBe(id)
   })
   it("constrains document networking to valid declared origins", () => {
     const document = mcpAppDocument(

@@ -28,6 +28,7 @@ import {
   type RichEvent,
 } from "@/features/chat/rich-events"
 import { useConversationId } from "@/features/chat/conversation-context"
+import { McpAppView } from "@/features/chat/mcp-app-view"
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 import { useT } from "@/hooks/use-t"
 import { Button } from "@/components/ui/button"
@@ -805,6 +806,7 @@ function LifecycleEntry({
 }) {
   const t = useT()
   const value = entry.value
+  if (value.activityType === "mcp-apps" && !superseded) return <McpAppView value={value} />
   if (value.activityType === "coding_verification")
     return (
       <TraceLine>

@@ -1,5 +1,5 @@
 export type McpAppReference = {
-  mcpId: number
+  mcpId: number | string
   toolName: string
   resourceUri: string
 }
@@ -21,6 +21,11 @@ export function mcpAppReference(content: unknown): McpAppReference | undefined {
   const metadata = record(activity?._meta ?? record(activity?.result)?._meta)
   const ui = record(metadata?.ui)
   const source = record(metadata?.["fba/source"])
+  if (
+    !source ||
+    (typeof source.mcpId !== "number" && typeof source.mcpId !== "string")
+  )
+    return
   const resourceUri =
     typeof activity?.resourceUri === "string"
       ? activity.resourceUri
@@ -28,9 +33,9 @@ export function mcpAppReference(content: unknown): McpAppReference | undefined {
         ? ui.resourceUri
         : undefined
   if (
-    typeof source?.mcpId !== "number" ||
-    !Number.isSafeInteger(source.mcpId) ||
-    source.mcpId <= 0 ||
+    (typeof source.mcpId === "number"
+      ? !Number.isSafeInteger(source.mcpId) || source.mcpId <= 0
+      : !/^[1-9]\d{0,18}$/.test(source.mcpId)) ||
     typeof source.toolName !== "string" ||
     !source.toolName ||
     !resourceUri?.startsWith("ui://") ||
