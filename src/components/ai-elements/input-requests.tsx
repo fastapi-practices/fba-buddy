@@ -39,8 +39,9 @@ import {
   pendingInputRequests as pendingInputRequestList,
 } from "@/features/chat/input-requests"
 import { inputQuestionComplete, type InputQuestion } from "@/shared/chat-input"
-import { currentAccountSource } from "@/lib/account-source"
+import { currentAccountSource, dataSourceKey } from "@/lib/account-source"
 import type { SandboxStatus } from "@/shared/desktop"
+import { useLocalMcpLabel } from "@/features/mcp/local-mcp"
 import { usePrefsStore } from "@/features/shell/prefs-store"
 import {
   answerInputRequest,
@@ -71,6 +72,8 @@ function InputRequestPanel({
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({})
   const localEnabled = usePrefsStore((state) => state.localSandbox)
   const desktop = window.buddyDesktop
+  const localLabel = useLocalMcpLabel(request.mcp_tool)
+  const [ownerKey] = useState(dataSourceKey)
   const shellMatches =
     request.shell === (desktop?.platform === "win32" ? "powershell" : "sh")
   const runLocal = localEnabled && shellMatches && desktop?.runLocalSandbox
@@ -120,6 +123,50 @@ function InputRequestPanel({
     setError("")
     try {
       let reply = useCloud ? { use_cloud: "yes" } : answers
+      if (!cancelled && request.kind === "local_mcp") {
+        const source = currentAccountSource()
+        const {
+          mcp_tool: tool,
+          mcp_arguments: args,
+          expires_at: expiresAt,
+        } = request
+        if (
+          !source ||
+          !tool ||
+          !args ||
+          !expiresAt ||
+          !desktop?.callLocalMcp ||
+          ownerKey !== dataSourceKey()
+        )
+          return
+        if (!answers.output) {
+          const pending = await pendingInputRequests(conversationId)
+          if (
+            ownerKey !== dataSourceKey() ||
+            !pending.items.some(
+              (item) =>
+                item.request_id === request.request_id &&
+                item.status === "pending" &&
+                item.kind === "local_mcp" &&
+                item.mcp_tool === tool &&
+                item.mcp_arguments === args &&
+                item.expires_at === expiresAt
+            )
+          ) {
+            onResolved?.("cancelled")
+            return
+          }
+          const output = await desktop.callLocalMcp({
+            source,
+            requestId: request.request_id,
+            expiresAt,
+            tool,
+            arguments: args,
+          })
+          if (ownerKey === dataSourceKey()) setAnswers({ output })
+          return
+        }
+      }
       if (
         !cancelled &&
         !useCloud &&
@@ -308,7 +355,49 @@ function InputRequestPanel({
       </div>
       {request.status === "pending" ? (
         <>
-          {request.kind === "local_sandbox" ? (
+          {request.kind === "local_mcp" ? (
+            <div className="space-y-3">
+              <p className="text-sm break-all">
+                {localLabel ?? t("common.localMcpUnavailable")}
+              </p>
+              <pre
+                dir="ltr"
+                className="max-h-52 overflow-auto rounded-md bg-muted p-3 text-sm break-all whitespace-pre-wrap"
+              >
+                {answers.output ?? request.mcp_arguments}
+              </pre>
+              <FieldDescription>
+                {t(
+                  answers.output
+                    ? "common.localMcpReview"
+                    : "common.localMcpConfirm"
+                )}
+              </FieldDescription>
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={disabled}
+                  onClick={() => void submit(true)}
+                >
+                  {t("common.cancelInputRequest")}
+                </Button>
+                <Button
+                  type="button"
+                  disabled={
+                    disabled ||
+                    !desktop?.callLocalMcp ||
+                    (!answers.output && !localLabel)
+                  }
+                  onClick={() => void submit()}
+                >
+                  {t(
+                    answers.output ? "common.sendSandboxOutput" : "common.run"
+                  )}
+                </Button>
+              </div>
+            </div>
+          ) : request.kind === "local_sandbox" ? (
             <div className="space-y-3">
               <code className="text-xs text-muted-foreground">
                 {request.shell === "powershell"

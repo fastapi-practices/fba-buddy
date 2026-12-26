@@ -141,3 +141,21 @@ it("lists a request that only the server knows about", () => {
   )
   expect(merged.map((item) => item.request_id)).toEqual(["req-9"])
 })
+
+it("accepts only session tool identifiers for local MCP and strips command fields", () => {
+  const event = {
+    ...request,
+    kind: "local_mcp",
+    mcp_tool: "local_mcp_" + "a".repeat(24) + "_echo",
+    mcp_arguments: '{"text":"one"}',
+    command: "not-a-launch-request",
+    expires_at: 1000,
+    questions: [],
+  }
+  const parsed = normalizeInputRequest(event)
+  expect(parsed?.mcp_tool).toBe(event.mcp_tool)
+  expect(parsed?.command).toBeUndefined()
+  expect(
+    normalizeInputRequest({ ...event, mcp_tool: "local_shell" })
+  ).toBeNull()
+})

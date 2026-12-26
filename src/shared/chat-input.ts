@@ -12,7 +12,9 @@ export type InputAnswer = {
 }
 export type InputRequest = {
   request_id: string
-  kind: "questions" | "secret" | "local_sandbox"
+  kind: "questions" | "secret" | "local_sandbox" | "local_mcp"
+  mcp_tool?: string
+  mcp_arguments?: string
   shell?: "powershell" | "sh"
   cloud_available?: boolean
   command?: string

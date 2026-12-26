@@ -8,6 +8,7 @@ import {
   type BrowserWindowConstructorOptions,
   type IpcMainInvokeEvent,
 } from "electron"
+import { registerMcpIpc } from "./mcp-ipc"
 import { registerSandboxIpc } from "./sandbox-session"
 import { HistoryCache } from "./history-cache"
 import { registerHistoryCacheIpc } from "./history-cache-ipc"
@@ -235,6 +236,7 @@ function registerIpc() {
       throw new Error("账号数据源不匹配")
     return source
   }
+  const resetMcp = registerMcpIpc(assertExecutionFrame, requireAccountSource)
   const resetSandbox = registerSandboxIpc(
     assertExecutionFrame,
     requireAccountSource
@@ -326,12 +328,18 @@ function registerIpc() {
   ipcMain.handle(
     DESKTOP_CHANNELS.saveSession,
     (_event, payload: DesktopSessionPayload) => {
+      if (
+        (loadSecureSession()?.user as { id?: unknown } | undefined)?.id !==
+        (payload.user as { id?: unknown } | undefined)?.id
+      )
+        resetMcp()
       saveSecureSession(payload)
       return true
     }
   )
   ipcMain.handle(DESKTOP_CHANNELS.clearSession, () => {
     resetSandbox()
+    resetMcp()
     clearSecureSession()
     return true
   })

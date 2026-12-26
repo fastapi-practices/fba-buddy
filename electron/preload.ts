@@ -29,6 +29,22 @@ const buddyDesktop: BuddyDesktopApi = {
   saveSession: (payload: DesktopSessionPayload) =>
     ipcRenderer.invoke(DESKTOP_CHANNELS.saveSession, payload),
   clearSession: () => ipcRenderer.invoke(DESKTOP_CHANNELS.clearSession),
+  onLocalMcpClosed: (listener) => {
+    const closed = () => listener()
+    ipcRenderer.on(DESKTOP_CHANNELS.localMcpClosed, closed)
+    return () => {
+      ipcRenderer.removeListener(DESKTOP_CHANNELS.localMcpClosed, closed)
+    }
+  },
+  inspectLocalMcp: (source, id) =>
+    ipcRenderer.invoke(DESKTOP_CHANNELS.inspectLocalMcp, source, id),
+  readLocalMcp: (source, id, entry, args) =>
+    ipcRenderer.invoke(DESKTOP_CHANNELS.readLocalMcp, source, id, entry, args),
+  localMcp: (request) => ipcRenderer.invoke(DESKTOP_CHANNELS.localMcp, request),
+  localMcpConfig: (source, id) =>
+    ipcRenderer.invoke(DESKTOP_CHANNELS.localMcpConfig, source, id),
+  callLocalMcp: (request) =>
+    ipcRenderer.invoke(DESKTOP_CHANNELS.callLocalMcp, request),
   runLocalSandbox: (request) =>
     ipcRenderer.invoke(DESKTOP_CHANNELS.runLocalSandbox, request),
   sandboxStatus: (scope) =>

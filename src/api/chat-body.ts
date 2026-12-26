@@ -1,3 +1,4 @@
+import { activeLocalTools } from "@/features/mcp/local-mcp"
 import { usePrefsStore } from "@/features/shell/prefs-store"
 import { thinkingForApi } from "@/features/chat/thinking"
 import { createRunAgentInput } from "@/api/run-agent-input"
@@ -61,7 +62,7 @@ function chatTools(
   tools: ChatSendPayload["tools"] = []
 ) {
   const available = tools.filter(
-    (tool) => tool.name !== "local_shell"
+    (tool) => tool.name !== "local_shell" && !tool.name.startsWith("local_mcp_")
   )
   const desktop = typeof window !== "undefined" && window.buddyDesktop
   if (
@@ -81,6 +82,7 @@ function chatTools(
       metadata: { shell: desktop.platform === "win32" ? "powershell" : "sh" },
     })
   }
+  if (desktop && desktop.localMcp) available.push(...activeLocalTools())
   return available
 }
 

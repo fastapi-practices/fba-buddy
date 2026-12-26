@@ -1199,6 +1199,12 @@ export const EN = {
   "common.status": "Status",
   "common.stdioIsAvailableToSuperusersOnly":
     "stdio is available to superusers only",
+  "common.localMcpUnavailable":
+    "Local MCP unavailable. Connect on the original device.",
+  "common.localMcpStart": "Start on this device",
+  "common.localMcpConfirm":
+    "Review the tool and arguments before running locally.",
+  "common.localMcpReview": "Review the result before sending it to the model.",
   "common.stdioNeedsACommand": "stdio needs a command",
   "common.steer": "Steer",
   "common.steerHint":

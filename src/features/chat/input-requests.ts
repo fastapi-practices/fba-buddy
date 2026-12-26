@@ -69,6 +69,15 @@ export function normalizeInputRequest(value: unknown): InputRequest | null {
       typeof row.expires_at !== "number")
   )
     return null
+  if (
+    row.kind === "local_mcp" &&
+    (typeof row.mcp_tool !== "string" ||
+      !/^local_mcp_[0-9a-f]{24}_[A-Za-z0-9_-]{1,29}$/.test(row.mcp_tool) ||
+      typeof row.mcp_arguments !== "string" ||
+      row.mcp_arguments.length > 64000 ||
+      typeof row.expires_at !== "number")
+  )
+    return null
   const questions = Array.isArray(row.questions)
     ? row.questions.flatMap((question) => {
         const normalized = questionFromEvent(question)
@@ -83,9 +92,16 @@ export function normalizeInputRequest(value: unknown): InputRequest | null {
     request_id: requestId,
     kind:
       row.kind === "local_sandbox" ||
+      row.kind === "local_mcp" ||
       row.kind === "secret"
         ? row.kind
         : "questions",
+    ...(row.kind === "local_mcp"
+      ? {
+          mcp_tool: row.mcp_tool as string,
+          mcp_arguments: row.mcp_arguments as string,
+        }
+      : {}),
     shell:
       row.shell === "powershell" || row.shell === "sh" ? row.shell : undefined,
     cloud_available: row.cloud_available === true || undefined,

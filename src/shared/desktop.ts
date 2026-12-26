@@ -1,4 +1,12 @@
 import type { HistoryCacheRequest, HistoryCacheSnapshot } from "./history-cache"
+import type {
+  McpCatalog,
+  McpEntry,
+  LocalMcpRequest,
+  LocalMcpItem,
+  LocalMcpConfig,
+  LocalMcpCall,
+} from "./local-mcp"
 import type { AccountSource } from "./account-source"
 import type { DesktopWindowMaterial } from "./window-material"
 
@@ -15,6 +23,12 @@ export const DESKTOP_CHANNELS = {
   loadSession: "session:load",
   saveSession: "session:save",
   clearSession: "session:clear",
+  localMcpClosed: "desktop:local-mcp-closed",
+  inspectLocalMcp: "desktop:inspect-local-mcp",
+  readLocalMcp: "desktop:read-local-mcp",
+  localMcp: "desktop:local-mcp",
+  localMcpConfig: "desktop:local-mcp-config",
+  callLocalMcp: "desktop:call-local-mcp",
   runLocalSandbox: "desktop:run-local-sandbox",
   sandboxStatus: "desktop:sandbox-status",
   resetSandbox: "desktop:reset-sandbox",
@@ -105,6 +119,20 @@ export type BuddyDesktopApi = {
   loadSession: () => Promise<DesktopSessionPayload | null>
   saveSession: (payload: DesktopSessionPayload) => Promise<boolean>
   clearSession: () => Promise<boolean>
+  onLocalMcpClosed?: (listener: () => void) => () => void
+  inspectLocalMcp?: (source: AccountSource, id: number) => Promise<McpCatalog>
+  readLocalMcp?: (
+    source: AccountSource,
+    id: number,
+    entry: McpEntry,
+    args: Record<string, string>
+  ) => Promise<string>
+  localMcp?: (request: LocalMcpRequest) => Promise<LocalMcpItem[]>
+  localMcpConfig?: (
+    source: AccountSource,
+    id: number
+  ) => Promise<LocalMcpConfig>
+  callLocalMcp?: (request: LocalMcpCall) => Promise<string>
   runLocalSandbox?: (request: SandboxRequest) => Promise<SandboxResult | null>
   sandboxStatus?: (scope: SandboxScope) => Promise<SandboxStatus | null>
   resetSandbox?: (scope?: SandboxScope) => Promise<void>
