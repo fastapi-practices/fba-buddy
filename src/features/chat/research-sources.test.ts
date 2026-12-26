@@ -36,16 +36,15 @@ describe("research sources", () => {
       })[0]?.snippet
     ).toBe("retrieved content")
     expect(
-      researchSources({
-        results: [
-          {
-            title: "Exa",
-            url: "https://exa.example/p",
-            text: "retrieved text",
-          },
-        ],
-      })[0]?.snippet
-    ).toBe("retrieved text")
+      researchSources(
+        JSON.stringify({
+          content: "Page text with an unrelated https://other.example link",
+          sources: [{ title: "Exa", url: "https://exa.example/p" }],
+        })
+      )
+    ).toEqual([
+      { title: "Exa", url: "https://exa.example/p", domain: "exa.example" },
+    ])
     expect(
       researchSources([
         { uri: "https://gemini.example.com/source", title: "Google grounding" },
@@ -53,7 +52,8 @@ describe("research sources", () => {
     ).toBe("https://gemini.example.com/source")
     expect(RESEARCH_TOOL_NAMES.has("duckduckgo_search")).toBe(true)
     expect(RESEARCH_TOOL_NAMES.has("tavily_search")).toBe(true)
-    expect(RESEARCH_TOOL_NAMES.has("exa_search")).toBe(true)
+    expect(RESEARCH_TOOL_NAMES.has("web_search")).toBe(true)
+    expect(RESEARCH_TOOL_NAMES.has("get_page")).toBe(true)
   })
 
   it("never guesses sources from text or permits unsafe links and bounds output", () => {

@@ -10,12 +10,9 @@ export type ResearchSource = {
 
 export const RESEARCH_TOOL_NAMES = new Set([
   "web_search",
+  "get_page",
   "duckduckgo_search",
   "tavily_search",
-  "exa_search",
-  "exa_find_similar",
-  "exa_get_contents",
-  "exa_answer",
 ])
 
 function previewAsset(value: unknown, base: URL) {
