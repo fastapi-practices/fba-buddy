@@ -10,9 +10,10 @@ const USD = {
   settlement_currency: "USD",
   code: "USD",
   symbol: "$",
+  symbol_position: "prefix",
   rate: 1,
   decimals: 2,
-}
+} as const
 
 describe("formatBillingAmount", () => {
   it("converts settlement amounts with the display currency settings", () => {
@@ -26,6 +27,16 @@ describe("formatBillingAmount", () => {
       })
     ).toBe("¥0.0086")
     expect(formatBillingAmount(-2.5, USD)).toBe("-$2.50")
+    expect(
+      formatBillingAmount("-10", {
+        ...USD,
+        code: "PTS",
+        symbol: "积分",
+        symbol_position: "suffix",
+        rate: "1000",
+        decimals: 0,
+      })
+    ).toBe("-10,000 积分")
     expect(formatBillingAmount(0, USD)).toBe("$0.00")
   })
 

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { ReceiptTextIcon } from "lucide-react"
 import { useMemo } from "react"
 
@@ -69,6 +69,7 @@ export function BillingSettings({ currency }: { currency: BillingCurrency }) {
   const t = useT()
   const locale = getLocale()
   const epoch = useAccountSourceStore((state) => state.epoch)
+  const queryClient = useQueryClient()
   const startTime = useMemo(() => rangeStart(RANGE_DAYS), [])
   const account = useQuery({
     queryKey: queryKeys.billingAccount(epoch),
@@ -118,7 +119,12 @@ export function BillingSettings({ currency }: { currency: BillingCurrency }) {
           <Button
             type="button"
             variant="outline"
-            onClick={() => void account.refetch()}
+            onClick={() => {
+              void queryClient.invalidateQueries({
+                queryKey: queryKeys.billingCurrency(epoch),
+              })
+              void account.refetch()
+            }}
           >
             {t("common.retry")}
           </Button>

@@ -10,15 +10,17 @@ export function formatBillingAmount(
   if (value === null || value === undefined || value === "") return EMPTY_VALUE
   const rate = Number(currency.rate)
   const amount = Number(value) * rate
-  if (!Number.isFinite(rate) || !Number.isFinite(amount)) return EMPTY_VALUE
+  if (!Number.isFinite(amount) || rate <= 0) return EMPTY_VALUE
   const sign = amount < 0 ? "-" : ""
   const decimals = Math.max(0, Math.trunc(currency.decimals))
   const formatted = Math.abs(amount).toLocaleString(AMOUNT_LOCALE, {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   })
-  const prefix = currency.symbol.trim() || currency.code.trim()
-  return `${sign}${prefix}${formatted}`
+  const symbol = currency.symbol.trim() || currency.code.trim()
+  return currency.symbol_position === "suffix"
+    ? `${sign}${formatted} ${symbol}`
+    : `${sign}${symbol}${formatted}`
 }
 
 export function formatBillingTokens(value: number | null | undefined): string {

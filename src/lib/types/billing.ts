@@ -30,6 +30,7 @@ export type BillingCurrency = {
   settlement_currency: string
   code: string
   symbol: string
+  symbol_position: "prefix" | "suffix"
   rate: BillingDecimal
   decimals: number
 }
