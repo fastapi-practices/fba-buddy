@@ -105,7 +105,7 @@ export function filterSettingsNavItems(
   availability: SettingsNavAvailability = {}
 ): SettingsNavItem[] {
   const visibleItems = SETTINGS_NAV_ITEMS.filter(
-    (item) => item.id !== "billing" || availability.billing !== false
+    (item) => item.id !== "billing" || availability.billing === true
   )
   const needle = query.trim().toLowerCase()
   if (!needle) {

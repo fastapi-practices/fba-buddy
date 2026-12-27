@@ -26,7 +26,7 @@ import {
 } from "@/features/settings/settings-nav"
 import { useSettingsSearchStore } from "@/features/settings/settings-search"
 import { SIDEBAR_EMPTY_PLACEHOLDER_CLASS } from "@/features/shell/sidebar-style"
-import { useBillingCapability } from "@/features/plugins/use-billing-capability"
+import { useBillingOptions } from "@/features/settings/use-billing-options"
 import { useT } from "@/hooks/use-t"
 
 const SECTION_ICONS = {
@@ -53,9 +53,9 @@ export function SettingsSidebar({
 }: SettingsSidebarProps) {
   const t = useT()
   const query = useSettingsSearchStore((state) => state.query)
-  const billing = useBillingCapability()
+  const { currency } = useBillingOptions()
   const results = filterSettingsNavItems(query, {
-    billing: billing.state === "available",
+    billing: !!currency,
   })
 
   return (

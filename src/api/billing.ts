@@ -4,6 +4,7 @@ import type {
   BillingBudgetItem,
   BillingCurrency,
   BillingLedgerItem,
+  BillingQuote,
   BillingSummary,
   BillingTransactionItem,
   PageResult,
@@ -20,7 +21,7 @@ export type BillingPageQuery = BillingRange & {
 }
 
 function withQuery(path: string, params: Record<string, number | string>) {
-  const query = new URLSearchParams()
+  const query = new URLSearchParams({ mine: "true" })
   for (const [key, value] of Object.entries(params)) {
     query.set(key, String(value))
   }
@@ -38,18 +39,34 @@ function pageParams(query: BillingPageQuery) {
   return params
 }
 
-/* 计费是可选插件：没开通账户时接口返回 404，属于正常状态，不能弹全局错误 */
+/* 计费是可选插件，查询错误由对应页面处理 */
 const BILLING_REQUEST = { silent: true } as const
 
-export function getBillingCurrency() {
+export async function getBillingOptions() {
+  const options = await apiRequest<{ billing: boolean }>(
+    "/ai-buddy/client-options",
+    BILLING_REQUEST
+  )
+  if (options.billing !== true) return null
   return apiRequest<BillingCurrency>(
     "/ai-buddy-billing/currency",
     BILLING_REQUEST
   )
 }
 
+export function getBillingQuote(providerId: number, modelId: string) {
+  const query = new URLSearchParams({
+    provider_id: String(providerId),
+    model_id: modelId,
+  })
+  return apiRequest<BillingQuote | null>(
+    `/ai-buddy-billing/prices/quote?${query}`,
+    BILLING_REQUEST
+  )
+}
+
 export function getBillingAccount() {
-  return apiRequest<BillingAccount>(
+  return apiRequest<BillingAccount | null>(
     "/ai-buddy-billing/accounts/me",
     BILLING_REQUEST
   )
@@ -79,9 +96,9 @@ export function listBillingTransactions(query: BillingPageQuery = {}) {
   )
 }
 
-export function listBillingBudgets(query: BillingPageQuery = {}) {
-  return apiRequest<PageResult<BillingBudgetItem>>(
-    withQuery("/ai-buddy-billing/budgets", pageParams(query)),
+export function listBillingBudgets() {
+  return apiRequest<BillingBudgetItem[]>(
+    "/ai-buddy-billing/budgets/me",
     BILLING_REQUEST
   )
 }

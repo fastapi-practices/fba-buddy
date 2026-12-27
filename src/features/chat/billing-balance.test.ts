@@ -1,12 +1,21 @@
 import { describe, expect, it } from "vitest"
 
-import { isBalanceExhausted } from "./billing-balance"
+import { isBalanceExhausted, requiresTopUp } from "./billing-balance"
 
 describe("isBalanceExhausted", () => {
-  it("treats a missing account as unblocked", () => {
-    expect(isBalanceExhausted(null)).toBe(false)
-    expect(isBalanceExhausted(undefined)).toBe(false)
-    expect(isBalanceExhausted("")).toBe(false)
+  it("respects the current user’s balance requirement", () => {
+    const paid = { requires_balance: true, exempt: false }
+    expect(requiresTopUp(paid, null)).toBe(true)
+    expect(requiresTopUp(paid, 0)).toBe(true)
+    expect(requiresTopUp(paid, "0.01")).toBe(false)
+    expect(requiresTopUp(paid, undefined)).toBe(false)
+    expect(requiresTopUp({ requires_balance: false, exempt: true }, 0)).toBe(
+      false
+    )
+    expect(requiresTopUp({ requires_balance: false, exempt: false }, 0)).toBe(
+      false
+    )
+    expect(requiresTopUp(null, null)).toBe(false)
   })
 
   it("blocks only when the balance is not positive", () => {

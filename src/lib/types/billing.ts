@@ -3,7 +3,8 @@ export type BillingDecimal = number | string
 export type BillingBudgetWindow =
   "conversation" | "day" | "month" | "run" | "total"
 
-export type BillingLedgerStatus = "billed" | "provider_cost" | "unpriced"
+export type BillingLedgerStatus =
+  "billed" | "exempt" | "provider_cost" | "unpriced"
 
 export type BillingTransactionType =
   "adjust" | "consume" | "recharge" | "refund"
@@ -14,6 +15,11 @@ export type PageResult<T> = {
   page: number
   size: number
   total_pages: number
+}
+
+export type BillingQuote = {
+  requires_balance: boolean
+  exempt: boolean
 }
 
 export type BillingAccount = {
@@ -95,12 +101,15 @@ export type BillingTransactionItem = {
 
 export type BillingBudgetItem = {
   id: number
-  user_id: number
+  scope: "user" | "group"
+  shared_id: number | null
   window: BillingBudgetWindow
   usd_limit: BillingDecimal | null
   token_limit: number | null
   warn_at: number | null
-  status: number
-  created_time: string
-  updated_time: string | null
+  remaining_usd: BillingDecimal | null
+  remaining_tokens: number | null
+  reset_at: string | null
+  warning: boolean
+  exhausted: boolean
 }

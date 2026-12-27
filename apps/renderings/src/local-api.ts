@@ -112,6 +112,7 @@ export function installLocalPreviewApi() {
       ]
     else if (path === "/chat/polish")
       data = { text: "请检查真实组件的内容渲染与交互效果。" }
+    else if (path === "/ai-buddy/client-options") data = { billing: false }
     else if (path === "/model-options") data = previewProviders
     else if (path === "/projects/all") data = previewProjects
     else if (path === "/mcps/all") data = previewMcps

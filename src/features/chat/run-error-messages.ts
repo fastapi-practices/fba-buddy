@@ -1,6 +1,7 @@
 import type { TranslationKey, Translator } from "@/lib/i18n"
 
 const RUN_ERROR_MESSAGES: Record<string, TranslationKey> = {
+  billing_price_missing: "billing.priceMissing",
   billing_balance_insufficient: "billing.balanceInsufficient",
 }
 

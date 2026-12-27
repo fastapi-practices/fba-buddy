@@ -1,24 +1,15 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { ReceiptTextIcon } from "lucide-react"
+import { useQuery } from "@tanstack/react-query"
 import { useMemo } from "react"
 
 import {
-  getBillingAccount,
   getBillingSummary,
   listBillingBudgets,
   listBillingLedger,
   listBillingTransactions,
 } from "@/api/billing"
-import { ApiError, apiErrorMessage } from "@/api/http"
+import { apiErrorMessage } from "@/api/http"
 import { queryKeys } from "@/api/query-keys"
 import { Button } from "@/components/ui/button"
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -27,7 +18,7 @@ import {
   FieldDescription,
   FieldLabel,
 } from "@/components/ui/field"
-import { isBalanceExhausted } from "@/features/chat/billing-balance"
+import { useBillingBalance } from "@/features/chat/use-billing-balance"
 import {
   formatBillingAmount,
   formatBillingPercent,
@@ -55,7 +46,10 @@ import type {
 const RANGE_DAYS = 30
 const DAY_MS = 24 * 60 * 60 * 1000
 const RECENT_LIMIT = 10
-const USAGE_SOURCE_KEYS: Record<BillingLedgerItem["usage_source"], TranslationKey> = {
+const USAGE_SOURCE_KEYS: Record<
+  BillingLedgerItem["usage_source"],
+  TranslationKey
+> = {
   message: "billing.usageSource.message",
   prompt_polish: "billing.usageSource.promptPolish",
   vision_ocr: "billing.usageSource.visionOcr",
@@ -69,111 +63,61 @@ export function BillingSettings({ currency }: { currency: BillingCurrency }) {
   const t = useT()
   const locale = getLocale()
   const epoch = useAccountSourceStore((state) => state.epoch)
-  const queryClient = useQueryClient()
   const startTime = useMemo(() => rangeStart(RANGE_DAYS), [])
-  const account = useQuery({
-    queryKey: queryKeys.billingAccount(epoch),
-    queryFn: getBillingAccount,
-    retry: false,
-  })
-  const accountMissing =
-    account.error instanceof ApiError && account.error.code === 404
-  /* 没有计费账户时其余接口同样没有数据，不必挨个请求 */
-  const enabled = account.data != null
+  const account = useBillingBalance(true)
   const summary = useQuery({
     queryKey: queryKeys.billingSummary(epoch, startTime),
     queryFn: () => getBillingSummary({ start_time: startTime }),
-    enabled,
   })
   const budgets = useQuery({
     queryKey: queryKeys.billingBudgets(epoch),
-    queryFn: () => listBillingBudgets({ size: 50 }),
-    enabled,
+    queryFn: listBillingBudgets,
+    refetchInterval: 60_000,
   })
   const ledger = useQuery({
     queryKey: queryKeys.billingLedger(epoch),
     queryFn: () =>
       listBillingLedger({ size: RECENT_LIMIT, start_time: startTime }),
-    enabled,
   })
   const transactions = useQuery({
     queryKey: queryKeys.billingTransactions(epoch),
+    enabled: account.data != null,
     queryFn: () => listBillingTransactions({ size: RECENT_LIMIT }),
-    enabled,
   })
   const time = (value: null | string | undefined) =>
     value ? formatWorkspaceTime(value, locale) : ""
 
-  if (accountMissing) {
-    return (
-      <div className="flex flex-1 flex-col gap-8">
-        <SettingsPageHeader title={t("common.usageAndBilling")} />
-        <Empty className="flex-1">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <ReceiptTextIcon />
-            </EmptyMedia>
-            <EmptyTitle>{t("billing.noAccount")}</EmptyTitle>
-            <EmptyDescription>{t("billing.noAccountHint")}</EmptyDescription>
-          </EmptyHeader>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              void queryClient.invalidateQueries({
-                queryKey: queryKeys.billingCurrency(epoch),
-              })
-              void account.refetch()
-            }}
-          >
-            {t("common.retry")}
-          </Button>
-        </Empty>
-      </div>
-    )
-  }
-
   return (
     <div className="flex flex-1 flex-col gap-8">
       <SettingsPageHeader title={t("common.usageAndBilling")} />
-      <SettingsBlock
-        description={t("common.usageBillingDescription")}
-        title={t("billing.account")}
-      >
-        <SettingsCard>
-          <Field orientation="horizontal" className={SETTINGS_ROW_CLASS}>
-            <FieldContent>
-              <FieldLabel>{t("billing.balance")}</FieldLabel>
-              <FieldDescription>
-                {account.data
-                  ? formatBillingAmount(account.data.balance, currency)
-                  : account.isLoading
-                    ? t("common.loading")
-                    : t("billing.emptyAccount")}
-              </FieldDescription>
-              {account.data && isBalanceExhausted(account.data.balance) ? (
-                <FieldDescription className="text-destructive">
-                  {t("billing.balanceBlockedHint")}
+      {account.data && (
+        <SettingsBlock title={t("billing.account")}>
+          <SettingsCard>
+            <Field orientation="horizontal" className={SETTINGS_ROW_CLASS}>
+              <FieldContent>
+                <FieldLabel>{t("billing.balance")}</FieldLabel>
+                <FieldDescription>
+                  {formatBillingAmount(account.data.balance, currency)}
                 </FieldDescription>
-              ) : null}
-            </FieldContent>
-          </Field>
-          <Field orientation="horizontal" className={SETTINGS_ROW_CLASS}>
-            <FieldContent>
-              <FieldLabel>{t("billing.updatedTime")}</FieldLabel>
-              <FieldDescription>
-                {time(account.data?.updated_time ?? account.data?.created_time)}
-              </FieldDescription>
-            </FieldContent>
-          </Field>
-        </SettingsCard>
-        {account.isError && !accountMissing ? (
-          <QueryError
-            message={apiErrorMessage(account.error)}
-            onRetry={() => void account.refetch()}
-          />
-        ) : null}
-      </SettingsBlock>
+              </FieldContent>
+            </Field>
+            <Field orientation="horizontal" className={SETTINGS_ROW_CLASS}>
+              <FieldContent>
+                <FieldLabel>{t("billing.updatedTime")}</FieldLabel>
+                <FieldDescription>
+                  {time(account.data.updated_time ?? account.data.created_time)}
+                </FieldDescription>
+              </FieldContent>
+            </Field>
+          </SettingsCard>
+        </SettingsBlock>
+      )}
+      {account.isError && (
+        <QueryError
+          message={apiErrorMessage(account.error)}
+          onRetry={() => void account.refetch()}
+        />
+      )}
       <SettingsBlock title={t("billing.rangeSummary")}>
         <Card size="sm">
           <CardContent className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3">
@@ -224,19 +168,42 @@ export function BillingSettings({ currency }: { currency: BillingCurrency }) {
           />
         ) : null}
       </SettingsBlock>
-      <SettingsBlock title={t("billing.budgets")}>
-        {budgets.data && budgets.data.items.length > 0 ? (
+      {budgets.data && budgets.data.length > 0 && (
+        <SettingsBlock title={t("billing.budgets")}>
           <SettingsCard>
-            {budgets.data.items.map((budget) => (
+            {budgets.data.map((budget) => (
               <Field
                 key={budget.id}
                 orientation="horizontal"
                 className={SETTINGS_ROW_CLASS}
               >
                 <FieldContent>
-                  <FieldLabel>{windowLabel(t, budget.window)}</FieldLabel>
+                  <FieldLabel>
+                    {t(`billing.scope.${budget.scope}`)}
+                    {budget.shared_id ? ` #${budget.shared_id}` : ""} ·{" "}
+                    {windowLabel(t, budget.window)}
+                  </FieldLabel>
+                  {(budget.remaining_usd != null ||
+                    budget.remaining_tokens != null) && (
+                    <FieldDescription className="font-medium tabular-nums">
+                      {t("billing.remaining")}{" "}
+                      {[
+                        budget.remaining_usd != null
+                          ? formatBillingAmount(budget.remaining_usd, currency)
+                          : null,
+                        budget.remaining_tokens != null
+                          ? `${formatBillingTokens(budget.remaining_tokens)} tokens`
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </FieldDescription>
+                  )}
                   <FieldDescription>
                     {[
+                      budget.reset_at
+                        ? `${t("billing.resetAt")} ${time(budget.reset_at)}`
+                        : null,
                       budget.usd_limit
                         ? formatBillingAmount(budget.usd_limit, currency)
                         : null,
@@ -251,27 +218,24 @@ export function BillingSettings({ currency }: { currency: BillingCurrency }) {
                       .join(" · ")}
                   </FieldDescription>
                 </FieldContent>
-                <Badge variant={budget.status === 1 ? "default" : "secondary"}>
-                  {budget.status === 1
-                    ? t("billing.budgetEnabled")
-                    : t("billing.budgetDisabled")}
-                </Badge>
+                {(budget.exhausted || budget.warning) && (
+                  <Badge variant="destructive">
+                    {t(
+                      budget.exhausted ? "billing.exhausted" : "billing.warning"
+                    )}
+                  </Badge>
+                )}
               </Field>
             ))}
           </SettingsCard>
-        ) : (
-          <EmptyCard
-            loading={budgets.isLoading}
-            text={t("billing.emptyBudgets")}
-          />
-        )}
-        {budgets.isError ? (
-          <QueryError
-            message={apiErrorMessage(budgets.error)}
-            onRetry={() => void budgets.refetch()}
-          />
-        ) : null}
-      </SettingsBlock>
+        </SettingsBlock>
+      )}
+      {budgets.isError && (
+        <QueryError
+          message={apiErrorMessage(budgets.error)}
+          onRetry={() => void budgets.refetch()}
+        />
+      )}
       <SettingsBlock title={t("billing.recentUsage")}>
         {ledger.data && ledger.data.items.length > 0 ? (
           <SettingsCard>
@@ -313,45 +277,47 @@ export function BillingSettings({ currency }: { currency: BillingCurrency }) {
           />
         ) : null}
       </SettingsBlock>
-      <SettingsBlock title={t("billing.recentTransactions")}>
-        {transactions.data && transactions.data.items.length > 0 ? (
-          <SettingsCard>
-            {transactions.data.items.map((item) => (
-              <Field
-                key={item.id}
-                orientation="horizontal"
-                className={SETTINGS_ROW_CLASS}
-              >
-                <FieldContent>
-                  <FieldLabel>
-                    {transactionTypeLabel(t, item.transaction_type)}
-                  </FieldLabel>
-                  <FieldDescription>
-                    {[time(item.created_time), item.remark]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </FieldDescription>
-                </FieldContent>
-                <span className="text-sm tabular-nums">
-                  {formatBillingAmount(item.amount, currency)} →{" "}
-                  {formatBillingAmount(item.balance_after, currency)}
-                </span>
-              </Field>
-            ))}
-          </SettingsCard>
-        ) : (
-          <EmptyCard
-            loading={transactions.isLoading}
-            text={t("billing.emptyTransactions")}
-          />
-        )}
-        {transactions.isError ? (
-          <QueryError
-            message={apiErrorMessage(transactions.error)}
-            onRetry={() => void transactions.refetch()}
-          />
-        ) : null}
-      </SettingsBlock>
+      {account.data && (
+        <SettingsBlock title={t("billing.recentTransactions")}>
+          {transactions.data && transactions.data.items.length > 0 ? (
+            <SettingsCard>
+              {transactions.data.items.map((item) => (
+                <Field
+                  key={item.id}
+                  orientation="horizontal"
+                  className={SETTINGS_ROW_CLASS}
+                >
+                  <FieldContent>
+                    <FieldLabel>
+                      {transactionTypeLabel(t, item.transaction_type)}
+                    </FieldLabel>
+                    <FieldDescription>
+                      {[time(item.created_time), item.remark]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </FieldDescription>
+                  </FieldContent>
+                  <span className="text-sm tabular-nums">
+                    {formatBillingAmount(item.amount, currency)} →{" "}
+                    {formatBillingAmount(item.balance_after, currency)}
+                  </span>
+                </Field>
+              ))}
+            </SettingsCard>
+          ) : (
+            <EmptyCard
+              loading={transactions.isLoading}
+              text={t("billing.emptyTransactions")}
+            />
+          )}
+          {transactions.isError ? (
+            <QueryError
+              message={apiErrorMessage(transactions.error)}
+              onRetry={() => void transactions.refetch()}
+            />
+          ) : null}
+        </SettingsBlock>
+      )}
     </div>
   )
 }
@@ -365,6 +331,7 @@ function windowLabel(
 
 const LEDGER_STATUS_KEYS: Record<BillingLedgerStatus, TranslationKey> = {
   billed: "billing.ledgerStatus.billed",
+  exempt: "billing.ledgerStatus.exempt",
   provider_cost: "billing.ledgerStatus.providerCost",
   unpriced: "billing.ledgerStatus.unpriced",
 }

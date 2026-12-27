@@ -45,7 +45,9 @@ export const queryKeys = {
   crons: () => ["crons"] as const,
   subagents: () => ["subagents"] as const,
   modelpediaExact: (ids: string[]) => ["modelpedia-exact", ids] as const,
-  billingCurrency: (epoch: number) => ["billing", "currency", epoch] as const,
+  billingOptions: (epoch: number) => ["billing", "options", epoch] as const,
+  billingQuote: (epoch: number, providerId: number, modelId: string) =>
+    ["billing", "quote", epoch, providerId, modelId] as const,
   billingAccount: (epoch: number) => ["billing", "account", epoch] as const,
   billingSummary: (epoch: number, startTime: string) =>
     ["billing", "summary", epoch, startTime] as const,

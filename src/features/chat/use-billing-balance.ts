@@ -6,7 +6,7 @@ import { useAccountSourceStore } from "@/lib/account-source"
 
 const BALANCE_STALE_MS = 30_000
 
-export function useBillingBalance(enabled = true) {
+export function useBillingBalance(enabled: boolean) {
   const epoch = useAccountSourceStore((state) => state.epoch)
   return useQuery({
     queryKey: queryKeys.billingAccount(epoch),
@@ -14,5 +14,6 @@ export function useBillingBalance(enabled = true) {
     enabled,
     retry: false,
     staleTime: BALANCE_STALE_MS,
+    refetchInterval: 60_000,
   })
 }

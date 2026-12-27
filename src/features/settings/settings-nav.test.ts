@@ -63,7 +63,9 @@ describe("settings-nav", () => {
     ])
     expect(filterSettingsNavItems("调度").map((item) => item.id)).toEqual([])
     expect(filterSettingsNavItems("存储").map((item) => item.id)).toEqual([])
-    expect(filterSettingsNavItems("").map((item) => item.id)).toEqual([
+    expect(
+      filterSettingsNavItems("", { billing: true }).map((item) => item.id)
+    ).toEqual([
       "general",
       "display",
       "shortcuts",
@@ -81,7 +83,18 @@ describe("settings-nav", () => {
     ).toEqual(["archived"])
   })
 
-  it("hides billing entries when the optional plugin is unavailable", () => {
+  it("finds billing under one usage entry regardless of the search term", () => {
+    for (const query of ["我的用量", "预算", "余额"]) {
+      expect(
+        filterSettingsNavItems(query, { billing: true }).map((item) => item.id)
+      ).toEqual(["billing"])
+    }
+  })
+
+  it("hides billing until the server confirms availability", () => {
+    expect(filterSettingsNavItems("").map((item) => item.id)).not.toContain(
+      "billing"
+    )
     expect(
       filterSettingsNavItems("", { billing: false }).map((item) => item.id)
     ).not.toContain("billing")

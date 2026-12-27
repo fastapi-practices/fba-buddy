@@ -12,28 +12,20 @@ import { GeneralSettings } from "@/features/settings/general-settings"
 import { ShortcutSettings } from "@/features/settings/shortcut-settings"
 import type { SettingsSectionId } from "@/features/settings/settings-nav"
 import { MemorySettings } from "@/features/settings/memory-settings"
-import { useBillingCapability } from "@/features/plugins/use-billing-capability"
+import { useBillingOptions } from "@/features/settings/use-billing-options"
 import type { BillingCurrency } from "@/lib/types"
 
 export function SettingsPage() {
   const settingsSection = useAppLocation().settingsSection
-  const billing = useBillingCapability()
-  const billingAvailable =
-    billing.state === "available" && billing.data !== undefined
+  const { currency, isPending } = useBillingOptions()
   const effectiveSection =
-    settingsSection === "billing" && !billingAvailable
-      ? "general"
-      : settingsSection
+    settingsSection === "billing" && !currency ? "general" : settingsSection
 
   useEffect(() => {
-    if (
-      settingsSection === "billing" &&
-      billing.state !== "checking" &&
-      billing.state !== "available"
-    ) {
+    if (settingsSection === "billing" && !isPending && !currency) {
       appNavigate(appPaths().settings("general"), { replace: true })
     }
-  }, [billing.state, settingsSection])
+  }, [currency, isPending, settingsSection])
 
   return (
     /* 滚动放到整幅面板，滚动条贴窗口右缘，列底边距由内列自带 */
@@ -44,7 +36,7 @@ export function SettingsPage() {
       <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 pt-6 pb-8 sm:px-10 sm:pt-8">
         <SettingsSection
           key={effectiveSection}
-          billingCurrency={billing.data}
+          billingOptions={currency}
           section={effectiveSection}
         />
       </div>
@@ -53,10 +45,10 @@ export function SettingsPage() {
 }
 
 function SettingsSection({
-  billingCurrency,
+  billingOptions,
   section,
 }: {
-  billingCurrency?: BillingCurrency
+  billingOptions: BillingCurrency | null
   section: SettingsSectionId
 }) {
   if (section === "display") {
@@ -71,8 +63,8 @@ function SettingsSection({
   if (section === "models") {
     return <ModelSettings />
   }
-  if (section === "billing" && billingCurrency) {
-    return <BillingSettings currency={billingCurrency} />
+  if (section === "billing" && billingOptions) {
+    return <BillingSettings currency={billingOptions} />
   }
   if (section === "memories") {
     return <MemorySettings />
