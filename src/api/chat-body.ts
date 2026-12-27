@@ -40,6 +40,7 @@ export function toForwardedPropsApi(
     compactionKeepMessages: props.compaction_keep_messages ?? undefined,
     compactionMaxMessages: props.compaction_max_messages ?? undefined,
     mcpApproveWrites: props.mcp_approve_writes,
+    permissionProfileId: props.permission_profile_id,
     memoryEnabled: props.memory_enabled,
     toolPolicies: props.tool_policies,
     agentMode: props.agent_mode,

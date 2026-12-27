@@ -30,7 +30,9 @@ describe("settings-nav", () => {
       "AI 配置",
       "AI Settings",
       "顾问模型",
+      "访问策略",
       "advisor model",
+      "access policy",
     ]) {
       expect(filterSettingsNavItems(query).map((item) => item.id)).toEqual([
         "assistant",

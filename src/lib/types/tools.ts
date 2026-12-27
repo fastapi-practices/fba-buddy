@@ -1,3 +1,12 @@
+export type PermissionProfileId = number | `${bigint}`
+
+export type PermissionProfile = {
+  id: PermissionProfileId
+  name: string
+  description: string | null
+  status: 0 | 1
+}
+
 export type WebSearchAvailability = {
   available: boolean
   requires_tools: boolean

@@ -37,13 +37,15 @@ describe("user chat prefs", () => {
     })
   })
 
-  it("stores advisor and write approval per signed-in user", () => {
+  it("stores advisor, access policy and write approval per signed-in user", () => {
     useUserChatPrefsStore.getState().setPrefs({
       advisor_model: "openai/gpt-5",
+      access_policy: "9007199254740993",
       mcp_approve_writes: true,
     })
     expect(getUserChatPrefs()).toEqual({
       advisor_model: "openai/gpt-5",
+      access_policy: "9007199254740993",
       mcp_approve_writes: true,
       memory_enabled: true,
     })
@@ -63,6 +65,7 @@ describe("user chat prefs", () => {
     })
     expect(getUserChatPrefs()).toEqual({
       advisor_model: null,
+      access_policy: "default",
       mcp_approve_writes: true,
       memory_enabled: true,
     })
@@ -92,6 +95,7 @@ describe("user chat prefs", () => {
     })
     expect(getUserChatPrefs()).toEqual({
       advisor_model: null,
+      access_policy: "default",
       mcp_approve_writes: true,
       memory_enabled: true,
     })
@@ -143,6 +147,7 @@ describe("user chat prefs", () => {
         await useUserChatPrefsStore.persist.rehydrate()
         expect(getUserChatPrefs()).toEqual({
           advisor_model: "openai/gpt-5",
+          access_policy: "default",
           mcp_approve_writes: true,
           memory_enabled: expected,
         })

@@ -69,7 +69,7 @@ const SETTINGS_NAV_ITEMS: readonly SettingsNavItem[] = [
     id: "assistant",
     group: "ai",
     label: "common.aiSettings",
-    description: "common.advisorModelAndMcpWriteConfirmation",
+    description: "common.aiSettingsDescription",
   },
   {
     id: "billing",

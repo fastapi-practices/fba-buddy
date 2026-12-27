@@ -557,6 +557,15 @@ export const EN = {
   "common.configureName": "Configure {name}",
   "common.configureThinkingLevels": "Configure thinking levels",
   "common.confirmMcpWrites": "Confirm plugin writes",
+  "common.defaultAccessPolicy": "Default access policy",
+  "common.serverDefault": "Server default",
+  "common.accessProfileId": "Permission profile #{id}",
+  "common.accessProfileUnavailable":
+    "This profile is unavailable. Choose another policy before sending.",
+  "common.noAccessProfiles": "No permission profiles are available on the server.",
+  "common.accessProfilesLoadFailed": "Could not load permission profiles.",
+  "hints.accessPolicy":
+    "Controls tool approvals. Local folders still require permission. Plugin write confirmation is set separately.",
   "common.connected": "Connected",
   "common.connectionLost": "Connection lost",
   "common.connectionUnavailableCheckTheConfiguration":
@@ -645,8 +654,8 @@ export const EN = {
   "common.cyanRobedSwordswoman": "Cyan-robed swordswoman",
   "common.dailyAt2000": "Daily at 20:00",
   "common.dailyAt900": "Daily at 9:00",
-  "common.advisorModelAndMcpWriteConfirmation":
-    "Advisor model and plugin write confirmation",
+  "common.aiSettingsDescription":
+    "Advisor model, default access policy and plugin write confirmation",
   "common.dark": "Dark",
   "common.dawnRun": "Dawn run",
   "common.deepThinking": "Deep thinking",

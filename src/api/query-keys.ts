@@ -33,6 +33,8 @@ export const queryKeys = {
   mcps: () => ["mcps"] as const,
   quickPhrases: () => ["quick-phrases"] as const,
   webSearchAvailability: () => ["web-search-availability"] as const,
+  permissionProfiles: (account: string) =>
+    ["permission-profiles", account] as const,
   slashCommands: (origin = "web") => ["slash-commands", origin] as const,
   experts: () => ["experts"] as const,
   expert: (id: number) => ["experts", "detail", id] as const,

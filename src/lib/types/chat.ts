@@ -1,4 +1,5 @@
 import type { TurnContext } from "@/lib/types/conversation"
+import type { PermissionProfileId } from "@/lib/types/tools"
 import type { WorkspaceRef } from "@/lib/types/workspace"
 
 type ToolApprovalOption = {
@@ -46,6 +47,7 @@ export type ForwardedProps = {
   compaction_keep_messages?: number | null
   compaction_max_messages?: number | null
   mcp_approve_writes?: boolean | null
+  permission_profile_id?: PermissionProfileId
   memory_enabled?: boolean | null
   tool_policies?: Record<string, "allow" | "ask" | "deny"> | null
   deferred_approvals?: Record<string, boolean> | null

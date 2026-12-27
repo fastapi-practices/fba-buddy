@@ -30,6 +30,7 @@ import {
   useUserChatPrefsStore,
 } from "@/features/settings/user-prefs"
 import { useT } from "@/hooks/use-t"
+import { AccessPolicyField } from "./access-policy-field"
 import { ApprovalAuditHistory } from "./approval-audit"
 
 export function AssistantSettings() {
@@ -101,6 +102,7 @@ export function AssistantSettings() {
               </SettingsSelectContent>
             </SettingsSelect>
           </Field>
+          <AccessPolicyField />
           <Field orientation="horizontal" className={SETTINGS_ROW_CLASS}>
             <FieldContent>
               <FieldLabel htmlFor="setting-mcp-approve-writes">

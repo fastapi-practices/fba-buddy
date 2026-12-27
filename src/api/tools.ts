@@ -1,12 +1,24 @@
 import { splitMcpImport } from "@/features/mcp/mcp"
+import { isPermissionProfileId } from "@/features/settings/access-policy"
 import { apiRequest } from "@/api/http"
 import type {
   McpItem,
   McpWriteBody,
+  PermissionProfile,
   QuickPhraseItem,
   QuickPhraseWriteBody,
   WebSearchAvailability,
 } from "@/lib/types"
+
+export async function listPermissionProfiles(signal?: AbortSignal) {
+  const profiles = await apiRequest<PermissionProfile[]>(
+    "/permission-profiles/all",
+    { signal, silent: true }
+  )
+  return profiles.filter(
+    (profile) => profile.status === 1 && isPermissionProfileId(profile.id)
+  )
+}
 
 export function listMcps() {
   return apiRequest<McpItem[]>("/mcps/all").then((items) =>

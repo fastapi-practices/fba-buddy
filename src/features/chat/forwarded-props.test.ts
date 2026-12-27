@@ -104,6 +104,7 @@ describe("buildForwardedProps", () => {
     const payload = buildImageForwardedProps({
       provider_id: 3,
       model_id: "image-model",
+      permission_profile_id: 11,
       thinking: true,
       web_search: "smart",
       mcp_ids: [1],
@@ -123,6 +124,7 @@ describe("buildForwardedProps", () => {
       image_aspect_ratio: "1:1",
     })
     expect(payload.agent_mode).toBeUndefined()
+    expect(payload.permission_profile_id).toBeUndefined()
     expect(payload.mcp_ids).toBeUndefined()
     expect(payload.logit_bias).toBeUndefined()
     expect(payload.memory_enabled).toBeUndefined()
@@ -238,6 +240,20 @@ describe("buildForwardedProps", () => {
     expect(payload.advisor_model).toBe("openai/gpt-5")
     expect(payload.mcp_approve_writes).toBe(true)
     expect(payload.memory_enabled).toBe(true)
+  })
+
+  it("applies the current account access policy to new and existing chats", () => {
+    const composer = { provider_id: 1, model_id: "m" }
+    const profileFor = (conversationId: string | null) =>
+      resolveChatForwardedProps(composer, { conversationId })
+        .permission_profile_id
+    const { setPrefs } = useUserChatPrefsStore.getState()
+    setPrefs({ access_policy: "9007199254740993" })
+    expect(profileFor(null)).toBe("9007199254740993")
+    expect(profileFor("existing")).toBe("9007199254740993")
+
+    setPrefs({ access_policy: "default" })
+    expect(profileFor("existing")).toBeUndefined()
   })
 
   it("merges per-conversation sampling into chat send", () => {

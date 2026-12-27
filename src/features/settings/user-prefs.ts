@@ -3,15 +3,18 @@ import { createJSONStorage, persist } from "zustand/middleware"
 
 import { useSessionStore } from "@/lib/session"
 import { API_V1 } from "@/lib/config"
+import { accessPolicyFrom, type AccessPolicy } from "./access-policy"
 
 export type UserChatPrefs = {
   advisor_model: string | null
+  access_policy: AccessPolicy
   mcp_approve_writes: boolean
   memory_enabled: boolean
 }
 
 const EMPTY_PREFS: UserChatPrefs = {
   advisor_model: null,
+  access_policy: "default",
   mcp_approve_writes: true,
   memory_enabled: true,
 }
@@ -30,6 +33,8 @@ export function currentUserPrefsKey(
 function prefsFrom(stored: Partial<UserChatPrefs> | undefined): UserChatPrefs {
   return {
     advisor_model: stored?.advisor_model ?? EMPTY_PREFS.advisor_model,
+    access_policy:
+      accessPolicyFrom(stored?.access_policy) ?? EMPTY_PREFS.access_policy,
     mcp_approve_writes:
       stored?.mcp_approve_writes ?? EMPTY_PREFS.mcp_approve_writes,
     memory_enabled: stored?.memory_enabled ?? EMPTY_PREFS.memory_enabled,

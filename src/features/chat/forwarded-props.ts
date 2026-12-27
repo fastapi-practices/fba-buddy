@@ -64,6 +64,7 @@ export function buildForwardedProps(composer: ForwardedProps): ForwardedProps {
     compaction_keep_messages: image ? undefined : parseOptionalLimit(composer.compaction_keep_messages),
     compaction_max_messages: image ? undefined : parseOptionalLimit(composer.compaction_max_messages),
     mcp_approve_writes: image ? undefined : composer.mcp_approve_writes ?? undefined,
+    permission_profile_id: image ? undefined : composer.permission_profile_id,
     tool_policies: image
       ? undefined
       : composer.tool_policies && Object.keys(composer.tool_policies).length > 0
@@ -149,6 +150,8 @@ export function resolveChatForwardedProps(
     mcp_approve_writes: tuning.mcp_approve_writes ?? prefs.mcp_approve_writes,
     generation_type: "text",
     ...extraProps,
+    permission_profile_id:
+      prefs.access_policy === "default" ? undefined : prefs.access_policy,
     agent_mode: mode ?? extraProps.agent_mode ?? composer.agent_mode,
     memory_enabled: prefs.memory_enabled,
   })
