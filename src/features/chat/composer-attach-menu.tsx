@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react"
+import { useMemo, useRef, useState, type ReactNode } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useChatRuntime } from "@/features/chat/chat-runtime"
 import {
@@ -150,6 +150,8 @@ export function ComposerAttachMenu({
   const queryClient = useQueryClient()
   const runtime = useChatRuntime()
   const [open, setOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const focusInput = useRef(false)
   const selectedAssistantId = useSelectionStore(
     (state) => state.selectedAssistantId
   )
@@ -234,6 +236,7 @@ export function ComposerAttachMenu({
   )
 
   function selectRef(kind: WorkspaceRefKind, id: number) {
+    focusInput.current = true
     const next = nextWorkspaceRef(workspaceRef, kind, id)
     const draft = useComposerStore.getState().draft
     if (next?.kind === "skill") {
@@ -247,11 +250,18 @@ export function ComposerAttachMenu({
   }
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
+    <DropdownMenu
+      open={open}
+      onOpenChange={(next) => {
+        if (next) focusInput.current = false
+        setOpen(next)
+      }}
+    >
       <TooltipHint label={label} side="top">
         <DropdownMenuTrigger
           render={
             <Button
+              ref={triggerRef}
               type="button"
               variant="ghost"
               size="icon"
@@ -268,7 +278,18 @@ export function ComposerAttachMenu({
           {open ? <XIcon /> : <PlusIcon />}
         </DropdownMenuTrigger>
       </TooltipHint>
-      <DropdownMenuContent align="start" className="w-60">
+      <DropdownMenuContent
+        align="start"
+        className="w-60"
+        finalFocus={() => {
+          if (!focusInput.current) return true
+          return (
+            triggerRef.current
+              ?.closest('[data-slot="composer-shell"]')
+              ?.querySelector<HTMLTextAreaElement>(".composer-input") ?? true
+          )
+        }}
+      >
         <DropdownMenuGroup>
           <DropdownMenuItem onClick={runtime.composer.openFilePicker}>
             <PaperclipIcon />

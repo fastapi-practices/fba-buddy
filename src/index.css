@@ -481,20 +481,6 @@ html[data-window-translucency="window"]
   min-height: 1.75rem;
 }
 
-.composer-directive-input {
-  position: relative;
-}
-
-/* 输入框透明显示原始指令，覆盖层按对话消息的 Directive chip 内联渲染 */
-.composer-directive-overlay {
-  inset: 0.25rem 0.5rem;
-  color: var(--foreground);
-}
-
-.composer-directive-input > textarea.text-transparent::selection {
-  color: transparent;
-}
-
 .composer-shell[data-mode="chat"] .composer-lexical-editor {
   min-height: calc(1lh + 0.5rem);
 }
@@ -792,22 +778,37 @@ html[data-window-translucency="window"]
 
 /* 引用标记色统一用于输入框与消息里的各类引用，主题自定义可覆盖 */
 .directive-chip {
-  display: inline;
-  font: inherit;
-  font-style: normal;
-  line-height: inherit;
-  vertical-align: baseline;
-  /* 左右各留一点空隙，紧贴相邻文字或行内代码时也能分开 */
-  padding-inline: 0.3em;
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.05em 0.4em;
+  border-radius: 0.45em;
+  background: color-mix(in oklab, currentColor 10%, transparent);
   color: var(--directive, var(--link));
+  font-size: 0.9375em;
+  font-weight: 500;
+  font-style: normal;
+  line-height: 1.45;
+  vertical-align: middle;
 }
-.directive-chip svg {
-  display: inline-block;
+.directive-chip-icon {
+  flex: none;
   width: 1em;
   height: 1em;
-  margin-inline-end: 0.25em;
-  vertical-align: -0.125em;
-  color: var(--directive, var(--link));
+}
+.directive-chip-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.composer-references {
+  min-height: calc(1lh + 0.5rem);
+  align-items: center;
+}
+.composer-references .directive-chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 @custom-variant data-open (&:where([data-state="open"], [data-open]:not([data-open="false"])));

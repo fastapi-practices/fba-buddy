@@ -45,11 +45,10 @@ import { useTranscriptScope } from "./transcript-scope"
 import { MessageTiming } from "@/components/ai-elements/message-timing"
 import { SkillDirectiveText } from "@/features/chat/skill-directive"
 import { DirectiveTextChip } from "./directive-text"
-import { parseDirectiveText } from "@/features/chat/directive-formatter"
 import {
-  DIRECTIVE_FALLBACK_ICON,
-  DIRECTIVE_ICONS,
-} from "@/features/chat/directive-icons"
+  composeDirectiveText,
+  splitComposerDirectives,
+} from "@/features/chat/directive-formatter"
 import {
   ComposerQuotePreview,
   QuoteBlock,
@@ -123,6 +122,7 @@ import {
   RefreshCwIcon,
   SquareIcon,
   Trash2Icon,
+  XIcon,
 } from "lucide-react"
 import {
   createContext,
@@ -432,6 +432,19 @@ const Composer: FC<{ autoFocus: boolean }> = ({ autoFocus }) => {
     [messages]
   )
   const historyKeyDown = useComposerHistory(conversationId)
+  const { references, body } = useMemo(
+    () => splitComposerDirectives(runtime.composer.text),
+    [runtime.composer.text]
+  )
+  const removeReference = (index: number) => {
+    runtime.composer.setText(
+      composeDirectiveText(
+        references.filter((_, i) => i !== index),
+        body
+      )
+    )
+    inputRef.current?.focus({ preventScroll: true })
+  }
 
   const send = () => {
     if (usePolishStore.getState().pending) return
@@ -495,31 +508,65 @@ const Composer: FC<{ autoFocus: boolean }> = ({ autoFocus }) => {
             <QueueComposerBanner />
             <ComposerAttachments />
             <ComposerSlash />
-            <div className="composer-lexical-input composer-directive-input min-h-10 w-full">
-              <ComposerDirectiveOverlay text={runtime.composer.text} />
+            <div className="composer-lexical-input flex min-h-10 w-full items-start gap-1.5">
+              {references.length > 0 ? (
+                <div className="composer-references flex max-w-[50%] min-w-0 flex-wrap gap-1 py-1">
+                  {references.map(({ type, id, label }, index) => (
+                    <DirectiveTextChip
+                      key={`${type}:${id}:${index}`}
+                      type={type}
+                      id={id}
+                      label={label}
+                    >
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-xs"
+                        className="size-4 rounded-full"
+                        aria-label={`${t("common.removeReference")} ${label}`}
+                        onClick={() => removeReference(index)}
+                      >
+                        <XIcon aria-hidden />
+                      </Button>
+                    </DirectiveTextChip>
+                  ))}
+                </div>
+              ) : null}
               <Textarea
                 ref={inputRef}
-                value={runtime.composer.text}
+                value={body}
                 onChange={(event) =>
-                  runtime.composer.setText(event.target.value)
-                }
-                placeholder={
-                  composerPlaceholder ??
-                  t(
-                    mode === "chat"
-                      ? "common.chatPlaceholder"
-                      : mode === "work"
-                        ? "common.workPlaceholder"
-                        : "common.whatCanIHelpYouWithToday"
+                  runtime.composer.setText(
+                    composeDirectiveText(references, event.target.value)
                   )
                 }
+                onKeyDown={(event) => {
+                  if (
+                    references.length &&
+                    event.key === "Backspace" &&
+                    !event.nativeEvent.isComposing &&
+                    !event.repeat &&
+                    event.currentTarget.selectionStart === 0 &&
+                    event.currentTarget.selectionEnd === 0
+                  ) {
+                    event.preventDefault()
+                    removeReference(references.length - 1)
+                  }
+                }}
+                placeholder={
+                  references.length
+                    ? ""
+                    : (composerPlaceholder ??
+                      t(
+                        mode === "chat"
+                          ? "common.chatPlaceholder"
+                          : mode === "work"
+                            ? "common.workPlaceholder"
+                            : "common.whatCanIHelpYouWithToday"
+                      ))
+                }
                 rows={1}
-                className={cn(
-                  "composer-input composer-lexical-editor relative min-h-10 w-full resize-none overflow-x-hidden overflow-y-auto border-0 bg-transparent px-0 py-1 text-base leading-6 caret-primary shadow-none outline-none focus-visible:ring-0 dark:bg-transparent",
-                  parseDirectiveText(runtime.composer.text).some(
-                    (segment) => segment.kind === "mention"
-                  ) && "text-transparent"
-                )}
+                className="composer-input composer-lexical-editor relative min-h-10 w-full flex-1 resize-none overflow-x-hidden overflow-y-auto border-0 bg-transparent px-0 py-1 text-base leading-6 caret-primary shadow-none outline-none focus-visible:ring-0 dark:bg-transparent"
                 aria-label={t("common.messageInput")}
               />
             </div>
@@ -537,32 +584,6 @@ const DefaultComposerLayout: FC<ComposerLayoutProps> = ({ input, actions }) => (
     <div className="flex justify-end">{actions}</div>
   </div>
 )
-
-function ComposerDirectiveOverlay({ text }: { text: string }) {
-  const segments = parseDirectiveText(text)
-  if (!segments.some((segment) => segment.kind === "mention")) return null
-  return (
-    <div
-      aria-hidden
-      className="composer-directive-overlay pointer-events-none absolute overflow-hidden whitespace-pre-wrap text-base leading-6 wrap-break-word"
-    >
-      {segments.map((segment, index) =>
-        segment.kind === "text" ? (
-          <span key={index}>{segment.text}</span>
-        ) : (
-          <DirectiveTextChip
-            key={`${segment.type}:${segment.id}:${segment.label}`}
-            type={segment.type}
-            id={segment.id}
-            label={segment.label}
-            iconMap={DIRECTIVE_ICONS}
-            fallbackIcon={DIRECTIVE_FALLBACK_ICON}
-          />
-        )
-      )}
-    </div>
-  )
-}
 
 const ComposerQueueList: FC = () => {
   const { onQueueEdit } = useContext(ThreadComponentsContext)

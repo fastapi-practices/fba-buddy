@@ -8,8 +8,10 @@ import { ChatComposerLayoutSlot } from "@/features/chat/chat-composer-layout"
 import { ConversationModeContext } from "@/features/chat/conversation-mode"
 import { ChatWelcome } from "@/features/chat/chat-welcome"
 import { AgentModeMenu } from "@/features/chat/composer-agent-mode"
+import { ComposerDraftBridge } from "@/features/chat/composer-draft-bridge"
 import { toThreadMessages } from "@/features/chat/thread-message"
-import { previewProviders } from "./preview-data"
+import { replaceSkillDirective } from "@/features/chat/workspace-ref"
+import { previewProviders, previewSkills } from "./preview-data"
 import type { AgentMode, ChatMessage } from "@/lib/types"
 
 const MODE_HINTS: Record<AgentMode, string> = {
@@ -17,23 +19,27 @@ const MODE_HINTS: Record<AgentMode, string> = {
   work: "多行输入框，新对话下方是项目与工具入口",
 }
 
-const previewMessages: ChatMessage[] = [
-  {
-    id: "preview-message",
-    role: "user",
-    content: "帮我看看这个分支还差什么",
-    createdAt: "2026-10-22T09:00:00Z",
-    pk: 900,
-  },
-]
+const exampleSkill = previewSkills[0]!
+const exampleMessage: ChatMessage = {
+  id: "preview-message",
+  role: "user",
+  content: replaceSkillDirective(
+    "帮我看看这个分支还差什么",
+    exampleSkill.id,
+    exampleSkill.name
+  ),
+  createdAt: "2026-10-22T09:00:00Z",
+  pk: 900,
+}
 
 export function ComposerPreview({ mode }: { mode: AgentMode }) {
   const [started, setStarted] = useState(false)
+  const [previewMessages, setPreviewMessages] = useState([exampleMessage])
   const providers = previewProviders.providers
   const defaultModel = previewProviders.default_models.chat ?? null
   const threadMessages = useMemo(
     () => (started ? toThreadMessages(previewMessages) : []),
-    [started]
+    [started, previewMessages]
   )
   const paneSlots = useMemo(
     () => ({
@@ -90,11 +96,17 @@ export function ComposerPreview({ mode }: { mode: AgentMode }) {
             messages={threadMessages}
             rawMessages={started ? previewMessages : []}
             running={false}
-            onSend={() => undefined}
+            onSend={({ text, attachments }) => {
+              setPreviewMessages([
+                { ...exampleMessage, content: text, attachments },
+              ])
+              setStarted(true)
+            }}
             onStop={async () => undefined}
             onReload={async () => undefined}
           >
             <ChatPaneSlotsContext.Provider value={paneSlots}>
+              <ComposerDraftBridge />
               <Thread autoFocus={false} components={threadComponents} />
             </ChatPaneSlotsContext.Provider>
           </ChatRuntimeProvider>

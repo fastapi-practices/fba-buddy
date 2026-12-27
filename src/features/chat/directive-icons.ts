@@ -36,5 +36,7 @@ export const DIRECTIVE_ICONS: Record<string, LucideIcon> = {
 export const DIRECTIVE_FALLBACK_ICON: LucideIcon = TagIcon
 
 export function directiveIcon(type: string): LucideIcon {
-  return DIRECTIVE_ICONS[type] ?? DIRECTIVE_FALLBACK_ICON
+  return Object.hasOwn(DIRECTIVE_ICONS, type)
+    ? DIRECTIVE_ICONS[type]
+    : DIRECTIVE_FALLBACK_ICON
 }

@@ -13,10 +13,6 @@ import {
 import { selectedMarkdown } from "@/features/chat/markdown-enhancements"
 import { useCodeWrapPreference } from "@/features/chat/render-preferences"
 import { DirectiveTextChip } from "./directive-text"
-import {
-  DIRECTIVE_FALLBACK_ICON,
-  DIRECTIVE_ICONS,
-} from "@/features/chat/directive-icons"
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"
 import { MarkdownSourceContext } from "./markdown-source"
 import { MarkdownMedia } from "./markdown-media"
@@ -281,22 +277,6 @@ const defaultComponents: Components & {
           <ConversationLink id={href.split("//")[1]!}>
             {children}
           </ConversationLink>
-        ) : href?.startsWith("#aui-directive/") ? (
-          (() => {
-            const [type = "", id = "", label = ""] = href
-              .slice(15)
-              .split("/")
-              .map(decodeURIComponent)
-            return (
-              <DirectiveTextChip
-                type={type}
-                id={id}
-                label={label}
-                iconMap={DIRECTIVE_ICONS}
-                fallbackIcon={DIRECTIVE_FALLBACK_ICON}
-              />
-            )
-          })()
         ) : href && /^(https?:)?\/\//i.test(href) ? (
           <MarkdownExternalLink
             {...props}
@@ -458,6 +438,18 @@ const defaultComponents: Components & {
       )
     },
   }),
+  span: ({ node, children, ...props }) => {
+    const type = node?.properties.dataDirectiveType
+    const id = node?.properties.dataDirectiveId
+    if (
+      typeof type === "string" &&
+      typeof id === "string" &&
+      typeof children === "string"
+    ) {
+      return <DirectiveTextChip type={type} id={id} label={children} />
+    }
+    return <span {...props}>{children}</span>
+  },
   div: ({ node, children, ...props }) => {
     const value = node?.properties?.dataArtifactTemplate
     if (typeof value === "string") {

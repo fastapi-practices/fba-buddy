@@ -137,16 +137,21 @@ export function remarkTranscript() {
         return splitFileCitations(child.value ?? "").flatMap((segment) =>
           segment.type !== "text"
             ? [segment]
-            : parseDirectiveText(segment.value ?? "")
-                .map((segment): Node =>
-                  segment.kind === "text"
-                    ? { type: "text", value: segment.text }
-                    : {
-                        type: "link",
-                        url: `#aui-directive/${encodeURIComponent(segment.type)}/${encodeURIComponent(segment.id)}/${encodeURIComponent(segment.label)}`,
-                        children: [{ type: "text", value: segment.label }],
-                      }
-                )
+            : parseDirectiveText(segment.value ?? "").map((segment): Node =>
+                segment.kind === "text"
+                  ? { type: "text", value: segment.text }
+                  : {
+                      type: "textDirective",
+                      data: {
+                        hName: "span",
+                        hProperties: {
+                          dataDirectiveType: segment.type,
+                          dataDirectiveId: segment.id,
+                        },
+                      },
+                      children: [{ type: "text", value: segment.label }],
+                    }
+              )
         )
       })
     }

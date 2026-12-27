@@ -118,9 +118,12 @@ describe("transcript Markdown", () => {
   })
   it("keeps skill labels alongside Markdown but leaves fenced code literal", () => {
     const html = render(
-      ":skill[摘要]{name=17} **bold**\n\n```text\n:skill[摘要]{name=17}\n```"
+      ":skill[摘要]{name=17} **bold** :skill[8]\n\n```text\n:skill[摘要]{name=17}\n```"
     )
-    expect(html).toContain('href="#aui-directive/skill/17/')
+    expect(html).toContain('data-directive-type="skill"')
+    expect(html).toContain('data-directive-id="17"')
+    expect(html).toContain('data-directive-id="8"')
+    expect(html).toContain("摘要</span>")
     expect(html).toContain("<strong>bold</strong>")
     expect(html).toContain(":skill[摘要]{name=17}")
   })

@@ -78,6 +78,11 @@ export const rehypePlugins: NonNullable<Options["rehypePlugins"]> = [
         blockquote: ["dataAlert"],
         details: ["open"],
         img: [...(defaultSchema.attributes?.img ?? []), "dataStandalone"],
+        span: [
+          ...(defaultSchema.attributes?.span ?? []),
+          "dataDirectiveType",
+          "dataDirectiveId",
+        ],
         div: [...(defaultSchema.attributes?.div ?? []), "dataArtifactTemplate"],
       },
     },
