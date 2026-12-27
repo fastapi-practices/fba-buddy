@@ -42,12 +42,21 @@ function pageParams(query: BillingPageQuery) {
 /* 计费是可选插件，查询错误由对应页面处理 */
 const BILLING_REQUEST = { silent: true } as const
 
-export async function getBillingOptions() {
-  const options = await apiRequest<{ billing: boolean }>(
+export function getClientOptions() {
+  return apiRequest<{ billing: boolean }>(
     "/ai-buddy/client-options",
     BILLING_REQUEST
   )
-  if (options.billing !== true) return null
+}
+
+export function openBillingAccount() {
+  return apiRequest<BillingAccount>("/ai-buddy-billing/accounts/me", {
+    ...BILLING_REQUEST,
+    method: "PUT",
+  })
+}
+
+export function getBillingCurrency() {
   return apiRequest<BillingCurrency>(
     "/ai-buddy-billing/currency",
     BILLING_REQUEST

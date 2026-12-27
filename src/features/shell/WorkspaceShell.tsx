@@ -30,6 +30,7 @@ import { filterChatProviders } from "@/features/image/image-models"
 import { ImagePage } from "@/features/image/ImagePage"
 import { SettingsPage } from "@/features/settings/SettingsPage"
 import { ChannelSettings } from "@/features/settings/channel-settings"
+import { useBillingOptions } from "@/features/settings/use-billing-options"
 import { AppNavbar } from "@/features/shell/AppNavbar"
 import { AppRail } from "@/features/shell/AppRail"
 import { AppSidebar } from "@/features/shell/AppSidebar"
@@ -78,6 +79,7 @@ export function WorkspaceShell() {
   )
 
   useSyncLocationToSelection()
+  useBillingOptions({ refresh: true })
 
   const modelOptionsQuery = useQuery({
     queryKey: queryKeys.modelOptions(),
