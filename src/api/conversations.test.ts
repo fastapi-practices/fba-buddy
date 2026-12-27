@@ -127,7 +127,7 @@ describe("listConversations", () => {
     const item = {
       id: 1,
       conversationId: "existing-chat",
-      title: "Existing conversation",
+      title: ":skill[Review]{name=41} **Existing** conversation",
       agentMode: "work",
       projectId: 2,
       assistantId: 3,

@@ -1,5 +1,6 @@
 import { translateCurrent } from "@/lib/i18n"
 import { useConversationModeStore } from "@/features/chat/conversation-mode"
+import { conversationTitleText } from "@/features/chat/conversation-title"
 import {
   currentAccountSource,
   dataSourceKey,
@@ -27,6 +28,13 @@ import type {
   MessagesSnapshot,
 } from "@/lib/types"
 
+function displayTitle(
+  item: Pick<ConversationListWireItem, "title" | "surface">
+) {
+  if (item.surface === "image") return item.title
+  return conversationTitleText(item.title) || translateCurrent("common.newChat")
+}
+
 function normalizeConversationListItem(
   item: ConversationListWireItem
 ): ConversationListItem {
@@ -36,7 +44,7 @@ function normalizeConversationListItem(
   return {
     id: item.id,
     conversation_id: item.conversationId,
-    title: item.title,
+    title: displayTitle(item),
     agent_mode: item.agentMode,
     project_id: item.projectId,
     assistant_id: item.assistantId,
@@ -63,7 +71,7 @@ function normalizeConversationDetail(
   return {
     id: item.id,
     conversation_id: item.conversationId,
-    title: item.title,
+    title: displayTitle(item),
     agent_mode: item.agentMode,
     project_id: item.projectId,
     assistant_id: item.assistantId,
