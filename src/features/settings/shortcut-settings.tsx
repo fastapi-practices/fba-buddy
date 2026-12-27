@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { RotateCcwIcon, Trash2Icon } from "lucide-react"
+import { RotateCcwIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Field, FieldContent, FieldLabel } from "@/components/ui/field"
@@ -170,7 +170,7 @@ function ShortcutRow({
           onClick={startCapture}
         >
           {capturing ? (
-            t("common.pressAShortcut")
+            t(combo ? "common.pressAShortcutOrClear" : "common.pressAShortcut")
           ) : combo ? (
             <span className="flex items-center gap-1">
               {shortcutTokens(combo, isMac).map((token) => (
@@ -186,18 +186,6 @@ function ShortcutRow({
             t("common.notSet")
           )}
         </Button>
-        {combo ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-            aria-label={t("common.removeShortcut")}
-            onClick={() => clearShortcut(id)}
-          >
-            <Trash2Icon />
-          </Button>
-        ) : null}
         {overridden ? (
           <Button
             type="button"
