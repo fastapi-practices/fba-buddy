@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from "vitest"
-import { usePrefsStore } from "@/features/shell/prefs-store"
 
 import {
   toChatCompletionBody,
@@ -7,7 +6,7 @@ import {
   toForwardedPropsApi,
 } from "@/api/chat-body"
 
-it("declares local_shell only as an opted-in desktop work tool", () => {
+it("offers local_shell by default only in desktop work mode with sandbox support", () => {
   const props = {
     provider_id: 1,
     model_id: "demo",
@@ -20,14 +19,12 @@ it("declares local_shell only as an opted-in desktop work tool", () => {
       messages: [],
       tools: [other],
     })
-  const prefs = usePrefsStore.getState()
-  const getState = vi.spyOn(usePrefsStore, "getState")
   try {
+    vi.stubGlobal("window", { buddyDesktop: { platform: "darwin" } })
+    expect(send().tools).toEqual([other])
     vi.stubGlobal("window", {
       buddyDesktop: { platform: "darwin", runLocalSandbox: vi.fn() },
     })
-    expect(send().tools).toEqual([other])
-    getState.mockReturnValue({ ...prefs, localSandbox: true })
     expect(send().forwardedProps).toEqual({
       providerId: 1,
       modelId: "demo",
@@ -55,7 +52,6 @@ it("declares local_shell only as an opted-in desktop work tool", () => {
     vi.stubGlobal("window", {})
     expect(send().tools).toEqual([other])
   } finally {
-    getState.mockRestore()
     vi.unstubAllGlobals()
   }
 })

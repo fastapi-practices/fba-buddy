@@ -1,5 +1,4 @@
 import { activeLocalTools } from "@/features/mcp/local-mcp"
-import { usePrefsStore } from "@/features/shell/prefs-store"
 import { thinkingForApi } from "@/features/chat/thinking"
 import { createRunAgentInput } from "@/api/run-agent-input"
 import type { ResumeEntry } from "@ag-ui/core"
@@ -65,12 +64,7 @@ function chatTools(
     (tool) => tool.name !== "local_shell" && !tool.name.startsWith("local_mcp_")
   )
   const desktop = typeof window !== "undefined" && window.buddyDesktop
-  if (
-    props.agent_mode === "work" &&
-    desktop &&
-    desktop.runLocalSandbox &&
-    usePrefsStore.getState().localSandbox
-  ) {
+  if (props.agent_mode === "work" && desktop && desktop.runLocalSandbox) {
     available.push({
       name: "local_shell",
       description: "在桌面端授权的本地沙箱中执行命令",

@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test"
 
-const port = 4174
+const port = 14174
 const origin = `http://127.0.0.1:${port}`
 
 export default defineConfig({
@@ -21,7 +21,7 @@ export default defineConfig({
   webServer: {
     command: `./node_modules/.bin/vite --host 127.0.0.1 --port ${port} --strictPort`,
     url: origin,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 60_000,
   },
   projects: [{ name: "desktop-smoke" }],

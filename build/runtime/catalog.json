@@ -1,0 +1,137 @@
+{
+  "versions": {
+    "uv": "0.14.0",
+    "bgrep": "0.1.9",
+    "rg": "16.0.0",
+    "python": "3.13.18",
+    "node": "26.15.1",
+    "git": "2.56.1",
+    "docx": "0.29.0",
+    "pythonOffice": "1.0.0",
+    "nodeOffice": "1.0.0"
+  },
+  "platforms": {
+    "darwin-arm64": {
+      "uv": {
+        "url": "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-aarch64-apple-darwin.tar.gz",
+        "sha256": "9f29a3f22aff771cb5695eb5e3f77e359177e6d09ea0278b0aa3928ec6b63fb1"
+      },
+      "bgrep": {
+        "url": "https://anoma.ly/release/bgrep/files/dee688d0274f37107aac96eafc5f37cba7df2dbac00aa06e11bc685c518c37d1/bgrep-0.1.9-macos-arm64.tar.gz",
+        "sha256": "dee688d0274f37107aac96eafc5f37cba7df2dbac00aa06e11bc685c518c37d1"
+      },
+      "rg": {
+        "url": "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-aarch64-apple-darwin.tar.gz",
+        "sha256": "5a145656d5067144001bfce6648767fd3254599aa736f1ffdb7fb907760b8ca1"
+      },
+      "python": {
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-aarch64-apple-darwin-install_only_stripped.tar.gz",
+        "sha256": "d48c41b0e03bb060c3a87e18b00e4b1947671fb0286fa6c9066e1637f40c82c8"
+      },
+      "node": {
+        "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-darwin-arm64.tar.gz",
+        "sha256": "61736b6519adcc3142aba5a7cffe0763cd750f96b58a27ea4c95f109d9fe6515"
+      },
+      "git": {
+        "url": "https://github.com/desktop/dugite-native/releases/download/v2.56.1-1/dugite-native-v2.56.1-43cd244-macOS-arm64.tar.gz",
+        "sha256": "50d3cc0c2370304a137f52083912607b458fd05b2e1fed323379a8d264b5582a"
+      },
+      "docx": {
+        "url": "https://github.com/kklimuk/docx-cli/releases/download/v0.29.0/docx-darwin-arm64",
+        "sha256": "5331afdb683212a508bac36d5a4d95341e156be4200ccf9a6a86f3eaad278dc1"
+      }
+    },
+    "darwin-x64": {
+      "uv": {
+        "url": "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-apple-darwin.tar.gz",
+        "sha256": "07fdb9ee2c47f75a690aa112499a47795d16f4d4c6003e1fb039d129a7f75f45"
+      },
+      "rg": {
+        "url": "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-apple-darwin.tar.gz",
+        "sha256": "aa9183b0e0bfac03c5818895ad18b75001c402d230063898abfe5a58cd413caa"
+      },
+      "python": {
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-x86_64-apple-darwin-install_only_stripped.tar.gz",
+        "sha256": "f42a1c210e73a27dcbecb5bafc0ef6733b5d9f2606c73fc714ecef3e3428cfc0"
+      },
+      "node": {
+        "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-darwin-x64.tar.gz",
+        "sha256": "e03baed9ebdf74d98987bff133984d3546458ace517fe6669c6e995ff0c61a32"
+      },
+      "git": {
+        "url": "https://github.com/desktop/dugite-native/releases/download/v2.56.1-1/dugite-native-v2.56.1-43cd244-macOS-x64.tar.gz",
+        "sha256": "4522e2bdcc52c8f205f5fe561d337a24fa0a16d190ac47eb85fcc09a5fdb9da4"
+      },
+      "docx": {
+        "url": "https://github.com/kklimuk/docx-cli/releases/download/v0.29.0/docx-darwin-x64",
+        "sha256": "092b73b5624f4d33cd6c9f20ce8519a6c589d75dd229270c1eb8726c09733309"
+      }
+    },
+    "linux-x64": {
+      "uv": {
+        "url": "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz",
+        "sha256": "5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
+      },
+      "bgrep": {
+        "url": "https://anoma.ly/release/bgrep/files/5978cab207bc2549862cc77b6cad35e3d65152338894b054bedbbc08f52f4802/bgrep-0.1.9-linux-x64-baseline.tar.gz",
+        "sha256": "5978cab207bc2549862cc77b6cad35e3d65152338894b054bedbbc08f52f4802"
+      },
+      "python": {
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+        "sha256": "ff74eb4cbfedf13968cb04545b4626bbcd1c05bf976f7dbaa625cb5143ef44b7"
+      },
+      "node": {
+        "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-linux-x64.tar.gz",
+        "sha256": "1866b4e5a0116e006cdffd40c32980429760613406df18fa5e8900efd0a662cd"
+      },
+      "git": {
+        "url": "https://github.com/desktop/dugite-native/releases/download/v2.56.1-1/dugite-native-v2.56.1-43cd244-ubuntu-x64.tar.gz",
+        "sha256": "ec5d29407d0cf0a0cbd00bbd89b79a91a8213c03581893fcc5e3709387c9ca19"
+      },
+      "docx": {
+        "url": "https://github.com/kklimuk/docx-cli/releases/download/v0.29.0/docx-linux-x64",
+        "sha256": "e70f7d9373caa6ca95ff5667ace76746a9aab2a51287bfeffee299a7cc58d166"
+      }
+    },
+    "win32-x64": {
+      "uv": {
+        "url": "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-pc-windows-msvc.zip",
+        "sha256": "4599e5fcab7f4eb1c1524c2ead0a95f825971b5d32015cdc22477193b4b7e27f"
+      },
+      "bgrep": {
+        "url": "https://anoma.ly/release/bgrep/files/29273ae076bcbbf5a9d82dd2301fdd87c18a39e2429a71e727b3a8647c03f4d2/bgrep-0.1.9-windows-x64.zip",
+        "sha256": "29273ae076bcbbf5a9d82dd2301fdd87c18a39e2429a71e727b3a8647c03f4d2"
+      },
+      "python": {
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+        "sha256": "8eeb270d51cc9cd544cb6c314719f170b251859b61016ec7915494d016ef5932"
+      },
+      "node": {
+        "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip",
+        "sha256": "d2547f11d5f9b9d227c73ae32ce7c47ea9acfdf1fe77421268909c5e0c37de1e"
+      },
+      "git": {
+        "url": "https://github.com/desktop/dugite-native/releases/download/v2.56.1-1/dugite-native-v2.56.1-43cd244-windows-x64.tar.gz",
+        "sha256": "1f5d4b9bea63233fdf76edd66b5b9555da12e5ca6769fc5bed2937a7d9bd4725"
+      },
+      "docx": {
+        "url": "https://github.com/kklimuk/docx-cli/releases/download/v0.29.0/docx-windows-x64.exe",
+        "sha256": "548b7689e995e6c735955dc76076509d790790c7619d2bf3279714a1db17d4f9"
+      }
+    }
+  },
+  "notices": {
+    "LICENSE": {
+      "url": "https://github.com/kklimuk/docx-cli/releases/download/v0.29.0/LICENSE",
+      "sha256": "7fa7b3c657b4ac3370075c5404fa97ac2c38ea8631bae6f5938b5ec3aac40a75"
+    },
+    "LGPL-3.0.txt": {
+      "url": "https://github.com/kklimuk/docx-cli/releases/download/v0.29.0/LGPL-3.0.txt",
+      "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
+    },
+    "NOTICES": {
+      "url": "https://github.com/kklimuk/docx-cli/releases/download/v0.29.0/NOTICES",
+      "sha256": "3e1627e675741c458fa4c1d0126e92061c8fccaabe3d13407cffa85a4775fce1"
+    }
+  }
+}

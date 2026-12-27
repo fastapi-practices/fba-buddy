@@ -86,33 +86,46 @@ func run() (uint32, error) {
 		}
 	}()
 
-	cwd, err := windows.UTF16PtrFromString(child.cwd)
-	if err != nil {
-		return 0, err
+	return runInContainer(ctx, sid, child, req)
+}
+
+func runInContainer(ctx context.Context, sid *windows.SID, child launch, req request) (code uint32, err error) {
+	for index, dir := range append([]string{child.cwd}, req.Runtime.Roots...) {
+		cwd, err := windows.UTF16PtrFromString(dir)
+		if err != nil {
+			return 0, err
+		}
+		handle, err := windows.CreateFile(cwd, windows.READ_CONTROL|windows.WRITE_DAC|windows.FILE_READ_ATTRIBUTES,
+			windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE, nil, windows.OPEN_EXISTING,
+			windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
+		// 只读安装目录可能已有容器读取权限，不能修改时保留其原有权限
+		if index != 0 && errors.Is(err, windows.ERROR_ACCESS_DENIED) {
+			continue
+		}
+		if err != nil {
+			return 0, err
+		}
+		defer windows.CloseHandle(handle)
+		var info windows.ByHandleFileInformation
+		if err := windows.GetFileInformationByHandle(handle, &info); err != nil {
+			return 0, err
+		}
+		if info.FileAttributes&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+			return 0, errors.New("invalid workspace link")
+		}
+		readonly := index != 0
+		if err := directoryAccess(handle, sid, windows.GRANT_ACCESS, readonly); err != nil {
+			return 0, err
+		}
+		defer func() {
+			err = errors.Join(err, directoryAccess(handle, sid, windows.REVOKE_ACCESS, readonly))
+		}()
 	}
-	handle, err := windows.CreateFile(cwd, windows.READ_CONTROL|windows.WRITE_DAC|windows.FILE_READ_ATTRIBUTES,
-		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE, nil, windows.OPEN_EXISTING,
-		windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
-	if err != nil {
-		return 0, err
-	}
-	defer windows.CloseHandle(handle)
-	var info windows.ByHandleFileInformation
-	if err := windows.GetFileInformationByHandle(handle, &info); err != nil {
-		return 0, err
-	}
-	if info.FileAttributes&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 {
-		return 0, errors.New("invalid workspace link")
-	}
-	if err := workspaceAccess(handle, sid, windows.GRANT_ACCESS); err != nil {
-		return 0, err
-	}
-	code, runErr := runCommand(ctx, sid, child, req)
-	return code, errors.Join(runErr, workspaceAccess(handle, sid, windows.REVOKE_ACCESS))
+	return runCommand(ctx, sid, child, req)
 }
 
 // 每次只增删当前临时容器的权限，保留目录上其他主体的变更
-func workspaceAccess(handle windows.Handle, sid *windows.SID, mode windows.ACCESS_MODE) error {
+func directoryAccess(handle windows.Handle, sid *windows.SID, mode windows.ACCESS_MODE, readonly bool) error {
 	sd, err := windows.GetSecurityInfo(handle, windows.SE_FILE_OBJECT, windows.DACL_SECURITY_INFORMATION)
 	if err != nil {
 		return err
@@ -124,8 +137,12 @@ func workspaceAccess(handle windows.Handle, sid *windows.SID, mode windows.ACCES
 	if acl == nil {
 		return errors.New("workspace requires an access control list")
 	}
+	permissions := windows.ACCESS_MASK(windows.FILE_GENERIC_READ | windows.FILE_GENERIC_EXECUTE)
+	if !readonly {
+		permissions |= windows.FILE_GENERIC_WRITE | fileDeleteChild
+	}
 	entry := windows.EXPLICIT_ACCESS{
-		AccessPermissions: windows.FILE_GENERIC_READ | windows.FILE_GENERIC_WRITE | windows.FILE_GENERIC_EXECUTE | fileDeleteChild,
+		AccessPermissions: permissions,
 		AccessMode:        mode, Inheritance: windows.SUB_CONTAINERS_AND_OBJECTS_INHERIT,
 		Trustee: windows.TRUSTEE{TrusteeForm: windows.TRUSTEE_IS_SID, TrusteeValue: windows.TrusteeValueFromSID(sid)},
 	}

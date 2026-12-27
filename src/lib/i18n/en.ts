@@ -1,9 +1,97 @@
 import type { TranslationKey } from "@/lib/i18n/zh"
 
 export const EN = {
+  "setup.manual": "Couldn’t find {name}",
+  "setup.manualHint":
+    "This dependency needs manual setup. Cancel the request and ask the assistant to use available tools, or try again after installation.",
+  "setup.title": "Tools needed",
+  "setup.sandbox":
+    "The local task is paused. Once setup is complete, it will resume with the permissions you approved.",
+  "setup.mcp":
+    "The MCP server “{name}” needs these tools. It will connect after setup.",
+  "setup.recovery":
+    "A dependency was missing during execution. After setup, ask the assistant to try again. The command won’t run twice automatically.",
+  "setup.location":
+    "Tools are installed in FbaBuddy’s local folder. Downloads may use the network. System settings and sandbox network access stay unchanged.",
+  "setup.separate":
+    "This task needs an app copy. The system version and sandbox permissions stay unchanged.",
+  "setup.independent": "App copy",
+  "setup.repair": "Repair",
+  "setup.update": "Update",
+  "setup.later": "Not now",
+  "setup.continue": "Install and continue",
+  "setup.stopWaiting": "Stop waiting",
+  "setup.background":
+    "If you stop waiting, the current tool will finish installing in the background. The task will not resume automatically.",
+  "setup.busy": "Setting up tools",
+  "setup.ready": "Tools are ready",
+  "setup.expired":
+    "Request expired. Ask the assistant to start the task again.",
+  "setup.unavailable": "Tools unavailable on this device",
+  "setup.platform":
+    "Automatic installation is unavailable on this platform. Use a supported desktop version.",
+  "setup.bundled":
+    "A built-in tool is missing or damaged. Reinstall FbaBuddy and try again.",
+  "setup.disconnected": "Connection lost. Reopen FbaBuddy.",
+  "setup.error": "Couldn’t install {name}",
+  "setup.retryHint": "Retry starts with the tool that failed.",
+  "setup.step.preparing": "Preparing",
+  "setup.step.download": "Downloading",
+  "setup.step.unpack": "Unpacking",
+  "setup.step.install": "Installing packages",
+  "setup.step.verify": "Verifying",
+  "setup.problem.checksum":
+    "File verification failed. Check the download source.",
+  "setup.problem.source": "Check the network connection or offline folder.",
+  "setup.problem.space": "Free up disk space and try again.",
+  "setup.problem.permissions":
+    "Check read and write access to FbaBuddy’s folder.",
+  "setup.problem.failed":
+    "Check the installation source and local file permissions.",
+  "runtimes.title": "Runtimes",
+  "runtimes.description":
+    "Manage Python, Node.js, uv, Git, bgrep, docx-cli and office packages",
+  "runtimes.core": "Core runtimes",
+  "runtimes.commands": "Command-line tools",
+  "runtimes.office": "Office packages",
+  "runtimes.pythonOffice": "Spreadsheets and documents",
+  "runtimes.nodeOffice": "Presentation generation",
+  "runtimes.bundled": "Bundled",
+  "runtimes.managed": "Installed",
+  "runtimes.system": "System",
+  "runtimes.missing": "Not installed",
+  "runtimes.unsupported": "Unsupported platform",
+  "runtimes.broken": "Incomplete",
+  "runtimes.working": "Working…",
+  "runtimes.check": "Refresh",
+  "runtimes.install": "Install",
+  "runtimes.managedInstall": "Install app copy",
+  "runtimes.update": "Update to {version}",
+  "runtimes.repair": "Reinstall",
+  "runtimes.reveal": "Show in folder",
+  "runtimes.remove": "Uninstall",
+  "runtimes.removeTitle": "Uninstall {name}?",
+  "runtimes.removeHint":
+    "Only the copy managed by FbaBuddy will be removed. Tasks using it may stop working.",
+  "runtimes.required": "Uninstall {name} first",
+  "runtimes.failed":
+    "Could not manage runtimes. Check the download source, disk space and file permissions.",
+  "runtimes.about.python": "Run Python scripts and process local files",
+  "runtimes.about.node":
+    "Run JavaScript and local MCP servers. Includes npm and npx",
+  "runtimes.about.uv": "Manage Python dependencies and run tools with uvx",
+  "runtimes.about.bgrep": "Search text in authorized folders with bgrep",
+  "runtimes.about.rg": "Search text in authorized folders with rg",
+  "runtimes.about.git": "Fetch repositories and manage revisions",
+  "runtimes.about.docx": "Read, edit and review Word documents",
+  "runtimes.about.pythonOffice":
+    "Includes pandas, openpyxl and PDF libraries. Installs app-managed Python",
+  "runtimes.about.nodeOffice":
+    "Create slides with PptxGenJS. Installs app-managed Node.js",
   "settings.group.application": "Application",
   "settings.group.ai": "AI",
   "settings.group.data": "Data management",
+  "settings.group.system": "System",
   "common.citedSources": "Cited sources",
   "common.usedNSources": "Used {n} sources",
   "common.frameworkFrames": "{n} framework frames",
@@ -40,29 +128,25 @@ export const EN = {
   "common.mcpAppSendMessage": "Send app message",
 
   "common.localSandbox": "Local sandbox",
-  "common.enableLocalSandbox": "Allow local execution requests in work mode",
   "hints.localSandbox":
-    "Offline by default. Reuse a folder in this conversation. Preview each result or approve automatic runs and sharing of successful output. Turning this off clears grants and temporary folders.",
-  "hints.windowsSandbox":
-    "Uses MXC when supported and AppContainer otherwise. Supports multiline PowerShell without WSL2.",
+    "Offline by default. This conversation reuses its working folder. Preview each result or approve automatic runs and sharing of successful output.",
   "common.sandboxFolder": "Read/write folder",
   "common.sandboxTemp": "Temporary conversation folder",
   "common.sandboxChoose": "Choose another folder",
   "common.sandboxNetwork": "Allow network",
   "common.sandboxTools": "Extend Python, Node and Git paths",
   "common.sandboxHeavy": "Long task (180 seconds)",
-  "common.sandboxReset": "Revoke access and clear temporary folder",
+  "common.sandboxReset": "Revoke sandbox access and clear temporary folder",
+  "common.sandboxResetFailed": "Could not reset the local sandbox. Try again.",
   "common.sandboxCloud": "Request cloud execution without local files",
   "common.sandboxFailed":
     "Local execution failed. Review the details below before sharing any output.",
   "common.sandboxShellMismatch":
     "This device uses a different shell. Use the original device or cancel the request.",
-  "hints.linuxSandbox": "Requires bubblewrap and user namespaces.",
-  "hints.macSandbox": "Uses the built-in Seatbelt sandbox.",
   "common.reviewCommand": "Review local command",
   "common.sendSandboxOutput": "Send output to model",
-  "common.localSandboxDisabled":
-    "Enable the local sandbox in the desktop app’s general settings or cancel this request.",
+  "common.sandboxDesktopRequired":
+    "Use a desktop app with local sandbox support or cancel this request.",
   "common.sandboxUnavailable": "Could not run in the local sandbox.",
   "common.requestExpired": "Request expired",
   "common.submitting": "Submitting",

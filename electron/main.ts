@@ -9,6 +9,7 @@ import {
   type IpcMainInvokeEvent,
 } from "electron"
 import { registerMcpIpc } from "./mcp-ipc"
+import { registerRuntimeIpc } from "./runtime-ipc"
 import { registerSandboxIpc } from "./sandbox-session"
 import { HistoryCache } from "./history-cache"
 import { registerHistoryCacheIpc } from "./history-cache-ipc"
@@ -236,6 +237,7 @@ function registerIpc() {
       throw new Error("账号数据源不匹配")
     return source
   }
+  registerRuntimeIpc(assertExecutionFrame)
   const resetMcp = registerMcpIpc(assertExecutionFrame, requireAccountSource)
   const resetSandbox = registerSandboxIpc(
     assertExecutionFrame,

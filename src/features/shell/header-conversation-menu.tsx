@@ -13,9 +13,10 @@ import {
   PencilIcon,
   PinIcon,
   PinOffIcon,
+  ShieldMinusIcon,
   Trash2Icon,
 } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import {
   archiveConversation,
@@ -63,9 +64,46 @@ import { ClearMessagesDialog } from "@/features/shell/clear-messages-dialog"
 import { removeConversationFromCaches } from "@/features/shell/conversation-cache"
 import { RenameDialog } from "@/features/shell/sidebar-rename-dialog"
 import { useT } from "@/hooks/use-t"
-import type {
-  ConversationListItem,
-} from "@/lib/types"
+import { currentAccountSource } from "@/lib/account-source"
+import type { ConversationListItem } from "@/lib/types"
+import type { SandboxScope } from "@/shared/desktop"
+
+function SandboxResetItem({ conversationId }: { conversationId: string }) {
+  const t = useT()
+  const [scope, setScope] = useState<SandboxScope | null>(null)
+  const desktop = window.buddyDesktop
+
+  useEffect(() => {
+    const source = currentAccountSource()
+    if (!source || !desktop?.sandboxStatus || !desktop.resetSandbox) return
+    const target = { source, conversationId }
+    let cancelled = false
+    void desktop
+      .sandboxStatus(target)
+      .then((status) => {
+        if (!cancelled && status) setScope(target)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [conversationId, desktop])
+
+  if (scope?.conversationId !== conversationId) return null
+
+  return (
+    <DropdownMenuItem
+      onClick={() => {
+        void desktop?.resetSandbox?.(scope).catch(() => {
+          toast.add({ title: t("common.sandboxResetFailed"), type: "error" })
+        })
+      }}
+    >
+      <ShieldMinusIcon />
+      {t("common.sandboxReset")}
+    </DropdownMenuItem>
+  )
+}
 
 export function HeaderConversationMenu({
   item,
@@ -109,8 +147,7 @@ export function HeaderConversationMenu({
       const url = URL.createObjectURL(blob)
       const anchor = window.document.createElement("a")
       const title =
-        item.title.trim().replace(/[\\/:*?"<>|]+/g, "-") ||
-        item.conversation_id
+        item.title.trim().replace(/[\\/:*?"<>|]+/g, "-") || item.conversation_id
       anchor.href = url
       anchor.download = `${title}${encrypt ? ".encrypted" : ""}.json`
       window.document.body.append(anchor)
@@ -243,6 +280,7 @@ export function HeaderConversationMenu({
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
+            <SandboxResetItem conversationId={item.conversation_id} />
             <DropdownMenuItem
               disabled={!canClear}
               onClick={() => setClearOpen(true)}

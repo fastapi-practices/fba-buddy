@@ -8,6 +8,8 @@ import type {
   LocalMcpCall,
 } from "./local-mcp"
 import type { AccountSource } from "./account-source"
+import type { RuntimeItem, RuntimeRequest } from "./runtimes"
+import type { RuntimeSetupEvent } from "./runtime-setup"
 import type { DesktopWindowMaterial } from "./window-material"
 
 export const DESKTOP_CHANNELS = {
@@ -29,6 +31,8 @@ export const DESKTOP_CHANNELS = {
   localMcp: "desktop:local-mcp",
   localMcpConfig: "desktop:local-mcp-config",
   callLocalMcp: "desktop:call-local-mcp",
+  runtimeTools: "desktop:runtime-tools",
+  runtimeSetup: "desktop:runtime-setup",
   runLocalSandbox: "desktop:run-local-sandbox",
   sandboxStatus: "desktop:sandbox-status",
   resetSandbox: "desktop:reset-sandbox",
@@ -133,6 +137,12 @@ export type BuddyDesktopApi = {
     id: number
   ) => Promise<LocalMcpConfig>
   callLocalMcp?: (request: LocalMcpCall) => Promise<string>
+  runtimeTools?: (request: RuntimeRequest) => Promise<RuntimeItem[]>
+  onRuntimeSetup?: (listener: (event: RuntimeSetupEvent) => void) => () => void
+  answerRuntimeSetup?: (
+    token: string,
+    decision: "install" | "cancel"
+  ) => Promise<void>
   runLocalSandbox?: (request: SandboxRequest) => Promise<SandboxResult | null>
   sandboxStatus?: (scope: SandboxScope) => Promise<SandboxStatus | null>
   resetSandbox?: (scope?: SandboxScope) => Promise<void>

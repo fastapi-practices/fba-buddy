@@ -20,6 +20,7 @@ import type {
 } from "../src/shared/local-mcp"
 import type { AccountSource } from "../src/shared/account-source"
 import { accountSourceHash } from "./account-source"
+import { prepareCommand } from "./runtime-ipc"
 import { localMcpConfig, LocalMcpSession } from "./local-mcp"
 
 const configs = z
@@ -33,11 +34,14 @@ export function registerMcpIpc(
   const sessions = new Map<number, LocalMcpSession>()
   let owner = ""
   let generation = 0
+  let preparation = new AbortController()
   let unwatch: (() => void) | undefined
   function reset() {
     unwatch?.()
     unwatch = undefined
     generation++
+    preparation.abort()
+    preparation = new AbortController()
     owner = ""
     for (const session of sessions.values()) void session.close()
     sessions.clear()
@@ -193,6 +197,17 @@ export function registerMcpIpc(
         })
         if (generation !== current) throw new Error("本机 MCP 会话已切换")
         if (!response || sessions.has(row.id)) return list()
+        if (!Object.keys(row.env).some((key) => key.toLowerCase() === "path")) {
+          const ready = await prepareCommand(window, {
+            kind: "mcp",
+            command: row.command,
+            args: row.args,
+            server: row.name,
+            signal: preparation.signal,
+          })
+          if (current !== generation) throw new Error("本机 MCP 会话已切换")
+          if (!ready || sessions.has(row.id)) return list()
+        }
         const saved = read(file).find((item) => item.id === id)
         if (JSON.stringify(saved) !== JSON.stringify(row))
           throw new Error("配置已变更，请重新连接")

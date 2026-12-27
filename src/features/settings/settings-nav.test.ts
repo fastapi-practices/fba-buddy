@@ -83,6 +83,17 @@ describe("settings-nav", () => {
     ).toEqual(["archived"])
   })
 
+  it("exposes runtime management only on desktops with the runtime bridge", () => {
+    expect(filterSettingsNavItems("Python")).toEqual([])
+    expect(
+      filterSettingsNavItems("Python", { runtimeTools: true }).map(
+        (item) => item.id
+      )
+    ).toEqual(["environment"])
+    expect(getSettingsNavItem("environment").group).toBe("system")
+    expect(normalizeSettingsSection("environment")).toBe("environment")
+  })
+
   it("finds billing under one usage entry regardless of the search term", () => {
     for (const query of ["我的用量", "预算", "余额"]) {
       expect(

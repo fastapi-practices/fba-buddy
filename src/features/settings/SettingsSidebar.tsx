@@ -56,6 +56,7 @@ export function SettingsSidebar({
   const { currency } = useBillingOptions()
   const results = filterSettingsNavItems(query, {
     billing: !!currency,
+    runtimeTools: !!window.buddyDesktop?.runtimeTools,
   })
 
   return (

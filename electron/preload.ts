@@ -45,6 +45,20 @@ const buddyDesktop: BuddyDesktopApi = {
     ipcRenderer.invoke(DESKTOP_CHANNELS.localMcpConfig, source, id),
   callLocalMcp: (request) =>
     ipcRenderer.invoke(DESKTOP_CHANNELS.callLocalMcp, request),
+  onRuntimeSetup: (listener) => {
+    const receive = (
+      _event: Electron.IpcRendererEvent,
+      setup: Parameters<typeof listener>[0]
+    ) => listener(setup)
+    ipcRenderer.on(DESKTOP_CHANNELS.runtimeSetup, receive)
+    return () => {
+      ipcRenderer.removeListener(DESKTOP_CHANNELS.runtimeSetup, receive)
+    }
+  },
+  answerRuntimeSetup: (token, decision) =>
+    ipcRenderer.invoke(DESKTOP_CHANNELS.runtimeSetup, token, decision),
+  runtimeTools: (request) =>
+    ipcRenderer.invoke(DESKTOP_CHANNELS.runtimeTools, request),
   runLocalSandbox: (request) =>
     ipcRenderer.invoke(DESKTOP_CHANNELS.runLocalSandbox, request),
   sandboxStatus: (scope) =>

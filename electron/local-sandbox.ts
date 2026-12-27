@@ -1,12 +1,22 @@
 import { app } from "electron"
+import { runtimeManager } from "./runtime-ipc"
+import type { RuntimePaths } from "./runtime-manager"
 import { spawn } from "node:child_process"
 import type { SandboxOptions } from "../src/shared/desktop"
 import path from "node:path"
 
 const MAX_OUTPUT = 16000
 
-function linuxArgs(work: string, options: SandboxOptions) {
+function linuxArgs(
+  work: string,
+  options: SandboxOptions,
+  runtime: RuntimePaths
+) {
   const extra: string[] = []
+  for (const dir of runtime.roots) extra.push("--ro-bind", dir, dir)
+  if (runtime.pythonPath)
+    extra.push("--setenv", "PYTHONPATH", runtime.pythonPath)
+  if (runtime.nodePath) extra.push("--setenv", "NODE_PATH", runtime.nodePath)
   if (options.tools) {
     for (const dir of [
       "/usr/local/bin",
@@ -35,7 +45,10 @@ function linuxArgs(work: string, options: SandboxOptions) {
     "--clearenv",
     "--setenv",
     "PATH",
-    options.tools ? "/usr/local/bin:/usr/bin:/bin" : "/usr/bin:/bin",
+    [
+      ...runtime.bins,
+      options.tools ? "/usr/local/bin:/usr/bin:/bin" : "/usr/bin:/bin",
+    ].join(":"),
     "--setenv",
     "HOME",
     "/work",
@@ -88,7 +101,7 @@ function linuxArgs(work: string, options: SandboxOptions) {
   ]
 }
 
-function seatbelt(options: SandboxOptions) {
+function seatbelt(options: SandboxOptions, runtime: RuntimePaths) {
   let profile = `(version 1)
 (deny default)
 (allow process-fork process-exec sysctl-read)
@@ -100,6 +113,12 @@ function seatbelt(options: SandboxOptions) {
 (allow file-read* (literal "/") (literal "/usr") (literal "/dev"))
 (allow file-read* file-write* (literal "/dev/null") (subpath (param "WORK")))
 `
+  for (const index of runtime.roots.keys()) {
+    profile +=
+      '(allow file-read* file-map-executable (subpath (param "TOOL' +
+      index +
+      '")))\n'
+  }
   if (options.tools) {
     profile +=
       '(allow file-read-metadata (literal "/Library") (literal "/Library/Developer") (literal "/opt") (literal "/usr/local") (literal "/Applications"))\n' +
@@ -139,11 +158,20 @@ export async function runLocalSandbox(
   const seconds = options.heavy ? 180 : 60
   signal?.throwIfAborted()
   let file = "/usr/bin/bwrap"
-  let args = linuxArgs(work, options)
+  const runtime: RuntimePaths = runtimeManager()?.paths() ?? {
+    roots: [],
+    bins: [],
+  }
+  let args = linuxArgs(work, options, runtime)
   let env: NodeJS.ProcessEnv = {
-    PATH: options.tools
-      ? "/opt/homebrew/bin:/usr/local/bin:/Library/Developer/CommandLineTools/usr/bin:/usr/bin:/bin"
-      : "/usr/bin:/bin",
+    PATH: [
+      ...runtime.bins,
+      options.tools
+        ? "/opt/homebrew/bin:/usr/local/bin:/Library/Developer/CommandLineTools/usr/bin:/usr/bin:/bin"
+        : "/usr/bin:/bin",
+    ].join(":"),
+    PYTHONPATH: runtime.pythonPath,
+    NODE_PATH: runtime.nodePath,
     GIT_CONFIG_NOSYSTEM: "1",
     HOME: work,
     TMPDIR: work,
@@ -151,7 +179,15 @@ export async function runLocalSandbox(
   }
   if (mac) {
     file = "/usr/bin/sandbox-exec"
-    args = ["-D", "WORK=" + work, "-p", seatbelt(options), "/bin/sh", "-s"]
+    args = [
+      "-D",
+      "WORK=" + work,
+      ...runtime.roots.flatMap((dir, i) => ["-D", "TOOL" + i + "=" + dir]),
+      "-p",
+      seatbelt(options, runtime),
+      "/bin/sh",
+      "-s",
+    ]
   } else if (windows) {
     const root = process.env.SystemRoot
     if (!root) throw new Error("Windows 系统路径不可用")
@@ -237,6 +273,7 @@ export async function runLocalSandbox(
           work,
           network: options.network,
           tools: options.tools,
+          runtime,
           heavy: options.heavy,
         }) + "\n"
       )

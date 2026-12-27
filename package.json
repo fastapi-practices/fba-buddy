@@ -9,11 +9,11 @@
   "type": "module",
   "main": "electron/dist/main.js",
   "scripts": {
-    "dev": "node scripts/dev-desktop.mjs",
+    "dev": "node --experimental-strip-types scripts/prepare-tools.mjs && node scripts/dev-desktop.mjs",
     "dev:web": "vite --open",
     "dev:renderings": "vite --config apps/renderings/vite.config.ts --open",
     "dev:landing": "vite --config apps/landing/vite.config.ts --open",
-    "build:electron": "node scripts/build-electron.mjs && node scripts/build-window-material.mjs && node scripts/build-vision-ocr.mjs",
+    "build:electron": "node --experimental-strip-types scripts/prepare-tools.mjs && node scripts/build-electron.mjs && node scripts/build-window-material.mjs && node scripts/build-vision-ocr.mjs",
     "build": "tsc --noEmit -p tsconfig.app.json && vite build && pnpm build:electron",
     "dist": "pnpm build && node scripts/pack.mjs --publish never",
     "release": "pnpm build && node scripts/pack.mjs --publish always",
@@ -102,6 +102,10 @@
       "package.json",
       "dist/**/*",
       "electron/dist/**/*"
+    ],
+    "extraResources": [
+      { "from": ".electron-runtime/tools/${arch}", "to": "tools" },
+      { "from": "build/runtime", "to": "office", "filter": ["requirements.txt", "package.json", "package-lock.json"] }
     ],
     "extraMetadata": {
       "main": "electron/dist/main.js"

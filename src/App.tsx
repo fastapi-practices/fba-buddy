@@ -7,6 +7,7 @@ import { AppProviders } from "@/app/providers"
 import { SessionGate } from "@/app/session-gate"
 import { ErrorBoundary } from "@/components/error-boundary"
 import { ThemeCustomizationBinder } from "@/components/theme-customization-binder"
+import { RuntimeSetupDialog } from "@/features/settings/runtime-setup-dialog"
 import { LoginPage } from "@/features/auth/LoginPage"
 import { loginReturnPath } from "@/features/auth/require-session"
 import { usePrefsStore } from "@/features/shell/prefs-store"
@@ -77,6 +78,7 @@ function App() {
           ) : (
             <ErrorBoundary>
               <WorkspaceAccess />
+              <RuntimeSetupDialog />
             </ErrorBoundary>
           )}
         </SessionGate>

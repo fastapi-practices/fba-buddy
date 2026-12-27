@@ -46,8 +46,6 @@ export function GeneralSettings() {
   const setDesktopNotifications = usePrefsStore(
     (state) => state.setDesktopNotifications
   )
-  const localSandbox = usePrefsStore((state) => state.localSandbox)
-  const setLocalSandbox = usePrefsStore((state) => state.setLocalSandbox)
   const showContextUsage = usePrefsStore((state) => state.showContextUsage)
   const setShowContextUsage = usePrefsStore(
     (state) => state.setShowContextUsage
@@ -113,35 +111,6 @@ export function GeneralSettings() {
           </Field>
         </SettingsCard>
       </SettingsBlock>
-      {desktop?.runLocalSandbox && (
-        <SettingsBlock title={t("common.localSandbox")}>
-          <SettingsCard>
-            <Field orientation="horizontal" className={SETTINGS_ROW_CLASS}>
-              <FieldContent>
-                <FieldLabel htmlFor="setting-local-sandbox">
-                  {t("common.enableLocalSandbox")}
-                </FieldLabel>
-                <FieldDescription>
-                  {t("hints.localSandbox")}{" "}
-                  {desktop.platform === "win32"
-                    ? t("hints.windowsSandbox")
-                    : desktop.platform === "linux"
-                      ? t("hints.linuxSandbox")
-                      : t("hints.macSandbox")}
-                </FieldDescription>
-              </FieldContent>
-              <Switch
-                id="setting-local-sandbox"
-                checked={localSandbox}
-                onCheckedChange={(enabled) => {
-                  setLocalSandbox(enabled)
-                  if (!enabled) void desktop.resetSandbox?.()
-                }}
-              />
-            </Field>
-          </SettingsCard>
-        </SettingsBlock>
-      )}
       <SettingsBlock title={t("common.editor")}>
         <SettingsCard>
           <Field orientation="horizontal" className={SETTINGS_ROW_CLASS}>

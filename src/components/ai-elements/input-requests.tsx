@@ -10,7 +10,9 @@ import {
   useChatMessage,
   useChatRuntimeState,
 } from "@/features/chat/chat-runtime"
-import { XIcon } from "lucide-react"
+import { CircleHelpIcon, XIcon } from "lucide-react"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { missingDependency } from "@/shared/runtime-setup"
 import { Button } from "@/components/ui/button"
 import { TooltipIconButton } from "./tooltip-icon-button"
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
@@ -42,7 +44,6 @@ import { inputQuestionComplete, type InputQuestion } from "@/shared/chat-input"
 import { currentAccountSource, dataSourceKey } from "@/lib/account-source"
 import type { SandboxStatus } from "@/shared/desktop"
 import { useLocalMcpLabel } from "@/features/mcp/local-mcp"
-import { usePrefsStore } from "@/features/shell/prefs-store"
 import {
   answerInputRequest,
   pendingInputRequests,
@@ -70,13 +71,12 @@ function InputRequestPanel({
   const t = useT()
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({})
-  const localEnabled = usePrefsStore((state) => state.localSandbox)
   const desktop = window.buddyDesktop
   const localLabel = useLocalMcpLabel(request.mcp_tool)
   const [ownerKey] = useState(dataSourceKey)
   const shellMatches =
     request.shell === (desktop?.platform === "win32" ? "powershell" : "sh")
-  const runLocal = localEnabled && shellMatches && desktop?.runLocalSandbox
+  const runLocal = shellMatches && desktop?.runLocalSandbox
   const [sandbox, setSandbox] = useState(defaultSandbox)
   const [pickFolder, setPickFolder] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -96,6 +96,10 @@ function InputRequestPanel({
     total: request.questions.length,
   })
   const disabled = expired || submitting
+  const missing =
+    failed && typeof answers.output === "string"
+      ? missingDependency(answers.output)
+      : undefined
   const itemDefinitions = useMemo(
     () =>
       request.questions.map((item) => ({
@@ -216,7 +220,6 @@ function InputRequestPanel({
         const current = currentAccountSource()
         if (
           !result.share ||
-          !usePrefsStore.getState().localSandbox ||
           current?.accountId !== source.accountId ||
           current.backendUrl !== source.backendUrl
         )
@@ -416,7 +419,7 @@ function InputRequestPanel({
                     ? "common.sandboxShellMismatch"
                     : runLocal
                       ? "hints.localSandbox"
-                      : "common.localSandboxDisabled"
+                      : "common.sandboxDesktopRequired"
                 )}
               </FieldDescription>
               {runLocal && !answers.output && (
@@ -470,9 +473,17 @@ function InputRequestPanel({
                   </Button>
                 </fieldset>
               )}
-              {failed && answers.output && (
+              {missing && !missing.need ? (
+                <Alert>
+                  <CircleHelpIcon />
+                  <AlertTitle className="wrap-anywhere">
+                    {t("setup.manual", { name: missing.name })}
+                  </AlertTitle>
+                  <AlertDescription>{t("setup.manualHint")}</AlertDescription>
+                </Alert>
+              ) : failed && answers.output ? (
                 <FieldDescription>{t("common.sandboxFailed")}</FieldDescription>
-              )}
+              ) : null}
               {answers.output && (
                 <pre
                   className="max-h-60 overflow-auto rounded-md bg-muted p-3 text-sm break-all whitespace-pre-wrap"

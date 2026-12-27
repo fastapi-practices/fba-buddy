@@ -51,7 +51,6 @@ type PrefsState = {
   uiFontSize: number
   codeFontSize: number
   desktopNotifications: boolean
-  localSandbox: boolean
   showContextUsage: boolean
   followUpMode: FollowUpMode
   themeId: string
@@ -76,7 +75,6 @@ type PrefsState = {
   setUiFontSize: (size: number) => void
   setCodeFontSize: (size: number) => void
   setDesktopNotifications: (enabled: boolean) => void
-  setLocalSandbox: (enabled: boolean) => void
   setShowContextUsage: (enabled: boolean) => void
   setFollowUpMode: (mode: FollowUpMode) => void
   setThemeId: (themeId: string) => void
@@ -117,7 +115,6 @@ export const usePrefsStore = create<PrefsState>()(
       uiFontSize: UI_FONT_SIZE_DEFAULT,
       codeFontSize: CODE_FONT_SIZE_DEFAULT,
       desktopNotifications: true,
-      localSandbox: false,
       showContextUsage: false,
       followUpMode: FOLLOW_UP_MODE_DEFAULT,
       themeId: THEME_PRESET_DEFAULT,
@@ -146,7 +143,6 @@ export const usePrefsStore = create<PrefsState>()(
         setRuntime({ desktopNotifications })
         set({ desktopNotifications })
       },
-      setLocalSandbox: (localSandbox) => set({ localSandbox }),
       setShowContextUsage: (showContextUsage) => set({ showContextUsage }),
       setFollowUpMode: (mode) =>
         set({ followUpMode: normalizeFollowUpMode(mode) }),
@@ -217,7 +213,6 @@ export const usePrefsStore = create<PrefsState>()(
         uiFontSize: state.uiFontSize,
         codeFontSize: state.codeFontSize,
         desktopNotifications: state.desktopNotifications,
-        localSandbox: state.localSandbox,
         showContextUsage: state.showContextUsage,
         followUpMode: state.followUpMode,
         themeId: state.themeId,

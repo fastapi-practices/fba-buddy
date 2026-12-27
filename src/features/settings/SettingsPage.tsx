@@ -8,6 +8,7 @@ import { AssistantSettings } from "@/features/settings/assistant-settings"
 import { BillingSettings } from "@/features/settings/billing-settings"
 import { ModelSettings } from "@/features/settings/model-settings"
 import { DisplaySettings } from "@/features/settings/display-settings"
+import { RuntimeSettings } from "@/features/settings/runtime-settings"
 import { GeneralSettings } from "@/features/settings/general-settings"
 import { ShortcutSettings } from "@/features/settings/shortcut-settings"
 import type { SettingsSectionId } from "@/features/settings/settings-nav"
@@ -53,6 +54,9 @@ function SettingsSection({
 }) {
   if (section === "display") {
     return <DisplaySettings />
+  }
+  if (section === "environment" && window.buddyDesktop?.runtimeTools) {
+    return <RuntimeSettings tools={window.buddyDesktop.runtimeTools} />
   }
   if (section === "shortcuts") {
     return <ShortcutSettings />

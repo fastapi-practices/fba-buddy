@@ -1,3 +1,4 @@
+import { runtimeManager } from "./runtime-ipc"
 import { randomBytes } from "node:crypto"
 import { homedir } from "node:os"
 import path from "node:path"
@@ -33,23 +34,52 @@ export class LocalMcpSession {
 
   async connect(config: z.infer<typeof localMcpConfig>, onClose: () => void) {
     const { command, args, env, name } = localMcpConfig.parse(config)
+    const service = runtimeManager()
+    const customPath = Object.keys(env).some(
+      (key) => key.toLowerCase() === "path"
+    )
+    const useManaged =
+      service &&
+      !customPath &&
+      !path.isAbsolute(command) &&
+      !command.includes("/") &&
+      !command.includes("\\")
+    const paths = useManaged ? service.paths() : undefined
+    const pathValue = [
+      ...(paths?.bins ?? []),
+      process.env.PATH,
+      ...(process.platform === "darwin"
+        ? [
+            "/opt/homebrew/bin",
+            "/usr/local/bin",
+            path.join(homedir(), ".local/bin"),
+          ]
+        : []),
+    ]
+      .filter(Boolean)
+      .join(path.delimiter)
     const transport = new StdioClientTransport({
-      command,
-      args,
-      env:
-        process.platform === "darwin" && !env.PATH
+      ...(service && paths
+        ? service.resolve(command, args, paths)
+        : { command, args }),
+      env: {
+        ...(!customPath ? { PATH: pathValue } : {}),
+        ...(useManaged
           ? {
-              ...env,
-              PATH: [
-                process.env.PATH,
-                "/opt/homebrew/bin",
-                "/usr/local/bin",
-                path.join(homedir(), ".local/bin"),
-              ]
-                .filter(Boolean)
-                .join(":"),
+              ...(paths?.pythonPath && /^python3?(\.exe)?$/i.test(command)
+                ? { PYTHONPATH: paths.pythonPath }
+                : {}),
+              ...(paths?.nodePath && /^node(\.exe)?$/i.test(command)
+                ? { NODE_PATH: paths.nodePath }
+                : {}),
+              UV_CACHE_DIR: path.join(service.cache, "mcp-uv"),
+              UV_PYTHON_INSTALL_DIR: path.join(service.cache, "mcp-python"),
+              npm_config_cache: path.join(service.cache, "mcp-npm"),
+              npm_config_prefix: path.join(service.cache, "mcp-prefix"),
             }
-          : env,
+          : {}),
+        ...env,
+      },
       stderr: "ignore",
       maxBufferSize: 4 * 1024 * 1024,
     })
@@ -96,9 +126,14 @@ export class LocalMcpSession {
         throw new Error("MCP tool list unavailable")
       this.tools.push(...tools)
       this.connected = true
-    } catch {
+    } catch (cause) {
       await this.close()
-      throw new Error("MCP 启动失败，请检查本机命令、参数和工具列表")
+      if (cause instanceof Error && "code" in cause && cause.code === "ENOENT")
+        throw new Error(
+          "未找到本机 MCP 启动程序，请先安装所需工具或在 MCP 配置中填写可执行文件的完整路径",
+          { cause }
+        )
+      throw new Error("MCP 启动失败，请检查本机命令、参数和工具列表", { cause })
     }
   }
 

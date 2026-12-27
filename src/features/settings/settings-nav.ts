@@ -10,11 +10,12 @@ const SETTINGS_SECTION_IDS = [
   "billing",
   "memories",
   "archived",
+  "environment",
 ] as const
 
 export type SettingsSectionId = (typeof SETTINGS_SECTION_IDS)[number]
 
-export type SettingsNavGroupId = "application" | "ai" | "data"
+export type SettingsNavGroupId = "application" | "ai" | "data" | "system"
 
 export type SettingsNavItem = {
   id: SettingsSectionId
@@ -25,6 +26,7 @@ export type SettingsNavItem = {
 }
 
 export type SettingsNavAvailability = {
+  runtimeTools?: boolean
   billing?: boolean
 }
 
@@ -35,6 +37,7 @@ export const SETTINGS_NAV_GROUPS: ReadonlyArray<{
   { id: "application", label: "settings.group.application" },
   { id: "ai", label: "settings.group.ai" },
   { id: "data", label: "settings.group.data" },
+  { id: "system", label: "settings.group.system" },
 ]
 
 const SETTINGS_NAV_ITEMS: readonly SettingsNavItem[] = [
@@ -87,6 +90,12 @@ const SETTINGS_NAV_ITEMS: readonly SettingsNavItem[] = [
     pageTitle: "common.archivedChats",
     description: "common.archivedConversationsRestoreOrDeleteThem",
   },
+  {
+    id: "environment",
+    group: "system",
+    label: "runtimes.title",
+    description: "runtimes.description",
+  },
 ]
 
 export function normalizeSettingsSection(value: unknown): SettingsSectionId {
@@ -105,7 +114,9 @@ export function filterSettingsNavItems(
   availability: SettingsNavAvailability = {}
 ): SettingsNavItem[] {
   const visibleItems = SETTINGS_NAV_ITEMS.filter(
-    (item) => item.id !== "billing" || availability.billing === true
+    (item) =>
+      (item.id !== "billing" || availability.billing === true) &&
+      (item.id !== "environment" || availability.runtimeTools === true)
   )
   const needle = query.trim().toLowerCase()
   if (!needle) {

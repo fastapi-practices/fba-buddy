@@ -22,6 +22,10 @@ type request struct {
 	Network bool
 	Tools   bool
 	Heavy   bool
+	Runtime struct {
+		Roots, Bins          []string
+		PythonPath, NodePath string
+	}
 }
 
 type launch struct {
@@ -49,6 +53,13 @@ func prepare(req request) (launch, error) {
 	exe := filepath.Join(ps, "powershell.exe")
 	paths := []string{system, root, ps}
 	readonly := []string{root}
+	for _, dir := range req.Runtime.Roots {
+		if !filepath.IsAbs(dir) || filepath.Dir(dir) == dir || strings.ContainsAny(dir, ";\x00") {
+			return launch{}, errors.New("invalid runtime path")
+		}
+		readonly = append(readonly, dir)
+	}
+	paths = append(req.Runtime.Bins, paths...)
 	if req.Tools {
 		programs := os.Getenv("ProgramFiles")
 		if filepath.IsAbs(programs) {
@@ -77,6 +88,12 @@ func prepare(req request) (launch, error) {
 		"GIT_CONFIG_NOSYSTEM=1", "LOCALAPPDATA=" + work, "PATH=" + strings.Join(paths, ";"), "PATHEXT=.COM;.EXE;.BAT;.CMD",
 		"PSModulePath=" + filepath.Join(ps, "Modules"), "SystemRoot=" + root,
 		"TEMP=" + work, "TMP=" + work, "USERPROFILE=" + work, "WINDIR=" + root,
+	}
+	if req.Runtime.PythonPath != "" {
+		env = append(env, "PYTHONPATH="+req.Runtime.PythonPath)
+	}
+	if req.Runtime.NodePath != "" {
+		env = append(env, "NODE_PATH="+req.Runtime.NodePath)
 	}
 	timeout := uint32(60000)
 	if req.Heavy {

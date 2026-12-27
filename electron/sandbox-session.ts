@@ -16,6 +16,7 @@ import {
   type SandboxStatus,
 } from "../src/shared/desktop"
 import { accountSourceHash } from "./account-source"
+import { prepareCommand } from "./runtime-ipc"
 import { runLocalSandbox, validLocalCommand } from "./local-sandbox"
 
 type Workspace = {
@@ -112,8 +113,8 @@ async function confirmCommand(
       work.dir,
       [network, tools, req.heavy ? "180 s" : "60 s"].join(" · "),
       zh
-        ? "授权本会话后，后续同权限命令将自动执行并向模型发送成功输出。可在设置中关闭，闲置 30 分钟失效。"
-        : "Conversation approval runs subsequent commands with these permissions and shares successful output automatically. Disable in Settings. Expires after 30 minutes idle.",
+        ? "授权本会话后，后续同权限命令将自动执行并向模型发送成功输出。可在会话的「更多」菜单中撤销授权，闲置 30 分钟后自动失效。"
+        : "Conversation approval runs subsequent commands with these permissions and shares successful output automatically. Revoke access in the conversation’s More menu. Approval expires after 30 minutes idle.",
       "",
       req.command,
     ].join("\n"),
@@ -245,6 +246,15 @@ export function registerSandboxIpc(
         if (!current()) return null
         const response = approved ? 2 : await confirmCommand(owner, work, req)
         if (response !== 1 && response !== 2) return null
+        if (!current()) return null
+        const ready = await prepareCommand(owner, {
+          kind: "sandbox",
+          command,
+          allowSystem: tools,
+          expires,
+          signal: controller.signal,
+        })
+        if (!ready || !current()) return null
         if ((await directoryIdentity(work.dir)) !== work.identity)
           throw new Error("工作目录已更换，请重置授权")
         if (!current()) return null
@@ -269,7 +279,16 @@ export function registerSandboxIpc(
         )
         if (!current()) return null
         const failed = !output.startsWith("exit 0\n")
-        if (failed) work.status.approved = false
+        if (failed) {
+          work.status.approved = false
+          await prepareCommand(owner, {
+            kind: "recovery",
+            output,
+            expires,
+            signal: controller.signal,
+          })
+          if (!current()) return null
+        }
         return { output, failed, share: !failed && work.status.approved }
       } catch (cause) {
         if (work) work.status.approved = false
