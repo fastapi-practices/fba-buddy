@@ -66,7 +66,9 @@ export function ComposerPreview({ mode }: { mode: AgentMode }) {
             <span className="text-xs text-muted-foreground">侧栏模式入口</span>
             <AgentModeMenu />
           </div>
-          <p className="text-xs text-muted-foreground">{MODE_HINTS[mode]}</p>
+          <p className="text-xs text-muted-foreground">
+            {MODE_HINTS[mode]}。联网搜索服务可用时显示地球图标，点击开启后高亮
+          </p>
           <ToggleGroup
             className="ml-auto"
             value={[started ? "started" : "draft"]}

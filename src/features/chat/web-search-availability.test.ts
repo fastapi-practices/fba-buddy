@@ -1,14 +1,18 @@
 import { expect, it } from "vitest"
-import { webSearchBlockReason } from "./web-search-availability"
+import { webSearchButtonState } from "./web-search-availability"
 
-it("only offers web search when the service and model can work together", () => {
-  const service = { available: true, requires_tools: true }
-  expect(webSearchBlockReason(service, true)).toBeNull()
-  expect(webSearchBlockReason(service, false)).toBe("common.searchNeedsTools")
+it("hides the search button until the service confirms availability", () => {
+  expect(webSearchButtonState(undefined, true)).toBe("hidden")
   expect(
-    webSearchBlockReason({ ...service, requires_tools: false }, false)
-  ).toBeNull()
-  expect(webSearchBlockReason({ ...service, available: false }, true)).toBe(
-    "common.searchUnavailable"
-  )
+    webSearchButtonState({ available: false, requires_tools: true }, true)
+  ).toBe("hidden")
+})
+
+it("disables the search button only when the model lacks required tools", () => {
+  const service = { available: true, requires_tools: true }
+  expect(webSearchButtonState(service, true)).toBe("ready")
+  expect(webSearchButtonState(service, false)).toBe("disabled")
+  expect(
+    webSearchButtonState({ ...service, requires_tools: false }, false)
+  ).toBe("ready")
 })

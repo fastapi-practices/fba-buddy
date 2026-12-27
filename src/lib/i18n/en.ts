@@ -1407,8 +1407,6 @@ export const EN = {
   "common.webFetch": "Web fetch",
   "common.searchOn": "Web search is on. Click to turn it off.",
   "common.searchOff": "Allow the AI to search the web when needed",
-  "common.searchLoadFailed": "Could not check web search availability",
-  "common.searchUnavailable": "Web search is unavailable. Contact your admin.",
   "common.searchNeedsTools": "Switch to a model that supports web search.",
   "common.webSearch": "Web search",
   "common.wechat": "WeChat",

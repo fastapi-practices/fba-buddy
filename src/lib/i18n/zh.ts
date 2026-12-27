@@ -1318,8 +1318,6 @@ export const ZH = {
   "common.webFetch": "网页抓取",
   "common.searchOn": "已开启联网搜索，点击关闭",
   "common.searchOff": "开启联网搜索，允许 AI 按需查询公开资料",
-  "common.searchLoadFailed": "暂时无法获取联网搜索状态",
-  "common.searchUnavailable": "暂无可用的搜索服务，请联系管理员",
   "common.searchNeedsTools": "此模型不支持联网搜索，请切换模型",
   "common.webSearch": "联网搜索",
   "common.wechat": "微信",

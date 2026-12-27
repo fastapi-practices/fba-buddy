@@ -37,8 +37,6 @@ import {
   ModelSlotTrigger,
 } from "@/components/ai-elements/model-slot-machine"
 import { TooltipHint } from "@/components/ui/tooltip"
-import { Label } from "@/components/ui/label"
-import { Switch } from "@/components/ui/switch"
 import { Spinner } from "@/components/ui/spinner"
 import { listMcps, listQuickPhrases, getWebSearchAvailability } from "@/api"
 import { ApiError, apiErrorMessage, isAbortError } from "@/api/http"
@@ -50,7 +48,7 @@ import { ConversationSettingsButton } from "@/features/chat/conversation-setting
 import { matchesPickerQuery } from "@/features/chat/composer-picker-query"
 import { PickerSearch } from "@/features/chat/composer-picker-search"
 import { COMPOSER_RAIL_BUTTON_CLASS } from "@/features/chat/composer-model-picker"
-import { webSearchBlockReason } from "@/features/chat/web-search-availability"
+import { webSearchButtonState } from "@/features/chat/web-search-availability"
 import { useComposerStore } from "@/features/chat/composer-store"
 import { ChatPaneSlotsContext } from "@/features/chat/chat-pane-slots"
 import {
@@ -336,18 +334,16 @@ export function ChatComposerTools({
     .find((provider) => provider.id === composer.provider_id)
     ?.models.find((model) => model.model_id === composer.model_id)
   const searchOn = composer.web_search === "smart"
-  const searchBlock = searchQuery.isPending
-    ? "common.loading"
-    : searchQuery.isError
-      ? "common.searchLoadFailed"
-      : webSearchBlockReason(
-          searchQuery.data,
-          searchModel?.capabilities?.includes("tools") ?? true
-        )
+  const searchState = webSearchButtonState(
+    searchQuery.isSuccess ? searchQuery.data : undefined,
+    searchModel?.capabilities?.includes("tools") ?? true
+  )
   const setWebSearch = composer.setWebSearch
   useEffect(() => {
-    if (searchOn && searchBlock && !searchQuery.isPending) setWebSearch("off")
-  }, [searchOn, searchBlock, searchQuery.isPending, setWebSearch])
+    if (searchOn && !searchQuery.isPending && searchState !== "ready") {
+      setWebSearch("off")
+    }
+  }, [searchOn, searchState, searchQuery.isPending, setWebSearch])
 
   useEffect(() => {
     return () => selectionRequest.current?.abort()
@@ -584,25 +580,33 @@ export function ChatComposerTools({
       }
     />
   )
-  const webSearch = (
-    <TooltipHint
-      label={t(
-        searchBlock ?? (searchOn ? "common.searchOn" : "common.searchOff")
-      )}
-      side="top"
-    >
-      <Label className="h-7 shrink-0 gap-1.5 ps-1 pe-3">
-        <GlobeIcon aria-hidden="true" className="size-4" />
-        <Switch
-          size="sm"
+  const webSearch =
+    searchState === "hidden" ? null : (
+      <TooltipHint
+        label={t(
+          searchState === "disabled"
+            ? "common.searchNeedsTools"
+            : searchOn
+              ? "common.searchOn"
+              : "common.searchOff"
+        )}
+        side="top"
+      >
+        <Button
+          type="button"
+          variant={searchOn ? "default" : "ghost"}
+          size="icon-sm"
+          className="rounded-full aria-disabled:opacity-50"
           aria-label={t("common.webSearch")}
-          checked={searchOn}
-          disabled={Boolean(searchBlock) && !searchOn}
-          onCheckedChange={(checked) => setWebSearch(checked ? "smart" : "off")}
-        />
-      </Label>
-    </TooltipHint>
-  )
+          aria-pressed={searchOn}
+          disabled={searchState === "disabled"}
+          focusableWhenDisabled
+          onClick={() => setWebSearch(searchOn ? "off" : "smart")}
+        >
+          <GlobeIcon aria-hidden="true" />
+        </Button>
+      </TooltipHint>
+    )
   const options = (
     <>
       <SearchableMenu
