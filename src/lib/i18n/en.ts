@@ -1262,6 +1262,8 @@ export const EN = {
   "common.signInWithYourExistingFbaAccount":
     "Sign in with your existing fba account",
   "common.signOut": "Sign out",
+  "common.signOutTitle": "Sign out of this account?",
+  "common.signOutDescription": "You’ll need to sign in again to send messages.",
   "common.sketchPoster": "Sketch poster",
   "common.sourceFile": "Source file",
   "common.directiveColor": "Mention color",

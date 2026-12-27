@@ -1,3 +1,4 @@
+import { useMutation } from "@tanstack/react-query"
 import {
   BlocksIcon,
   BookOpenIcon,
@@ -13,15 +14,26 @@ import {
   SettingsIcon,
   TimerIcon,
 } from "lucide-react"
-import { useState, type ReactNode } from "react"
+import { useRef, useState, type ReactNode } from "react"
 
 import { appNavigate, openWorkspace, startDraftChat } from "@/app/navigation"
 import { useAppLocation } from "@/app/use-app-location"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -157,75 +169,123 @@ function RailSettingsMenu({
   const accessToken = useSessionStore((state) => state.accessToken)
   const avatarSrc = resolveMediaUrl(user?.avatar)
   const location = useAppLocation()
+  const settingsRef = useRef<HTMLButtonElement>(null)
+  const cancelRef = useRef<HTMLButtonElement>(null)
+  const [signOutOpen, setSignOutOpen] = useState(false)
+  const signOut = useMutation({ mutationFn: logout, networkMode: "always" })
 
   return (
-    <DropdownMenu>
-      <TooltipHint label={t("common.settings")} side="right">
-        <DropdownMenuTrigger
-          render={
-            <button
-              type="button"
-              aria-label={t("common.settings")}
-              data-active={location.route === "settings" ? "true" : undefined}
-              className={RAIL_BUTTON_CLASS}
-            />
-          }
-        >
-          <SettingsIcon strokeWidth={1.75} />
-        </DropdownMenuTrigger>
-      </TooltipHint>
-      {/* 与上方「更多」弹窗同一左边距 */}
-      <DropdownMenuContent
-        side="right"
-        align="end"
-        sideOffset={8}
-        className="min-w-64"
-      >
-        <div className="flex items-center gap-2 px-2 py-1.5">
-          <Avatar>
-            {avatarSrc ? (
-              <AvatarImage
-                src={avatarSrc}
-                alt={user?.nickname || user?.username || ""}
+    <>
+      <DropdownMenu>
+        <TooltipHint label={t("common.settings")} side="right">
+          <DropdownMenuTrigger
+            render={
+              <button
+                ref={settingsRef}
+                type="button"
+                aria-label={t("common.settings")}
+                data-active={location.route === "settings" ? "true" : undefined}
+                className={RAIL_BUTTON_CLASS}
               />
-            ) : null}
-            <AvatarFallback
-              className={avatarFallbackTone(user?.id ?? user?.username ?? "U")}
-            >
-              {(user?.nickname || user?.username || "U")
-                .slice(0, 1)
-                .toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-          <div className="min-w-0">
-            <div className="truncate text-sm font-medium">
-              {user?.nickname || user?.username || t("common.signIn")}
-            </div>
-            {user?.username ? (
-              <div className="truncate text-xs text-muted-foreground">
-                {user.username}
+            }
+          >
+            <SettingsIcon strokeWidth={1.75} />
+          </DropdownMenuTrigger>
+        </TooltipHint>
+        {/* 与上方「更多」弹窗同一左边距 */}
+        <DropdownMenuContent
+          side="right"
+          align="end"
+          sideOffset={8}
+          finalFocus={signOutOpen ? false : undefined}
+          className="min-w-64"
+        >
+          <DropdownMenuGroup className="flex items-center gap-2 px-2 py-1.5">
+            <Avatar>
+              {avatarSrc ? (
+                <AvatarImage
+                  src={avatarSrc}
+                  alt={user?.nickname || user?.username || ""}
+                />
+              ) : null}
+              <AvatarFallback
+                className={avatarFallbackTone(
+                  user?.id ?? user?.username ?? "U"
+                )}
+              >
+                {(user?.nickname || user?.username || "U")
+                  .slice(0, 1)
+                  .toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-medium">
+                {user?.nickname || user?.username || t("common.signIn")}
               </div>
+              {user?.username ? (
+                <div className="truncate text-xs text-muted-foreground">
+                  {user.username}
+                </div>
+              ) : null}
+            </div>
+            {accessToken ? (
+              <DropdownMenuItem
+                className="shrink-0"
+                variant="destructive"
+                aria-haspopup="dialog"
+                disabled={signOut.isPending}
+                onClick={() => setSignOutOpen(true)}
+              >
+                <LogOutIcon />
+                {t("common.signOut")}
+              </DropdownMenuItem>
             ) : null}
-          </div>
-        </div>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => onCommand("open-settings")}>
-          <SettingsIcon />
-          {t("common.settings")}
-        </DropdownMenuItem>
-        {accessToken ? (
-          <DropdownMenuItem variant="destructive" onClick={() => void logout()}>
-            <LogOutIcon />
-            {t("common.signOut")}
-          </DropdownMenuItem>
-        ) : (
-          <DropdownMenuItem onClick={requestSignIn}>
-            <LogInIcon />
-            {t("common.signIn")}
-          </DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuGroup>
+            <DropdownMenuItem onClick={() => onCommand("open-settings")}>
+              <SettingsIcon />
+              {t("common.settings")}
+            </DropdownMenuItem>
+            {!accessToken ? (
+              <DropdownMenuItem onClick={requestSignIn}>
+                <LogInIcon />
+                {t("common.signIn")}
+              </DropdownMenuItem>
+            ) : null}
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <AlertDialog open={signOutOpen} onOpenChange={setSignOutOpen}>
+        <AlertDialogContent
+          size="sm"
+          initialFocus={cancelRef}
+          finalFocus={settingsRef}
+        >
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("common.signOutTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("common.signOutDescription")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel ref={cancelRef}>
+              {t("common.cancel")}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={!accessToken || signOut.isPending}
+              onClick={() => {
+                setSignOutOpen(false)
+                signOut.mutate()
+              }}
+            >
+              {t("common.signOut")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   )
 }
 
