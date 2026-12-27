@@ -32,7 +32,7 @@ export const queryKeys = {
   artifact: (id: number | string) => ["artifacts", id] as const,
   mcps: () => ["mcps"] as const,
   quickPhrases: () => ["quick-phrases"] as const,
-  webSearchOptions: () => ["web-search-options"] as const,
+  webSearchAvailability: () => ["web-search-availability"] as const,
   slashCommands: (origin = "web") => ["slash-commands", origin] as const,
   experts: () => ["experts"] as const,
   expert: (id: number) => ["experts", "detail", id] as const,

@@ -25,7 +25,7 @@ describe("buildForwardedProps", () => {
       provider_id: 7,
       model_id: "demo-model",
       thinking: true,
-      web_search: "builtin",
+      web_search: "smart",
       generation_type: "text",
     })
 
@@ -35,10 +35,10 @@ describe("buildForwardedProps", () => {
       provider_id: 7,
       model_id: "demo-model",
       thinking: "high",
-      web_search: "builtin",
+      web_search: "smart",
     })
     expect(payload).toHaveProperty("thinking", "high")
-    expect(payload).toHaveProperty("web_search", "builtin")
+    expect(payload).toHaveProperty("web_search", "smart")
   })
 
   it("keeps web search off when the composer toggle is off", () => {
@@ -105,7 +105,7 @@ describe("buildForwardedProps", () => {
       provider_id: 3,
       model_id: "image-model",
       thinking: true,
-      web_search: "exa",
+      web_search: "smart",
       mcp_ids: [1],
       logit_bias: { "1": -1 },
       image_size: "2K",

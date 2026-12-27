@@ -66,7 +66,7 @@ export function turnContextTags(
   }
   const search = stringValue(context.web_search)
   if (search && search !== "off") {
-    tags.push({ key: "search", label: `${labels.search} ${search}` })
+    tags.push({ key: "search", label: labels.search })
   }
   return tags
 }

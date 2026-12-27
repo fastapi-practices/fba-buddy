@@ -11,7 +11,7 @@ import {
   previewProviders,
   previewQuickPhrases,
   previewSkills,
-  previewWebSearchOptions,
+  previewWebSearchAvailability,
 } from "./preview-data"
 
 export const LOCAL_PREVIEW_INPUT_RESOLVED = "rendering:input-resolved"
@@ -133,7 +133,7 @@ export function installLocalPreviewApi() {
               expires_time: null,
             }
     } else if (path === "/quick-phrases/all") data = previewQuickPhrases
-    else if (path === "/web-search-options") data = previewWebSearchOptions
+    else if (path === "/web-search-options") data = previewWebSearchAvailability
     else if (path === "/skills/all") data = previewSkills
     else if (path === "/knowledges/all")
       data = previewKnowledgeBases.map((base) => ({
@@ -168,8 +168,7 @@ export function installLocalPreviewApi() {
     } else if (/^\/artifacts\/\d+$/.test(path)) {
       const id = Number(path.split("/").at(-1))
       data = previewArtifactDetails.find((item) => item.id === id) ?? null
-    }
-    else if (path === "/assistants/all") data = previewAssistants
+    } else if (path === "/assistants/all") data = previewAssistants
     else if (path === "/conversations")
       data = { items: previewConversations, next_cursor: null, has_more: false }
     else if (path.startsWith("/conversations/"))

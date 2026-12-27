@@ -77,7 +77,7 @@ export function ChatComposer({
       conversationId={conversationId}
       toolsInMenu={toolsInMenu}
     >
-      {({ attach, assistant, model, options }) => (
+      {({ attach, assistant, model, options, webSearch }) => (
         <div
           data-mode={mode}
           data-expanded={expanded}
@@ -109,6 +109,7 @@ export function ChatComposer({
             </div>
             <div className="chat-composer-leading flex min-w-0 items-center gap-1">
               {attach(toolsInMenu ? options : undefined)}
+              {webSearch}
               {assistant}
             </div>
             <div className="chat-composer-trailing flex min-w-0 items-center justify-end gap-1">

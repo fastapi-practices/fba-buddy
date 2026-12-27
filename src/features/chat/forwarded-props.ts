@@ -46,7 +46,7 @@ export function buildForwardedProps(composer: ForwardedProps): ForwardedProps {
       composer.mcp_ids && composer.mcp_ids.length > 0
         ? composer.mcp_ids
         : undefined,
-    web_search: composer.web_search,
+    web_search: composer.web_search === "smart" ? "smart" : "off",
     generation_type: composer.generation_type,
     memory_enabled: image ? undefined : (composer.memory_enabled ?? true),
     workspace_ref: apiWorkspaceRef(composer.workspace_ref),

@@ -9,7 +9,7 @@ const LABELS = {
   chat: "对话",
   work: "工作",
   mcp: "Plugin",
-  search: "搜索",
+  search: "联网搜索",
   originIm: "即时消息",
   originCron: "定时任务",
 }
@@ -36,7 +36,7 @@ describe("turnContextTags", () => {
       { key: "mode", label: "工作" },
       { key: "model", label: "gpt-5" },
       { key: "mcp", label: "Plugin 2" },
-      { key: "search", label: "搜索 tavily" },
+      { key: "search", label: "联网搜索" },
     ])
   })
 

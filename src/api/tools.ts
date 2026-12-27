@@ -5,7 +5,7 @@ import type {
   McpWriteBody,
   QuickPhraseItem,
   QuickPhraseWriteBody,
-  WebSearchOption,
+  WebSearchAvailability,
 } from "@/lib/types"
 
 export function listMcps() {
@@ -79,6 +79,6 @@ export function deleteMyQuickPhrase(pk: number) {
   return apiRequest<null>(`/quick-phrases/me/${pk}`, { method: "DELETE" })
 }
 
-export function listWebSearchOptions() {
-  return apiRequest<WebSearchOption[]>("/web-search-options")
+export function getWebSearchAvailability() {
+  return apiRequest<WebSearchAvailability>("/web-search-options")
 }

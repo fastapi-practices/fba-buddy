@@ -10,13 +10,7 @@ import {
   type ReactNode,
 } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import {
-  BanIcon,
-  GlobeIcon,
-  InboxIcon,
-  PlugIcon,
-  QuoteIcon,
-} from "lucide-react"
+import { GlobeIcon, InboxIcon, PlugIcon, QuoteIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -32,8 +26,6 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuTrigger,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -45,8 +37,10 @@ import {
   ModelSlotTrigger,
 } from "@/components/ai-elements/model-slot-machine"
 import { TooltipHint } from "@/components/ui/tooltip"
+import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
 import { Spinner } from "@/components/ui/spinner"
-import { listMcps, listQuickPhrases, listWebSearchOptions } from "@/api"
+import { listMcps, listQuickPhrases, getWebSearchAvailability } from "@/api"
 import { ApiError, apiErrorMessage, isAbortError } from "@/api/http"
 import { getMcpOauth, type McpOauthStatus } from "@/api/mcp-oauth"
 import { queryKeys } from "@/api/query-keys"
@@ -56,6 +50,7 @@ import { ConversationSettingsButton } from "@/features/chat/conversation-setting
 import { matchesPickerQuery } from "@/features/chat/composer-picker-query"
 import { PickerSearch } from "@/features/chat/composer-picker-search"
 import { COMPOSER_RAIL_BUTTON_CLASS } from "@/features/chat/composer-model-picker"
+import { webSearchBlockReason } from "@/features/chat/web-search-availability"
 import { useComposerStore } from "@/features/chat/composer-store"
 import { ChatPaneSlotsContext } from "@/features/chat/chat-pane-slots"
 import {
@@ -218,6 +213,7 @@ export type ChatComposerToolsParts = {
   assistant: ReactNode
   model: ReactNode
   options: ReactNode
+  webSearch: ReactNode
 }
 
 export function ChatComposerTools({
@@ -260,8 +256,9 @@ export function ChatComposerTools({
     queryFn: listQuickPhrases,
   })
   const searchQuery = useQuery({
-    queryKey: queryKeys.webSearchOptions(),
-    queryFn: listWebSearchOptions,
+    queryKey: queryKeys.webSearchAvailability(),
+    queryFn: getWebSearchAvailability,
+    refetchOnWindowFocus: "always",
   })
   const localMcps = useLocalMcps()
   const mcps: McpItem[] = [...localMcps, ...(mcpsQuery.data ?? [])]
@@ -335,14 +332,22 @@ export function ChatComposerTools({
       queryKey: queryKeys.modelOptions(),
     })
   }, [queryClient])
-  const searchOptions = [
-    { value: "off" as const, label: t("common.off"), disabled: false },
-    ...(searchQuery.data ?? []).map((item) => ({
-      value: item.type,
-      label: item.name,
-      disabled: item.status !== 1 || item.key_status !== 1,
-    })),
-  ]
+  const searchModel = chatProviders
+    .find((provider) => provider.id === composer.provider_id)
+    ?.models.find((model) => model.model_id === composer.model_id)
+  const searchOn = composer.web_search === "smart"
+  const searchBlock = searchQuery.isPending
+    ? "common.loading"
+    : searchQuery.isError
+      ? "common.searchLoadFailed"
+      : webSearchBlockReason(
+          searchQuery.data,
+          searchModel?.capabilities?.includes("tools") ?? true
+        )
+  const setWebSearch = composer.setWebSearch
+  useEffect(() => {
+    if (searchOn && searchBlock && !searchQuery.isPending) setWebSearch("off")
+  }, [searchOn, searchBlock, searchQuery.isPending, setWebSearch])
 
   useEffect(() => {
     return () => selectionRequest.current?.abort()
@@ -579,120 +584,86 @@ export function ChatComposerTools({
       }
     />
   )
+  const webSearch = (
+    <TooltipHint
+      label={t(
+        searchBlock ?? (searchOn ? "common.searchOn" : "common.searchOff")
+      )}
+      side="top"
+    >
+      <Label className="h-7 shrink-0 gap-1.5 ps-1 pe-3">
+        <GlobeIcon aria-hidden="true" className="size-4" />
+        <Switch
+          size="sm"
+          aria-label={t("common.webSearch")}
+          checked={searchOn}
+          disabled={Boolean(searchBlock) && !searchOn}
+          onCheckedChange={(checked) => setWebSearch(checked ? "smart" : "off")}
+        />
+      </Label>
+    </TooltipHint>
+  )
   const options = (
     <>
-      <>
-        <SearchableMenu
-          submenu={toolsInMenu}
-          trigger={
-            <ComposerRailMenuTrigger
-              submenu={toolsInMenu}
-              label={t("common.webSearch")}
-              pressed={composer.web_search !== "off"}
-            >
-              <GlobeIcon />
-            </ComposerRailMenuTrigger>
-          }
-          placeholder={t("common.searchSources")}
-          empty={
-            <EmptyMenuItem icon={<InboxIcon />}>
-              {t("common.noMatchingSources")}
-            </EmptyMenuItem>
-          }
-        >
-          {(query) => {
-            const filtered = searchOptions.filter((item) =>
-              matchesPickerQuery(query, item.label, item.value)
-            )
-            if (filtered.length === 0) {
-              return null
+      <SearchableMenu
+        submenu={toolsInMenu}
+        trigger={
+          <ComposerRailMenuTrigger
+            submenu={toolsInMenu}
+            label={
+              selectedMcps.length > 0
+                ? `${t("common.mcp")} · ${selectedMcps.length}`
+                : t("common.mcp")
             }
-            return (
-              <DropdownMenuRadioGroup
-                value={composer.web_search ?? "off"}
-                onValueChange={(value) => {
-                  const next = searchOptions.find(
-                    (item) => item.value === value
-                  )
-                  if (next && !next.disabled) {
-                    composer.setWebSearch(next.value)
-                  }
-                }}
-              >
-                {filtered.map((item) => (
-                  <DropdownMenuRadioItem
-                    key={item.value}
-                    value={item.value}
-                    disabled={item.disabled}
-                  >
-                    {item.value === "off" ? <BanIcon /> : <GlobeIcon />}
-                    {item.label}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
+            pressed={selectedMcps.length > 0}
+          >
+            <PlugIcon />
+          </ComposerRailMenuTrigger>
+        }
+        placeholder={t("common.searchMcp")}
+        empty={
+          <EmptyMenuItem icon={<InboxIcon />}>
+            {mcps.length === 0
+              ? t("common.noMcpServers")
+              : t("common.noMatchingMcpServers")}
+          </EmptyMenuItem>
+        }
+      >
+        {(query) => {
+          const filtered = mcps.filter((mcp) =>
+            matchesPickerQuery(
+              query,
+              mcp.name,
+              mcp.description,
+              mcp.url,
+              mcp.command,
+              mcp.tool_prefix
             )
-          }}
-        </SearchableMenu>
-        <SearchableMenu
-          submenu={toolsInMenu}
-          trigger={
-            <ComposerRailMenuTrigger
-              submenu={toolsInMenu}
-              label={
-                selectedMcps.length > 0
-                  ? `${t("common.mcp")} · ${selectedMcps.length}`
-                  : t("common.mcp")
-              }
-              pressed={selectedMcps.length > 0}
-            >
-              <PlugIcon />
-            </ComposerRailMenuTrigger>
-          }
-          placeholder={t("common.searchMcp")}
-          empty={
+          )
+          return filtered.length === 0 ? (
             <EmptyMenuItem icon={<InboxIcon />}>
               {mcps.length === 0
                 ? t("common.noMcpServers")
                 : t("common.noMatchingMcpServers")}
             </EmptyMenuItem>
-          }
-        >
-          {(query) => {
-            const filtered = mcps.filter((mcp) =>
-              matchesPickerQuery(
-                query,
-                mcp.name,
-                mcp.description,
-                mcp.url,
-                mcp.command,
-                mcp.tool_prefix
-              )
-            )
-            return filtered.length === 0 ? (
-              <EmptyMenuItem icon={<InboxIcon />}>
-                {mcps.length === 0
-                  ? t("common.noMcpServers")
-                  : t("common.noMatchingMcpServers")}
-              </EmptyMenuItem>
-            ) : (
-              filtered.map((mcp) => (
-                <DropdownMenuCheckboxItem
-                  key={mcp.id}
-                  checked={selectedMcps.includes(mcp.id)}
-                  disabled={
-                    checkingMcpId != null && !selectedMcps.includes(mcp.id)
-                  }
-                  onCheckedChange={() => void toggleMcp(mcp)}
-                >
-                  {checkingMcpId === mcp.id ? <Spinner /> : <PlugIcon />}
-                  {mcp.name}
-                  {mcp.type === 0 ? " · STDIO" : null}
-                </DropdownMenuCheckboxItem>
-              ))
-            )
-          }}
-        </SearchableMenu>
-      </>
+          ) : (
+            filtered.map((mcp) => (
+              <DropdownMenuCheckboxItem
+                key={mcp.id}
+                checked={selectedMcps.includes(mcp.id)}
+                disabled={
+                  checkingMcpId != null && !selectedMcps.includes(mcp.id)
+                }
+                onCheckedChange={() => void toggleMcp(mcp)}
+              >
+                {checkingMcpId === mcp.id ? <Spinner /> : <PlugIcon />}
+                {mcp.name}
+                {mcp.type === 0 ? " · STDIO" : null}
+              </DropdownMenuCheckboxItem>
+            ))
+          )
+        }}
+      </SearchableMenu>
 
       <SearchableMenu
         submenu={toolsInMenu}
@@ -754,6 +725,7 @@ export function ChatComposerTools({
         assistant: <ComposerAssistantChip />,
         model,
         options,
+        webSearch,
       })}
       <Dialog
         open={connectingMcp != null}

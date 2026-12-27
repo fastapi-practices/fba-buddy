@@ -32,7 +32,7 @@ export type ForwardedProps = {
   model_id: string
   thinking?: ThinkingMode
   mcp_ids?: number[] | null
-  web_search?: "off" | "builtin" | "exa" | "tavily" | "duckduckgo"
+  web_search?: "off" | "smart"
   generation_type?: "text" | "image"
   workspace_ref?: WorkspaceRef | null
   advisor_model?: string | null

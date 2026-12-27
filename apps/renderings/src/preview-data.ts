@@ -5,7 +5,7 @@ import type {
   ModelOptions,
   ProjectItem,
   QuickPhraseItem,
-  WebSearchOption,
+  WebSearchAvailability,
   WorkspaceArtifactItem,
   WorkspaceArtifactListItem,
   WorkspaceSkillItem,
@@ -242,12 +242,10 @@ export const previewQuickPhrases: QuickPhraseItem[] = [
   },
 ]
 
-export const previewWebSearchOptions: WebSearchOption[] = [
-  { type: "tavily", name: "Tavily", status: 1, key_status: 1 },
-  { type: "exa", name: "Exa", status: 1, key_status: 0 },
-  { type: "duckduckgo", name: "DuckDuckGo", status: 1, key_status: 1 },
-  { type: "duckduckgo", name: "DuckDuckGo 镜像", status: 0, key_status: 0 },
-]
+export const previewWebSearchAvailability: WebSearchAvailability = {
+  available: true,
+  requires_tools: true,
+}
 
 export const previewSkills: WorkspaceSkillItem[] = [
   {

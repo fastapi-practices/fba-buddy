@@ -1,10 +1,6 @@
-import type { ForwardedProps } from "@/lib/types/chat"
-
-export type WebSearchOption = {
-  type: NonNullable<ForwardedProps["web_search"]>
-  name: string
-  status: 0 | 1
-  key_status: 0 | 1
+export type WebSearchAvailability = {
+  available: boolean
+  requires_tools: boolean
 }
 
 export type McpItem = {
